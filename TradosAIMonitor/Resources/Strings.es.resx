@@ -361,10 +361,10 @@ Error al iniciar la monitorización</value>
     <value>¿Necesita ayuda? Visite nuestro sitio de soporte:</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
-    <value>multifarious.filkin.com/support</value>
+    <value>github.com/paulfilkin/multifarious-support</value>
   </data>
   <data name="About_SupportNote" xml:space="preserve">
-    <value>Al contactar con soporte, incluya su correo electrónico de licencia y una descripción del problema.</value>
+    <value>Al contactar con soporte, incluya el número de versión y una descripción del problema.</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
     <value>© {0} multifarious. Todos los derechos reservados.</value>

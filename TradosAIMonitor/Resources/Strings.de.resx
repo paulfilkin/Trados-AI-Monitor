@@ -360,10 +360,10 @@ Verfolgen Sie den Token-Verbrauch, überwachen Sie die Kosten und optimieren Sie
     <value>Benötigen Sie Hilfe? Besuchen Sie unsere Support-Website:</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
-    <value>multifarious.filkin.com/support</value>
+    <value>github.com/paulfilkin/multifarious-support</value>
   </data>
   <data name="About_SupportNote" xml:space="preserve">
-    <value>Wenn Sie den Support kontaktieren, geben Sie bitte Ihre Lizenz-E-Mail-Adresse und eine Beschreibung des Problems an.</value>
+    <value>Wenn Sie den Support kontaktieren, geben Sie bitte die Versionsnummer und eine Beschreibung des Problems an.</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
     <value>© {0} multifarious. Alle Rechte vorbehalten.</value>

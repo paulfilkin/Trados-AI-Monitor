@@ -359,10 +359,10 @@ Just use Trados Studio normally - all OpenAI calls will be captured.</value>
     <value>Need help? Visit our support website:</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
-    <value>multifarious.filkin.com/support</value>
+    <value>github.com/paulfilkin/multifarious-support</value>
   </data>
   <data name="About_SupportNote" xml:space="preserve">
-    <value>When contacting support, please include your licence email and a description of the issue.</value>
+    <value>When contacting support, please include the version number and a description of the issue.</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
     <value>© {0} multifarious. All rights reserved.</value>

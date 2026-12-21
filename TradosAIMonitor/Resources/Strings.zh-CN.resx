@@ -361,10 +361,10 @@
     <value>需要帮助？请访问我们的支持网站：</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
-    <value>multifarious.filkin.com/support</value>
+    <value>github.com/paulfilkin/multifarious-support</value>
   </data>
   <data name="About_SupportNote" xml:space="preserve">
-    <value>联系支持时，请附上您的许可证电子邮件和问题描述。</value>
+    <value>联系支持时，请附上版本号和问题描述。</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
     <value>© {0} multifarious. 保留所有权利。</value>

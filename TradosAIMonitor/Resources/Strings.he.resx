@@ -361,10 +361,10 @@
     <value>צריך עזרה? בקר באתר התמיכה שלנו:</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
-    <value>multifarious.filkin.com/support</value>
+    <value>github.com/paulfilkin/multifarious-support</value>
   </data>
   <data name="About_SupportNote" xml:space="preserve">
-    <value>בעת פנייה לתמיכה, כלול את כתובת האימייל של הרישיון שלך ותיאור הבעיה.</value>
+    <value>בעת פנייה לתמיכה, כלול את מספר הגרסה ותיאור הבעיה.</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
     <value>© ‏{0}‏ ‏multifarious‏. כל הזכויות שמורות.</value>
