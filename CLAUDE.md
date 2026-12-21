@@ -1,6 +1,6 @@
 # Trados AI Monitor - project instructions
 
-A Windows desktop application (WPF, .NET 8) that shows what Trados Studio's AI calls cost.  It runs a local HTTPS proxy, reads the token usage from each OpenAI response, works out the cost and stores the call in SQLite.  It exports to Excel.
+A Windows desktop application (WPF, .NET 10) that shows what Trados Studio's AI calls cost.  It runs a local HTTPS proxy, reads the token usage from each OpenAI response, works out the cost and stores the call in SQLite.  It exports to Excel.
 
 Read `Docs/Design/TDD_TradosAIMonitor.md` before changing anything structural.  A `CLAUDE.local.md` beside this file, where there is one, adds instructions for this computer.
 
