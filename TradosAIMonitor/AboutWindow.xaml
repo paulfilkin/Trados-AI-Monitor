@@ -118,7 +118,6 @@
                         <Run Text="{x:Static res:Strings.About_RegisteredTo}" 
                              Foreground="{StaticResource TextSecondaryBrush}"/>
                         <Run x:Name="EmailRun" 
-                             Text="paul@filkin.com"
                              FontWeight="SemiBold"
                              Foreground="{StaticResource TextPrimaryBrush}"/>
                     </TextBlock>
