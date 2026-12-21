@@ -84,15 +84,11 @@
 	  <Folder Include="Properties\" />
 	</ItemGroup>
 	
-	<Target Name="CopyWatchdogAndCleanup" AfterTargets="Build;Publish">
-		<PropertyGroup>
-			<WatchdogSource Condition="'$(RuntimeIdentifier)' != ''">..\Watchdog\bin\$(Configuration)\net8.0-windows\$(RuntimeIdentifier)\publish\Watchdog.exe</WatchdogSource>
-			<WatchdogSource Condition="'$(RuntimeIdentifier)' == ''">..\Watchdog\bin\$(Configuration)\net8.0-windows\Watchdog.exe</WatchdogSource>
-			<CleanupSource Condition="'$(RuntimeIdentifier)' != ''">..\ProxyCleanup\bin\$(Configuration)\net8.0-windows\$(RuntimeIdentifier)\publish\ProxyCleanup.exe</CleanupSource>
-			<CleanupSource Condition="'$(RuntimeIdentifier)' == ''">..\ProxyCleanup\bin\$(Configuration)\net8.0-windows\ProxyCleanup.exe</CleanupSource>
-		</PropertyGroup>
-		<Copy SourceFiles="$(WatchdogSource)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
-		<Copy SourceFiles="$(CleanupSource)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
-	</Target>
+	<!-- The helpers run as separate programs; referencing them puts every file they need beside the application.
+	     A single-file publish of the application must not reach them: it would make them self-contained, which the SDK refuses. -->
+	<ItemGroup>
+		<ProjectReference Include="..\Watchdog\Watchdog.csproj" GlobalPropertiesToRemove="PublishSingleFile" />
+		<ProjectReference Include="..\ProxyCleanup\ProxyCleanup.csproj" GlobalPropertiesToRemove="PublishSingleFile" />
+	</ItemGroup>
 
 </Project>

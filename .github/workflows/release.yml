@@ -29,15 +29,12 @@ jobs:
         run: |
           $version = "${{ github.ref_name }}".TrimStart('v')
           $options = '-c', 'Release', '-r', 'win-x64', '-p:SelfContained=false', '-p:PublishSingleFile=true', '-p:DebugType=none', "-p:Version=$version"
-          # The helpers go first: the application's build copies them from their own publish folders.
-          foreach ($helper in 'Watchdog', 'ProxyCleanup') {
-            dotnet publish "$helper/$helper.csproj" @options
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
           dotnet publish "TradosAIMonitor/TradosAIMonitor.csproj" @options -o publish
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The helpers go last: each replaces the copy the application's publish left, which is not a single file.
           foreach ($helper in 'Watchdog', 'ProxyCleanup') {
-            Copy-Item "$helper/bin/Release/net8.0-windows/win-x64/publish/$helper.exe" publish -ErrorAction Stop
+            dotnet publish "$helper/$helper.csproj" @options -o publish
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
       - name: Zip

@@ -15,6 +15,9 @@ namespace TradosAIMonitor.Watchdog
         private static string? _heartbeatPath;
         private static int _timeoutMs = 8000;
 
+        // Checks run once a second, so this is about how long the application has to write again
+        private const int LateHeartbeatLimit = 5;
+
         static void Main(string[] args)
         {
             try
@@ -75,6 +78,8 @@ namespace TradosAIMonitor.Watchdog
 
         private static void MonitorParent()
         {
+            var heartbeat = new HeartbeatWatch(LateHeartbeatLimit);
+
             while (true)
             {
                 try
@@ -88,7 +93,7 @@ namespace TradosAIMonitor.Watchdog
                     }
 
                     // Check heartbeat file freshness
-                    if (!IsHeartbeatFresh())
+                    if (heartbeat.IsLost(IsHeartbeatFresh()))
                     {
                         Console.WriteLine("=== Heartbeat timeout detected");
                         RestoreProxyAndExit("Heartbeat timeout");
@@ -149,33 +154,32 @@ namespace TradosAIMonitor.Watchdog
 
         private static void RestoreProxyAndExit(string reason)
         {
-            Console.WriteLine($"=== Restoring proxy settings: {reason}");
+            Console.WriteLine($"=== Checking proxy settings: {reason}");
 
             try
             {
-                // Restore proxy from snapshot
-                if (File.Exists(_snapshotPath))
-                {
-                    var snapshot = LoadSnapshot(_snapshotPath);
-                    if (snapshot != null)
-                    {
-                        RestoreProxyState(snapshot);
-                        Console.WriteLine("=== Proxy settings restored successfully");
+                var snapshot = File.Exists(_snapshotPath) ? LoadSnapshot(_snapshotPath) : null;
 
-                        // Set RunOnce registry key as safety net
-                        SetProxyCleanupRunOnce();
-                    }
-                    else
-                    {
-                        Console.WriteLine("=== Failed to load snapshot, clearing proxy");
-                        ClearProxy();
-                    }
-                }
-                else
+                switch (ProxyRules.Decide(ReadProxyServer(), snapshot))
                 {
-                    Console.WriteLine("=== Snapshot file not found, clearing proxy");
-                    ClearProxy();
+                    case ProxyAction.LeaveAlone:
+                        Console.WriteLine("=== Proxy is not the monitor's, leaving settings unchanged");
+                        break;
+
+                    case ProxyAction.RestoreSnapshot:
+                        RestoreProxyState(snapshot!);
+                        Console.WriteLine("=== Proxy settings restored successfully");
+                        break;
+
+                    case ProxyAction.Clear:
+                        Console.WriteLine("=== No usable snapshot, clearing proxy");
+                        ClearProxy();
+                        break;
                 }
+
+                // The logon clean-up stays registered if the monitor's proxy is somehow still set
+                if (!ProxyRules.IsMonitorProxy(ReadProxyServer()))
+                    RemoveProxyCleanupRunOnce();
             }
             catch (Exception ex)
             {
@@ -185,6 +189,15 @@ namespace TradosAIMonitor.Watchdog
             }
 
             Console.WriteLine("=== Watchdog exiting");
+        }
+
+        private static string? ReadProxyServer()
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\CurrentVersion\Internet Settings",
+                false);
+
+            return key?.GetValue("ProxyServer") as string;
         }
 
         private static ProxyState? LoadSnapshot(string path)
@@ -254,46 +267,24 @@ namespace TradosAIMonitor.Watchdog
             InternetSetOption(IntPtr.Zero, 37, IntPtr.Zero, 0); // INTERNET_OPTION_REFRESH
         }
 
-        private static void SetProxyCleanupRunOnce()
+        // The application registers the clean-up when monitoring starts; see LogonCleanup
+        private static void RemoveProxyCleanupRunOnce()
         {
             try
             {
-                var cleanupPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ProxyCleanup.exe");
-                
-                if (!File.Exists(cleanupPath))
-                {
-                    Console.WriteLine("=== ProxyCleanup.exe not found, skipping RunOnce");
-                    return;
-                }
-
                 using var key = Registry.CurrentUser.OpenSubKey(
                     @"Software\Microsoft\Windows\CurrentVersion\RunOnce",
                     true);
 
-                if (key != null)
-                {
-                    key.SetValue("TradosAIMonitor_ClearProxy", $"\"{cleanupPath}\"");
-                    Console.WriteLine("=== RunOnce registry key set for next logon");
-                }
+                key?.DeleteValue("TradosAIMonitor_ClearProxy", false);
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"=== Error setting RunOnce: {ex.Message}");
+                Console.WriteLine($"=== Error removing RunOnce: {ex.Message}");
             }
         }
 
         [DllImport("wininet.dll", SetLastError = true)]
         private static extern bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBufferLength);
-
-        // Simple proxy state class matching the snapshot format
-        private class ProxyState
-        {
-            public int ProxyEnable { get; set; }
-            public string? ProxyServer { get; set; }
-            public string? ProxyOverride { get; set; }
-            public string? AutoConfigURL { get; set; }
-            public string? WinHttpProxy { get; set; }
-            public DateTime CapturedAt { get; set; }
-        }
     }
 }

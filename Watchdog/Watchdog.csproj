@@ -9,4 +9,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="TradosAIMonitor.Tests" />
+  </ItemGroup>
+
 </Project>

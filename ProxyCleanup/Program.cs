@@ -6,7 +6,7 @@ namespace TradosAIMonitor.ProxyCleanup
 {
     /// <summary>
     /// Emergency proxy cleanup tool that runs on next logon via RunOnce registry key.
-    /// Only executes if the watchdog had to restore proxy after a crash.
+    /// The application registers it while monitoring, so it runs only if monitoring never ended cleanly.
     /// </summary>
     class Program
     {

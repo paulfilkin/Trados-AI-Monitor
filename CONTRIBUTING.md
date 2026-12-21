@@ -10,7 +10,7 @@ New to Git or to this repository?  `Docs\Working with Git.md` gives the commands
 2. Sign in with `gh auth login` (github.com, HTTPS, browser), then run `gh auth setup-git`.
 3. Clone the repository: `gh repo clone paulfilkin/Trados-AI-Monitor`.
 4. Point Git at the repository's hooks: `git config core.hooksPath .githooks`.  Designated Driver does this for you when it adds the clone.
-5. Run the checks: `dotnet build "TradosAIMonitor.sln" -warnaserror`.  They should pass before you change anything.
+5. Run the checks: `dotnet build "TradosAIMonitor.sln" -warnaserror`, then `dotnet test "TradosAIMonitor.sln"`.  They should pass before you change anything.
 
 ## 2. How a change gets into main
 

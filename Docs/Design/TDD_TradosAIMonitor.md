@@ -144,6 +144,7 @@ TradosAIMonitor/
 │
 ├── Services/
 │   ├── HeartbeatService.cs         # Watchdog heartbeat updates
+│   ├── LogonCleanup.cs             # Registers ProxyCleanup for the next logon
 │   ├── Logmanager.cs               # NLog wrapper
 │   ├── Openaiexplainer.cs          # AI explanation feature
 │   ├── PricingManager.cs           # Token cost calculations
@@ -176,7 +177,10 @@ TradosAIMonitor/
 
 ```
 Watchdog/
-├── Program.cs                      # Console application
+├── Program.cs                      # Console application, registry access
+├── ProxyRules.cs                   # Decides whether to restore, clear or leave the proxy
+├── HeartbeatWatch.cs               # Counts late heartbeats
+├── ProxyState.cs                   # The snapshot file format
 └── Watchdog.csproj                 # .NET 8.0 console project
 ```
 
@@ -190,7 +194,11 @@ ProxyCleanup/
 └── ProxyCleanup.csproj             # .NET 8.0 console project
 ```
 
-**Purpose:** Emergency cleanup registered via Windows RunOnce registry key. Executes on next user logon if watchdog had to restore proxy after a crash.
+**Purpose:** Emergency cleanup registered via the Windows RunOnce registry key while monitoring is on. Executes on next user logon if monitoring never ended cleanly.
+
+### Tests (TradosAIMonitor.Tests.csproj)
+
+`tests/TradosAIMonitor.Tests/` holds the xUnit tests for the watchdog's decisions.
 
 ---
 
@@ -395,9 +403,10 @@ private void UpdateHeartbeat()
 var lastWriteTime = File.GetLastWriteTimeUtc(heartbeatPath);
 var age = DateTime.UtcNow - lastWriteTime;
 
-if (age.TotalMilliseconds > timeoutMs)  // Default 8000ms
-    RestoreProxyAndExit("Heartbeat timeout");
+return age.TotalMilliseconds <= timeoutMs;  // Default 8000ms
 ```
+
+The watchdog acts only after five late checks in a row, one a second. A computer waking from sleep gives a late reading before the application has had time to write again.
 
 ### 6. Watchdog.exe - Crash Recovery
 
@@ -416,21 +425,26 @@ while (true)
     if (!IsProcessRunning(parentPid))
         RestoreProxyAndExit("Parent process died");
 
-    if (!IsHeartbeatFresh())
+    if (heartbeat.IsLost(IsHeartbeatFresh()))
         RestoreProxyAndExit("Heartbeat timeout");
 
     Thread.Sleep(1000);
 }
 ```
 
-**Recovery Actions:**
-1. Loads snapshot JSON
-2. Restores registry proxy settings
-3. Calls `BroadcastProxyChanges()`
-4. Sets RunOnce registry key for `ProxyCleanup.exe`
-5. Exits
+**Recovery Actions** (`ProxyRules.Decide`):
 
-**RunOnce Registry:**
+| Current proxy | Snapshot | Action |
+|---|---|---|
+| Not `127.0.0.1:8888` | Any | Change nothing |
+| `127.0.0.1:8888` | Usable | Restore the user's settings |
+| `127.0.0.1:8888` | Missing, unreadable, or itself `127.0.0.1:8888` | Clear the proxy |
+
+The first row is the normal exit: the application has already restored the settings and deleted the snapshot. After acting, the watchdog removes the RunOnce entry and exits.
+
+The WinHTTP proxy is not restored, because that needs elevation. The application resets it at its next start.
+
+**RunOnce Registry** (`LogonCleanup` in the application registers it when monitoring starts and removes it when the proxy is restored):
 ```
 HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce
     TradosAIMonitor_ClearProxy = "C:\...\ProxyCleanup.exe"
@@ -454,7 +468,7 @@ else
 }
 ```
 
-**Why It Exists:** If watchdog fails to restore proxy (e.g., user forces shutdown during restore), this ensures proxy is cleared on next logon.
+**Why It Exists:** A power cut or a forced shutdown ends the watchdog as well as the application. This clears the proxy at the next logon. It clears rather than restores, so a company proxy has to be set again in that case.
 
 ### 8. LicenseValidator.cs - Ed25519 Licensing
 
@@ -754,17 +768,9 @@ LanguageManager.ChangeLanguage("de");
 
 **Self-Contained:** Yes (includes .NET runtime)
 
-### MSBuild Targets
+### Helper Programs
 
-**Custom Target: CopyWatchdogAndCleanup**
-```xml
-<Target Name="CopyWatchdogAndCleanup" AfterTargets="Build;Publish">
-    <Copy SourceFiles="$(WatchdogSource)" DestinationFolder="$(OutDir)" />
-    <Copy SourceFiles="$(CleanupSource)" DestinationFolder="$(OutDir)" />
-</Target>
-```
-
-**Ensures:** Watchdog.exe and ProxyCleanup.exe are always in output directory alongside main executable.
+The application's project references `Watchdog.csproj` and `ProxyCleanup.csproj`. A build or a publish then puts each helper beside the application with the `.dll` and `.runtimeconfig.json` it needs to start.
 
 ### Publishing
 
@@ -777,8 +783,7 @@ dotnet publish -c Release -r win-x64 --self-contained true
 
 **Contents:**
 - TradosAIMonitor.exe
-- Watchdog.exe
-- ProxyCleanup.exe
+- Watchdog.exe and ProxyCleanup.exe, each with its `.dll` and `.runtimeconfig.json`
 - All dependencies (.dll files)
 - icon.ico, multifarious.png, TradosAIMonitor.png
 - NLog.config
