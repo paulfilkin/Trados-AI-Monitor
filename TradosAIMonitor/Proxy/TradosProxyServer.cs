@@ -75,6 +75,9 @@ namespace TradosAIMonitor.Proxy
             var bypassList = settings.ProxyBypassList;
             LogManager.Info($"Using proxy bypass list: {bypassList}");
 
+            // Registered first, so a power cut at any point after this is covered
+            LogonCleanup.Register();
+
             // Set Windows system proxy with bypass list
             SetSystemProxy(Port, bypassList);
             // CRITICAL: Wait for proxy settings to propagate through Windows
@@ -210,7 +213,8 @@ namespace TradosAIMonitor.Proxy
                 if (_originalProxyState != null)
                 {
                     LogManager.Info("Restoring original proxy state from snapshot");
-                    ProxySnapshot.RestoreState(_originalProxyState);
+                    if (ProxySnapshot.RestoreState(_originalProxyState))
+                        LogonCleanup.Remove();
                 }
                 else
                 {

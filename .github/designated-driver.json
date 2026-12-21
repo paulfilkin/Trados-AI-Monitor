@@ -20,9 +20,9 @@
   "answers": {
     "description": "",
     "projectFile": "TradosAIMonitor\\TradosAIMonitor.csproj",
-    "testProject": "",
+    "testProject": "tests\\TradosAIMonitor.Tests\\TradosAIMonitor.Tests.csproj",
     "buildCommand": "dotnet build \"TradosAIMonitor.sln\" -warnaserror",
-    "testCommand": "",
+    "testCommand": "dotnet test \"TradosAIMonitor.sln\"",
     "pluginFolder": "",
     "checklist": [
       "one-issue",

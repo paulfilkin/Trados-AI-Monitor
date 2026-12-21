@@ -87,6 +87,10 @@ git config core.hooksPath .githooks
 dotnet build "TradosAIMonitor.sln" -warnaserror
 ```
 
+```powershell
+dotnet test "TradosAIMonitor.sln"
+```
+
 ## 3. Before you start each piece of work
 
 1. Choose the issue you'll work on.  Every change starts from an issue; see `CONTRIBUTING.md` section 2 for when one is ready.  To list the open issues, or open one in the browser:
@@ -143,7 +147,7 @@ You can't push to `main`: every change goes through a branch and a pull request.
 
 | To | Run |
 |---|---|
-| Run the checks | `dotnet build "TradosAIMonitor.sln" -warnaserror` |
+| Run the checks | `dotnet build "TradosAIMonitor.sln" -warnaserror`, then `dotnet test "TradosAIMonitor.sln"` |
 | See which files you changed | `git status` |
 | See the changes themselves | `git diff` |
 | Save a step as a commit | `git add -A`, then `git commit -m "Add feedback export"` |

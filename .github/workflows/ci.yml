@@ -68,3 +68,7 @@ jobs:
       - name: Build (warnings are errors)
         if: steps.changes.outputs.build == 'true'
         run: dotnet build "TradosAIMonitor.sln" -c Release -warnaserror
+
+      - name: Test
+        if: steps.changes.outputs.build == 'true'
+        run: dotnet test "TradosAIMonitor.sln" -c Release --no-build

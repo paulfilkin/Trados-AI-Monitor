@@ -260,7 +260,8 @@ namespace TradosAIMonitor
                 if (!string.IsNullOrEmpty(_snapshotFilePath) && File.Exists(_snapshotFilePath))
                 {
                     LogManager.Info("Restoring proxy from snapshot");
-                    ProxySnapshot.RestoreSnapshot(_snapshotFilePath);
+                    if (ProxySnapshot.RestoreSnapshot(_snapshotFilePath))
+                        LogonCleanup.Remove();
 
                     // Clean up snapshot file
                     try
