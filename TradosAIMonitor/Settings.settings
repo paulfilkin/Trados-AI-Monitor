@@ -1,0 +1,12 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="TradosAIMonitor" GeneratedClassName="Settings">
+  <Profiles />
+  <Settings>
+    <Setting Name="SortColumn" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Timestamp</Value>
+    </Setting>
+    <Setting Name="SortDirection" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Descending</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>

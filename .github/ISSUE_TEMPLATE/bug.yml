@@ -1,5 +1,5 @@
 name: Bug
-description: Something in Trados-OpenAI-Monitor doesn't work as it should.
+description: Something in Trados-AI-Monitor doesn't work as it should.
 labels: ["bug"]
 body:
   - type: markdown

@@ -1,0 +1,772 @@
+using Microsoft.Data.Sqlite;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using TradosAIMonitor.Services;
+
+namespace TradosAIMonitor.Data
+{
+    public class DatabaseManager
+    {
+        private readonly string _connectionString;
+        private readonly string _dbPath;
+
+        public const string CurrentDefaultPricingVersion = "2025-11-30";
+        public const string DefaultProxyBypassList = "*.adobe.com;*.adobe.io;*.adobelogin.com;*.services.adobe.com;<local>";
+
+        public DatabaseManager()
+        {
+            string appDataPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "TradosAIMonitor"
+            );
+            Directory.CreateDirectory(appDataPath);
+
+            _dbPath = Path.Combine(appDataPath, "tradosai.db");
+            _connectionString = $"Data Source={_dbPath}";
+
+            InitializeDatabase();
+        }
+
+        private void InitializeDatabase()
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+                CREATE TABLE IF NOT EXISTS ApiCalls (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Timestamp TEXT NOT NULL,
+                    Model TEXT NOT NULL,
+                    PromptTokens INTEGER NOT NULL,
+                    CachedTokens INTEGER NOT NULL DEFAULT 0,
+                    CompletionTokens INTEGER NOT NULL,
+                    TotalTokens INTEGER NOT NULL,
+                    Cost REAL NOT NULL,
+                    RequestSummary TEXT,
+                    FullRequest TEXT,
+                    FullResponse TEXT,
+                    Reference1 TEXT,
+                    Reference2 TEXT
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_timestamp ON ApiCalls(Timestamp);
+                CREATE INDEX IF NOT EXISTS idx_model ON ApiCalls(Model);
+
+                CREATE TABLE IF NOT EXISTS ModelPricing (
+                    ApiModelId TEXT PRIMARY KEY,
+                    ModelName TEXT NOT NULL,
+                    InputPrice REAL NOT NULL,
+                    CachedInputPrice REAL,
+                    OutputPrice REAL NOT NULL,
+                    LastChecked TEXT NOT NULL,
+                    IsUserModified INTEGER DEFAULT 0
+                );
+
+                CREATE TABLE IF NOT EXISTS AppSettings (
+                    Id INTEGER PRIMARY KEY CHECK (Id = 1),
+                    OpenAIApiKey TEXT,
+                    SelectedModel TEXT,
+                    ExplanationPrompt TEXT,
+                    DefaultPricingVersion TEXT,
+                    ProxyBypassList TEXT
+                );
+            ";
+            command.ExecuteNonQuery();
+
+            // Run migrations for existing databases
+            MigrateDatabase(connection);
+
+            // Insert default pricing if table is empty
+            var checkCommand = connection.CreateCommand();
+            checkCommand.CommandText = "SELECT COUNT(*) FROM ModelPricing";
+            var count = (long)checkCommand.ExecuteScalar()!;
+
+            if (count == 0)
+            {
+                InsertDefaultPricing(connection);
+            }
+
+            // Insert default settings if table is empty
+            var settingsCheckCommand = connection.CreateCommand();
+            settingsCheckCommand.CommandText = "SELECT COUNT(*) FROM AppSettings";
+            var settingsCount = (long)settingsCheckCommand.ExecuteScalar()!;
+
+            if (settingsCount == 0)
+            {
+                InsertDefaultSettings(connection);
+            }
+        }
+
+        private void MigrateDatabase(SqliteConnection connection)
+        {
+            // Check if IsUserModified column exists in ModelPricing
+            var checkCommand = connection.CreateCommand();
+            checkCommand.CommandText = "PRAGMA table_info(ModelPricing)";
+
+            bool hasIsUserModified = false;
+
+            using (var reader = checkCommand.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    var columnName = reader.GetString(1);
+                    if (columnName == "IsUserModified") hasIsUserModified = true;
+                }
+            }
+
+            if (!hasIsUserModified)
+            {
+                var alterCommand = connection.CreateCommand();
+                alterCommand.CommandText = "ALTER TABLE ModelPricing ADD COLUMN IsUserModified INTEGER DEFAULT 0";
+                alterCommand.ExecuteNonQuery();
+                LogManager.Info("Database migrated: Added IsUserModified column to ModelPricing");
+            }
+
+            // Check which columns exist in AppSettings
+            var checkSettingsCommand = connection.CreateCommand();
+            checkSettingsCommand.CommandText = "PRAGMA table_info(AppSettings)";
+
+            bool hasDefaultPricingVersion = false;
+            bool hasProxyBypassList = false;
+
+            using (var reader = checkSettingsCommand.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    var columnName = reader.GetString(1);
+                    if (columnName == "DefaultPricingVersion") hasDefaultPricingVersion = true;
+                    if (columnName == "ProxyBypassList") hasProxyBypassList = true;
+                }
+            }
+
+            if (!hasDefaultPricingVersion)
+            {
+                var alterCommand = connection.CreateCommand();
+                alterCommand.CommandText = "ALTER TABLE AppSettings ADD COLUMN DefaultPricingVersion TEXT";
+                alterCommand.ExecuteNonQuery();
+                LogManager.Info("Database migrated: Added DefaultPricingVersion column to AppSettings");
+            }
+
+            if (!hasProxyBypassList)
+            {
+                var alterCommand = connection.CreateCommand();
+                alterCommand.CommandText = "ALTER TABLE AppSettings ADD COLUMN ProxyBypassList TEXT";
+                alterCommand.ExecuteNonQuery();
+
+                // Set default value for existing databases
+                var updateCommand = connection.CreateCommand();
+                updateCommand.CommandText = "UPDATE AppSettings SET ProxyBypassList = @bypass WHERE Id = 1";
+                updateCommand.Parameters.AddWithValue("@bypass", DefaultProxyBypassList);
+                updateCommand.ExecuteNonQuery();
+
+                LogManager.Info("Database migrated: Added ProxyBypassList column to AppSettings");
+            }
+        }
+
+        private void InsertDefaultPricing(SqliteConnection connection)
+        {
+            var defaultModels = GetDefaultPricingModels();
+
+            foreach (var model in defaultModels)
+            {
+                var insertCommand = connection.CreateCommand();
+                insertCommand.CommandText = @"
+                    INSERT INTO ModelPricing (ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified)
+                    VALUES (@id, @name, @input, @cached, @output, @date, 0)";
+                insertCommand.Parameters.AddWithValue("@id", model.ApiModelId);
+                insertCommand.Parameters.AddWithValue("@name", model.ModelName);
+                insertCommand.Parameters.AddWithValue("@input", model.InputPrice);
+                insertCommand.Parameters.AddWithValue("@cached", model.CachedInputPrice.HasValue ? model.CachedInputPrice.Value : DBNull.Value);
+                insertCommand.Parameters.AddWithValue("@output", model.OutputPrice);
+                insertCommand.Parameters.AddWithValue("@date", CurrentDefaultPricingVersion);
+                insertCommand.ExecuteNonQuery();
+            }
+
+            // Set the version when inserting defaults
+            var versionCommand = connection.CreateCommand();
+            versionCommand.CommandText = "UPDATE AppSettings SET DefaultPricingVersion = @version WHERE Id = 1";
+            versionCommand.Parameters.AddWithValue("@version", CurrentDefaultPricingVersion);
+            versionCommand.ExecuteNonQuery();
+        }
+
+        private List<ModelPricingData> GetDefaultPricingModels()
+        {
+            return new List<ModelPricingData>
+    {
+        // GPT-4o series
+        new() { ApiModelId = "gpt-4o", ModelName = "GPT-4o", InputPrice = 2.50, CachedInputPrice = 1.25, OutputPrice = 10.00 },
+        new() { ApiModelId = "gpt-4o-mini", ModelName = "GPT-4o mini", InputPrice = 0.15, CachedInputPrice = 0.075, OutputPrice = 0.60 },
+        
+        // GPT-4.1 series
+        new() { ApiModelId = "gpt-4.1", ModelName = "GPT-4.1", InputPrice = 2.00, CachedInputPrice = 0.50, OutputPrice = 8.00 },
+        new() { ApiModelId = "gpt-4.1-mini", ModelName = "GPT-4.1 mini", InputPrice = 0.40, CachedInputPrice = 0.10, OutputPrice = 1.60 },
+        new() { ApiModelId = "gpt-4.1-nano", ModelName = "GPT-4.1 nano", InputPrice = 0.10, CachedInputPrice = 0.025, OutputPrice = 0.40 },
+        
+        // GPT-5 series
+        new() { ApiModelId = "gpt-5", ModelName = "GPT-5", InputPrice = 1.25, CachedInputPrice = 0.125, OutputPrice = 10.00 },
+        new() { ApiModelId = "gpt-5-mini", ModelName = "GPT-5 mini", InputPrice = 0.25, CachedInputPrice = 0.025, OutputPrice = 2.00 },
+        new() { ApiModelId = "gpt-5-nano", ModelName = "GPT-5 nano", InputPrice = 0.05, CachedInputPrice = 0.005, OutputPrice = 0.40 },
+        
+        // o1 series (reasoning)
+        new() { ApiModelId = "o1-mini", ModelName = "o1-mini", InputPrice = 1.10, CachedInputPrice = 0.55, OutputPrice = 4.40 },
+        
+        // o3 series (reasoning)
+        new() { ApiModelId = "o3", ModelName = "o3", InputPrice = 2.00, CachedInputPrice = 0.50, OutputPrice = 8.00 },
+        new() { ApiModelId = "o3-mini", ModelName = "o3-mini", InputPrice = 1.10, CachedInputPrice = 0.55, OutputPrice = 4.40 },
+        
+        // o4 series (reasoning)
+        new() { ApiModelId = "o4-mini", ModelName = "o4-mini", InputPrice = 1.10, CachedInputPrice = 0.275, OutputPrice = 4.40 },
+
+    };
+        }
+
+        private void InsertDefaultSettings(SqliteConnection connection)
+        {
+            var defaultPrompt = @"You are analysing an OpenAI API call to explain token usage and cost.
+
+Model: {model}
+Prompt Tokens (uncached): {promptTokens}
+Cached Tokens: {cachedTokens}
+Completion Tokens: {completionTokens}
+Total Tokens: {totalTokens}
+
+Pricing rates (per million tokens):
+- Input: ${inputRate}
+- Cached Input: ${cachedRate}
+- Output: ${outputRate}
+
+Request excerpt (first 500 chars): {requestExcerpt}
+Response excerpt (first 500 chars): {responseExcerpt}
+
+Explain clearly and concisely:
+1. Why each token count is what it is (consider system prompts, user message, formatting, etc.)
+2. The detailed cost calculation breakdown showing the maths
+3. Any factors affecting the counts
+4. Why cached tokens may be zero (e.g., first call in conversation, cache miss, different conversation context, or no cacheable content)
+
+
+Keep the explanation practical and to the point and DO NOT offer further assistance as this is not a chat feature.";
+
+            var insertCommand = connection.CreateCommand();
+            insertCommand.CommandText = @"
+                INSERT INTO AppSettings (Id, OpenAIApiKey, SelectedModel, ExplanationPrompt, DefaultPricingVersion, ProxyBypassList)
+                VALUES (1, '', '', @prompt, @version, @bypass);
+            ";
+            insertCommand.Parameters.AddWithValue("@prompt", defaultPrompt);
+            insertCommand.Parameters.AddWithValue("@version", CurrentDefaultPricingVersion);
+            insertCommand.Parameters.AddWithValue("@bypass", DefaultProxyBypassList);
+            insertCommand.ExecuteNonQuery();
+        }
+
+        public List<ModelPricingData> GetAllPricing()
+        {
+            var pricing = new List<ModelPricingData>();
+
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "SELECT ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified FROM ModelPricing ORDER BY ApiModelId";
+
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                pricing.Add(new ModelPricingData
+                {
+                    ApiModelId = reader.GetString(0),
+                    ModelName = reader.GetString(1),
+                    InputPrice = reader.GetDouble(2),
+                    CachedInputPrice = reader.IsDBNull(3) ? (double?)null : reader.GetDouble(3),
+                    OutputPrice = reader.GetDouble(4),
+                    LastChecked = DateTime.Parse(reader.GetString(5)),
+                    IsUserModified = !reader.IsDBNull(6) && reader.GetInt32(6) == 1
+                });
+            }
+
+            return pricing;
+        }
+
+        public ModelPricingData? GetPricing(string apiModelId)
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "SELECT ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified FROM ModelPricing WHERE ApiModelId = @id";
+            command.Parameters.AddWithValue("@id", apiModelId);
+
+            using var reader = command.ExecuteReader();
+            if (reader.Read())
+            {
+                return new ModelPricingData
+                {
+                    ApiModelId = reader.GetString(0),
+                    ModelName = reader.GetString(1),
+                    InputPrice = reader.GetDouble(2),
+                    CachedInputPrice = reader.IsDBNull(3) ? (double?)null : reader.GetDouble(3),
+                    OutputPrice = reader.GetDouble(4),
+                    LastChecked = DateTime.Parse(reader.GetString(5)),
+                    IsUserModified = !reader.IsDBNull(6) && reader.GetInt32(6) == 1
+                };
+            }
+
+            return null;
+        }
+
+        public void ResetPricingToDefaults()
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            // Clear all existing pricing
+            var deleteCommand = connection.CreateCommand();
+            deleteCommand.CommandText = "DELETE FROM ModelPricing";
+            deleteCommand.ExecuteNonQuery();
+
+            // Insert defaults
+            InsertDefaultPricing(connection);
+
+            LogManager.Info("Pricing reset to defaults");
+        }
+
+        public void ApplyDefaultPricingUpdates()
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var defaultModels = GetDefaultPricingModels();
+
+            foreach (var model in defaultModels)
+            {
+                // Check if model exists
+                var checkCommand = connection.CreateCommand();
+                checkCommand.CommandText = "SELECT IsUserModified FROM ModelPricing WHERE ApiModelId = @id";
+                checkCommand.Parameters.AddWithValue("@id", model.ApiModelId);
+
+                var result = checkCommand.ExecuteScalar();
+
+                if (result == null)
+                {
+                    // Model doesn't exist - user may have deleted it, don't re-add
+                    continue;
+                }
+
+                var isUserModified = Convert.ToInt32(result) == 1;
+
+                if (!isUserModified)
+                {
+                    // Update pricing for unmodified models
+                    var updateCommand = connection.CreateCommand();
+                    updateCommand.CommandText = @"
+                        UPDATE ModelPricing 
+                        SET InputPrice = @input, CachedInputPrice = @cached, OutputPrice = @output, LastChecked = @date
+                        WHERE ApiModelId = @id";
+                    updateCommand.Parameters.AddWithValue("@id", model.ApiModelId);
+                    updateCommand.Parameters.AddWithValue("@input", model.InputPrice);
+                    updateCommand.Parameters.AddWithValue("@cached", model.CachedInputPrice.HasValue ? model.CachedInputPrice.Value : DBNull.Value);
+                    updateCommand.Parameters.AddWithValue("@output", model.OutputPrice);
+                    updateCommand.Parameters.AddWithValue("@date", CurrentDefaultPricingVersion);
+                    updateCommand.ExecuteNonQuery();
+                }
+            }
+
+            // Update version
+            SetDefaultPricingVersion(CurrentDefaultPricingVersion);
+
+            LogManager.Info("Default pricing updates applied");
+        }
+
+        public string? GetDefaultPricingVersion()
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "SELECT DefaultPricingVersion FROM AppSettings WHERE Id = 1";
+
+            var result = command.ExecuteScalar();
+            return result == DBNull.Value ? null : result?.ToString();
+        }
+
+        public void SetDefaultPricingVersion(string version)
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "UPDATE AppSettings SET DefaultPricingVersion = @version WHERE Id = 1";
+            command.Parameters.AddWithValue("@version", version);
+            command.ExecuteNonQuery();
+        }
+
+        public bool HasDefaultPricingUpdatesAvailable()
+        {
+            var currentVersion = GetDefaultPricingVersion();
+            return string.IsNullOrEmpty(currentVersion) ||
+                   string.Compare(currentVersion, CurrentDefaultPricingVersion, StringComparison.Ordinal) < 0;
+        }
+
+        public void UpsertPricing(ModelPricingData pricing)
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+                INSERT INTO ModelPricing (ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified)
+                VALUES (@id, @name, @input, @cached, @output, @date, 1)
+                ON CONFLICT(ApiModelId) DO UPDATE SET
+                    ModelName = @name,
+                    InputPrice = @input,
+                    CachedInputPrice = @cached,
+                    OutputPrice = @output,
+                    LastChecked = @date,
+                    IsUserModified = 1";
+
+            command.Parameters.AddWithValue("@id", pricing.ApiModelId);
+            command.Parameters.AddWithValue("@name", pricing.ModelName);
+            command.Parameters.AddWithValue("@input", pricing.InputPrice);
+            command.Parameters.AddWithValue("@cached", pricing.CachedInputPrice.HasValue ? pricing.CachedInputPrice.Value : DBNull.Value);
+            command.Parameters.AddWithValue("@output", pricing.OutputPrice);
+            command.Parameters.AddWithValue("@date", pricing.LastChecked.ToString("yyyy-MM-dd"));
+
+            command.ExecuteNonQuery();
+        }
+
+        public void DeletePricing(string apiModelId)
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "DELETE FROM ModelPricing WHERE ApiModelId = @id";
+            command.Parameters.AddWithValue("@id", apiModelId);
+
+            command.ExecuteNonQuery();
+        }
+
+        public void LogApiCall(ApiCallData data)
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+                INSERT INTO ApiCalls (Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, 
+                                     TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2)
+                VALUES (@timestamp, @model, @promptTokens, @cachedTokens, @completionTokens, 
+                       @totalTokens, @cost, @summary, @request, @response, @ref1, @ref2);
+                SELECT last_insert_rowid();
+            ";
+
+            command.Parameters.AddWithValue("@timestamp", data.Timestamp.ToString("yyyy-MM-dd HH:mm:ss"));
+            command.Parameters.AddWithValue("@model", data.Model);
+            command.Parameters.AddWithValue("@promptTokens", data.PromptTokens);
+            command.Parameters.AddWithValue("@cachedTokens", data.CachedTokens);
+            command.Parameters.AddWithValue("@completionTokens", data.CompletionTokens);
+            command.Parameters.AddWithValue("@totalTokens", data.TotalTokens);
+            command.Parameters.AddWithValue("@cost", data.Cost);
+            command.Parameters.AddWithValue("@summary", data.RequestSummary ?? "");
+            command.Parameters.AddWithValue("@request", data.FullRequest ?? "");
+            command.Parameters.AddWithValue("@response", data.FullResponse ?? "");
+            command.Parameters.AddWithValue("@ref1", data.Reference1 ?? "");
+            command.Parameters.AddWithValue("@ref2", data.Reference2 ?? "");
+
+            var newId = (long?)command.ExecuteScalar();
+            if (newId.HasValue)
+            {
+                data.Id = newId.Value;
+                LogManager.Info($"LogApiCall: New ID assigned: {data.Id}");
+            }
+        }
+
+        public List<ApiCallData> GetRecentCalls(int limit = 100)
+        {
+            var calls = new List<ApiCallData>();
+
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, Reference1, Reference2
+                FROM ApiCalls
+                ORDER BY Timestamp ASC
+                LIMIT @limit
+            ";
+            command.Parameters.AddWithValue("@limit", limit);
+
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                calls.Add(new ApiCallData
+                {
+                    Id = reader.GetInt64(0),
+                    Timestamp = DateTime.Parse(reader.GetString(1)),
+                    Model = reader.GetString(2),
+                    PromptTokens = reader.GetInt32(3),
+                    CachedTokens = reader.GetInt32(4),
+                    CompletionTokens = reader.GetInt32(5),
+                    TotalTokens = reader.GetInt32(6),
+                    Cost = reader.GetDouble(7),
+                    RequestSummary = reader.GetString(8),
+                    Reference1 = reader.IsDBNull(9) ? "" : reader.GetString(9),
+                    Reference2 = reader.IsDBNull(10) ? "" : reader.GetString(10)
+                });
+            }
+
+            return calls;
+        }
+
+        public ApiCallData? GetCallById(long id)
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2
+                FROM ApiCalls
+                WHERE Id = @id
+            ";
+            command.Parameters.AddWithValue("@id", id);
+
+            using var reader = command.ExecuteReader();
+            if (reader.Read())
+            {
+                return new ApiCallData
+                {
+                    Id = reader.GetInt64(0),
+                    Timestamp = DateTime.Parse(reader.GetString(1)),
+                    Model = reader.GetString(2),
+                    PromptTokens = reader.GetInt32(3),
+                    CachedTokens = reader.GetInt32(4),
+                    CompletionTokens = reader.GetInt32(5),
+                    TotalTokens = reader.GetInt32(6),
+                    Cost = reader.GetDouble(7),
+                    RequestSummary = reader.IsDBNull(8) ? "" : reader.GetString(8),
+                    FullRequest = reader.IsDBNull(9) ? "" : reader.GetString(9),
+                    FullResponse = reader.IsDBNull(10) ? "" : reader.GetString(10),
+                    Reference1 = reader.IsDBNull(11) ? "" : reader.GetString(11),
+                    Reference2 = reader.IsDBNull(12) ? "" : reader.GetString(12)
+                };
+            }
+
+            return null;
+        }
+
+        public List<ApiCallData> GetAllCalls()
+        {
+            var calls = new List<ApiCallData>();
+
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2
+                FROM ApiCalls
+                ORDER BY Timestamp ASC
+            ";
+
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                var call = new ApiCallData
+                {
+                    Id = reader.GetInt64(0),
+                    Timestamp = DateTime.Parse(reader.GetString(1)),
+                    Model = reader.GetString(2),
+                    PromptTokens = reader.GetInt32(3),
+                    CachedTokens = reader.GetInt32(4),
+                    CompletionTokens = reader.GetInt32(5),
+                    TotalTokens = reader.GetInt32(6),
+                    Cost = reader.GetDouble(7),
+                    RequestSummary = reader.IsDBNull(8) ? "" : reader.GetString(8),
+                    FullRequest = reader.IsDBNull(9) ? "" : reader.GetString(9),
+                    FullResponse = reader.IsDBNull(10) ? "" : reader.GetString(10),
+                    Reference1 = reader.IsDBNull(11) ? "" : reader.GetString(11),
+                    Reference2 = reader.IsDBNull(12) ? "" : reader.GetString(12)
+                };
+
+                LogManager.Info($"GetAllCalls: Id={call.Id}, Ref1='{call.Reference1}', Ref2='{call.Reference2}'");
+
+                calls.Add(call);
+            }
+
+            LogManager.Info($"GetAllCalls: Total calls retrieved: {calls.Count}");
+            return calls;
+        }
+
+        public (int TotalCalls, int TotalTokens, double TotalCost) GetStatistics()
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+                SELECT COUNT(*), SUM(TotalTokens), SUM(Cost)
+                FROM ApiCalls
+            ";
+
+            using var reader = command.ExecuteReader();
+            if (reader.Read())
+            {
+                return (
+                    reader.IsDBNull(0) ? 0 : reader.GetInt32(0),
+                    reader.IsDBNull(1) ? 0 : reader.GetInt32(1),
+                    reader.IsDBNull(2) ? 0.0 : reader.GetDouble(2)
+                );
+            }
+
+            return (0, 0, 0.0);
+        }
+
+        public void UpdateReference(long id, string reference1, string reference2)
+        {
+            LogManager.Info($"UpdateReference: Id={id}, Ref1='{reference1}', Ref2='{reference2}'");
+
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+                UPDATE ApiCalls
+                SET Reference1 = @ref1, Reference2 = @ref2
+                WHERE Id = @id
+            ";
+
+            command.Parameters.AddWithValue("@id", id);
+            command.Parameters.AddWithValue("@ref1", reference1 ?? "");
+            command.Parameters.AddWithValue("@ref2", reference2 ?? "");
+
+            int rowsAffected = command.ExecuteNonQuery();
+            LogManager.Info($"UpdateReference: Rows affected: {rowsAffected}");
+        }
+
+        public AppSettingsData GetAppSettings()
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "SELECT OpenAIApiKey, SelectedModel, ExplanationPrompt, ProxyBypassList FROM AppSettings WHERE Id = 1";
+
+            using var reader = command.ExecuteReader();
+            if (reader.Read())
+            {
+                return new AppSettingsData
+                {
+                    OpenAIApiKey = reader.IsDBNull(0) ? "" : reader.GetString(0),
+                    SelectedModel = reader.IsDBNull(1) ? "" : reader.GetString(1),
+                    ExplanationPrompt = reader.IsDBNull(2) ? "" : reader.GetString(2),
+                    ProxyBypassList = reader.IsDBNull(3) ? DefaultProxyBypassList : reader.GetString(3)
+                };
+            }
+
+            return new AppSettingsData { ProxyBypassList = DefaultProxyBypassList };
+        }
+
+        public void SaveAppSettings(AppSettingsData settings)
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            // First get the current DefaultPricingVersion to preserve it
+            var getVersionCommand = connection.CreateCommand();
+            getVersionCommand.CommandText = "SELECT DefaultPricingVersion FROM AppSettings WHERE Id = 1";
+            var currentVersion = getVersionCommand.ExecuteScalar()?.ToString();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+        INSERT OR REPLACE INTO AppSettings (Id, OpenAIApiKey, SelectedModel, ExplanationPrompt, DefaultPricingVersion, ProxyBypassList)
+        VALUES (1, @apiKey, @model, @prompt, @version, @bypass);
+    ";
+
+            command.Parameters.AddWithValue("@apiKey", settings.OpenAIApiKey ?? "");
+            command.Parameters.AddWithValue("@model", settings.SelectedModel ?? "");
+            command.Parameters.AddWithValue("@prompt", settings.ExplanationPrompt ?? "");
+            command.Parameters.AddWithValue("@version", currentVersion ?? (object)DBNull.Value);
+            command.Parameters.AddWithValue("@bypass", settings.ProxyBypassList ?? DefaultProxyBypassList);
+
+            command.ExecuteNonQuery();
+        }
+
+        public void ClearAllData()
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "DELETE FROM ApiCalls";
+            command.ExecuteNonQuery();
+        }
+
+        public void ResetModelToDefault(string apiModelId)
+        {
+            var defaults = GetDefaultPricingModels();
+            var defaultModel = defaults.FirstOrDefault(m => m.ApiModelId == apiModelId);
+
+            if (defaultModel == null)
+                return; // Not a default model, can't reset
+
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+        UPDATE ModelPricing 
+        SET ModelName = @name, InputPrice = @input, CachedInputPrice = @cached, 
+            OutputPrice = @output, LastChecked = @date, IsUserModified = 0
+        WHERE ApiModelId = @id";
+            command.Parameters.AddWithValue("@id", defaultModel.ApiModelId);
+            command.Parameters.AddWithValue("@name", defaultModel.ModelName);
+            command.Parameters.AddWithValue("@input", defaultModel.InputPrice);
+            command.Parameters.AddWithValue("@cached", defaultModel.CachedInputPrice.HasValue ? defaultModel.CachedInputPrice.Value : DBNull.Value);
+            command.Parameters.AddWithValue("@output", defaultModel.OutputPrice);
+            command.Parameters.AddWithValue("@date", CurrentDefaultPricingVersion);
+            command.ExecuteNonQuery();
+
+            LogManager.Info($"Reset model {apiModelId} to defaults");
+        }
+    }
+
+    public class ApiCallData
+    {
+        public long Id { get; set; }
+        public DateTime Timestamp { get; set; }
+        public string Model { get; set; } = "";
+        public int PromptTokens { get; set; }
+        public int CachedTokens { get; set; }
+        public int CompletionTokens { get; set; }
+        public int TotalTokens { get; set; }
+        public double Cost { get; set; }
+        public string? RequestSummary { get; set; }
+        public string? FullRequest { get; set; }
+        public string? FullResponse { get; set; }
+        public string Reference1 { get; set; } = "";
+        public string Reference2 { get; set; } = "";
+    }
+
+    public class ModelPricingData
+    {
+        public string ApiModelId { get; set; } = "";
+        public string ModelName { get; set; } = "";
+        public double InputPrice { get; set; }
+        public double? CachedInputPrice { get; set; }
+        public double OutputPrice { get; set; }
+        public DateTime LastChecked { get; set; }
+        public bool IsUserModified { get; set; }
+    }
+
+    public class AppSettingsData
+    {
+        public string OpenAIApiKey { get; set; } = "";
+        public string SelectedModel { get; set; } = "";
+        public string ExplanationPrompt { get; set; } = "";
+        public string ProxyBypassList { get; set; } = DatabaseManager.DefaultProxyBypassList;
+    }
+}

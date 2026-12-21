@@ -1,14 +1,14 @@
-# Trados-OpenAI-Monitor: Working with Git
+# Trados-AI-Monitor: Working with Git
 
 A step-by-step guide to getting set up and making a change, for someone new to this repository.  `CONTRIBUTING.md` in the repository root explains the rules; this guide gives the commands.  Designated Driver, the desktop tool that set this repository up, has a button for each of these steps; the commands are what it runs.
 
-All commands are for PowerShell on Windows.  Unless a step says otherwise, run them from the repository folder (the `Trados-OpenAI-Monitor` folder the clone creates).
+All commands are for PowerShell on Windows.  Unless a step says otherwise, run them from the repository folder (the `Trados-AI-Monitor` folder the clone creates).
 
 ## 1. Before you start
 
 You need:
 
-- A GitHub account with access to `paulfilkin/Trados-OpenAI-Monitor`.  For a private repository, ask @paulfilkin for the **Write** role.
+- A GitHub account with access to `paulfilkin/Trados-AI-Monitor`.  For a private repository, ask @paulfilkin for the **Write** role.
 - Permission to install software on your PC.
 
 ## 2. One-off setup
@@ -68,11 +68,11 @@ git config --global fetch.prune true
 **Get the code.**  Go to the folder where you keep projects, then clone and enter the repository:
 
 ```powershell
-gh repo clone paulfilkin/Trados-OpenAI-Monitor
+gh repo clone paulfilkin/Trados-AI-Monitor
 ```
 
 ```powershell
-cd Trados-OpenAI-Monitor
+cd Trados-AI-Monitor
 ```
 
 **Turn on the repository's hooks.**  They check your commit messages and stop a push to `main` by mistake.  This setting is per clone.
@@ -84,7 +84,7 @@ git config core.hooksPath .githooks
 **Check it works.**  Run the checks; they should pass.
 
 ```powershell
-dotnet build "ProxyCleanup\ProxyCleanup.csproj" -warnaserror
+dotnet build "TradosAIMonitor.sln" -warnaserror
 ```
 
 ## 3. Before you start each piece of work
@@ -143,7 +143,7 @@ You can't push to `main`: every change goes through a branch and a pull request.
 
 | To | Run |
 |---|---|
-| Run the checks | `dotnet build "ProxyCleanup\ProxyCleanup.csproj" -warnaserror` |
+| Run the checks | `dotnet build "TradosAIMonitor.sln" -warnaserror` |
 | See which files you changed | `git status` |
 | See the changes themselves | `git diff` |
 | Save a step as a commit | `git add -A`, then `git commit -m "Add feedback export"` |
@@ -292,13 +292,13 @@ With collaborators, or with more than one Claude Code session, most trouble come
 **One tool per folder.**  A folder has one branch checked out at a time, so two tools in one folder, you and a Claude Code session or two sessions, switch branches under each other.  Give each piece of work that runs alongside another its own worktree, a second folder on the same clone:
 
 ```powershell
-git worktree add ..\Trados-OpenAI-Monitor-43 -b feature/43-short-description origin/main
+git worktree add ..\Trados-AI-Monitor-43 -b feature/43-short-description origin/main
 ```
 
 Work and commit in that folder as usual.  Once the pull request is merged, remove it; Designated Driver's Tidy up does this before it deletes a merged branch.
 
 ```powershell
-git worktree remove ..\Trados-OpenAI-Monitor-43
+git worktree remove ..\Trados-AI-Monitor-43
 ```
 
 **Hand over when you stop.**  Push the branch, and comment on the issue with what is done, what is left and anything decided, so the next person, or the next session, starts from there.

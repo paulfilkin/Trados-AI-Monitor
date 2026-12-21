@@ -9,7 +9,7 @@ updates:
   - package-ecosystem: nuget
     directories:
       - "/ProxyCleanup"
-      - "/Trados OpenAI Monitor"
+      - "/TradosAIMonitor"
       - "/Watchdog"
     schedule:
       interval: weekly

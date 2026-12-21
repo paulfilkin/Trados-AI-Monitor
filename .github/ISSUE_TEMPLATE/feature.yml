@@ -1,5 +1,5 @@
 name: Feature
-description: Something new for Trados-OpenAI-Monitor to do, or a change to what it does.
+description: Something new for Trados-AI-Monitor to do, or a change to what it does.
 labels: ["feature"]
 body:
   - type: markdown

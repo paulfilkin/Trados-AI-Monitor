@@ -1,0 +1,1105 @@
+# Trados AI Monitor - Technical Design Document
+
+**Author:** multifarious  
+**Framework:** .NET 8.0 (WPF)  
+**Target:** Windows x64
+
+---
+
+## Table of Contents
+
+1. [Executive Summary](#executive-summary)
+2. [System Architecture](#system-architecture)
+3. [Project Structure](#project-structure)
+4. [Core Components](#core-components)
+5. [Network Traffic Management](#network-traffic-management)
+6. [Data Storage](#data-storage)
+7. [Licensing System](#licensing-system)
+8. [Localisation](#localisation)
+9. [Build and Deployment](#build-and-deployment)
+10. [Dependencies](#dependencies)
+11. [Configuration](#configuration)
+12. [Critical Design Decisions](#critical-design-decisions)
+
+---
+
+## Executive Summary
+
+Trados AI Monitor is a production-ready Windows application that intercepts and monitors OpenAI API calls made by Trados Studio translation software. It provides real-time visibility into token consumption, cost tracking, and usage analytics without requiring external tools.
+
+**Key Features:**
+- Real-time OpenAI API call interception via HTTP proxy
+- Token usage tracking (input, output, cached)
+- Cost calculation and session-based organisation
+- Excel export with full request/response data
+- AI-powered usage explanation via OpenAI API
+- 12-language localisation (including RTL languages)
+- Ed25519 cryptographic licensing
+- Comprehensive proxy state management with crash recovery
+
+---
+
+## System Architecture
+
+### Application Model
+
+The application follows a three-process architecture:
+
+```
+┌─────────────────────────────────────────────────────┐
+│            TradosAIMonitor.exe                      │
+│            (Main Application)                       │
+│  ┌──────────────────────────────────────────────┐   │
+│  │  • WPF UI                                    │   │
+│  │  • TradosProxyServer (Titanium.Web.Proxy)    │   │
+│  │  • DatabaseManager (SQLite)                  │   │
+│  │  • HeartbeatService                          │   │
+│  └──────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────┘
+           │                               │
+           │ Launches                      │ Updates
+           │                               │ heartbeat
+           ↓                               ↓
+┌──────────────────────┐         ┌─────────────────────┐
+│   Watchdog.exe       │         │  Heartbeat File     │
+│  (Console Monitor)   │←────────│  (Temp Directory)   │
+│                      │ Monitors│                     │
+│  • Monitors parent   │         └─────────────────────┘
+│  • Checks heartbeat  │
+│  • Restores proxy    │
+│    on crash          │
+└──────────────────────┘
+           │
+           │ Registers
+           ↓
+┌──────────────────────┐
+│  ProxyCleanup.exe    │
+│  (Emergency Cleanup) │
+│                      │
+│  • RunOnce registry  │
+│  • Next logon safety │
+└──────────────────────┘
+```
+
+### Data Flow
+
+```
+┌─────────────────┐
+│  Trados Studio  │
+│                 │
+└────────┬────────┘
+         │ HTTPS Request
+         │ api.openai.com
+         ↓
+┌─────────────────────────────────────┐
+│  Windows Proxy (127.0.0.1:8888)     │
+│  Set via Registry + WinHTTP         │
+└────────┬────────────────────────────┘
+         │ 
+         ↓
+┌──────────────────────────────────────┐
+│  Titanium.Web.Proxy                  │
+│  • SSL Decryption (OpenAI only)      │
+│  • Request Capture                   │
+│  • Response Interception             │
+└────────┬─────────────────────────────┘
+         │
+         ├─────────────────────┐
+         │                     │
+         ↓                     ↓
+┌─────────────────┐    ┌──────────────────┐
+│  OpenAI API     │    │  DatabaseManager │
+│  (Forwarded)    │    │  • Parse tokens  │
+└─────────────────┘    │  • Calculate cost│
+                       │  • Store call    │
+                       └──────────────────┘
+```
+
+---
+
+## Project Structure
+
+`TradosAIMonitor.sln` is at the top of the repository, beside the three project folders below.
+
+### Main Application (TradosAIMonitor.csproj)
+
+```
+TradosAIMonitor/
+├── App.xaml[.cs]                   # Application entry point, startup logic
+├── MainWindow.xaml[.cs]            # Primary UI, statistics dashboard
+├── AboutWindow.xaml[.cs]           # About dialog
+├── LicenseWindow.xaml[.cs]         # License activation UI
+├── LanguageWindow.xaml[.cs]        # Language selection UI
+├── SettingsWindow.xaml[.cs]        # Settings and pricing configuration
+├── ExplanationWindow.xaml[.cs]     # AI explanation display
+├── AccessibilityHelper.cs          # Keyboard navigation support
+├── LanguageManager.cs              # Localisation management
+├── LicenseValidator.cs             # Ed25519 license validation
+│
+├── Data/
+│   └── DatabaseManager.cs          # SQLite operations, schema management
+│
+├── Proxy/
+│   └── TradosProxyServer.cs        # HTTP proxy server, SSL interception
+│
+├── Services/
+│   ├── HeartbeatService.cs         # Watchdog heartbeat updates
+│   ├── Logmanager.cs               # NLog wrapper
+│   ├── Openaiexplainer.cs          # AI explanation feature
+│   ├── PricingManager.cs           # Token cost calculations
+│   └── ProxySnapshot.cs            # Proxy state capture/restore
+│
+├── Resources/
+│   ├── Strings.resx                # English (base)
+│   ├── Strings.ar.resx             # Arabic (RTL)
+│   ├── Strings.de.resx             # German
+│   ├── Strings.es.resx             # Spanish
+│   ├── Strings.fr.resx             # French
+│   ├── Strings.he.resx             # Hebrew (RTL)
+│   ├── Strings.it.resx             # Italian
+│   ├── Strings.ja.resx             # Japanese
+│   ├── Strings.ko.resx             # Korean
+│   ├── Strings.pt.resx             # Portuguese
+│   ├── Strings.uk.resx             # Ukrainian
+│   ├── Strings.zh-CN.resx          # Chinese Simplified
+│   └── Strings.Designer.cs         # Auto-generated resource accessor
+│
+├── icon.ico                        # Application icon
+├── multifarious.png                # Company branding
+├── TradosAIMonitor.png             # Product logo
+├── app.manifest                    # Windows manifest (DPI awareness)
+├── NLog.config                     # Logging configuration
+└── TradosAIMonitor.iss             # Inno Setup installer script
+```
+
+### Watchdog Application (Watchdog.csproj)
+
+```
+Watchdog/
+├── Program.cs                      # Console application
+└── Watchdog.csproj                 # .NET 8.0 console project
+```
+
+**Purpose:** Background process that monitors the main application and restores proxy settings if the main application crashes or is terminated abnormally.
+
+### ProxyCleanup Application (ProxyCleanup.csproj)
+
+```
+ProxyCleanup/
+├── Program.cs                      # Console application
+└── ProxyCleanup.csproj             # .NET 8.0 console project
+```
+
+**Purpose:** Emergency cleanup registered via Windows RunOnce registry key. Executes on next user logon if watchdog had to restore proxy after a crash.
+
+---
+
+## Core Components
+
+### 1. App.xaml.cs - Application Lifecycle
+
+**Responsibilities:**
+- Orphaned proxy cleanup on startup
+- Proxy protection system initialisation
+- Language manager initialisation
+- License validation
+- Startup window routing (License → Main)
+- Comprehensive shutdown handling
+
+**Key Methods:**
+- `Application_Startup()` - Entry point, initialises protection before UI
+- `InitialiseProxyProtection()` - Creates snapshot, starts heartbeat, launches watchdog
+- `CleanupOrphanedProxy()` - Clears 127.0.0.1:8888 from previous crashes
+- `CleanupProxyProtection()` - Restores proxy, stops heartbeat, cleans temp files
+- `OnProcessExit()` - Catches Task Manager kills, shutdown events
+
+**Shutdown Handlers:**
+- `Application_Exit` - Normal shutdown
+- `OnUnhandledException` - Unhandled exceptions (logs only, watchdog handles recovery)
+- `OnDispatcherUnhandledException` - UI thread exceptions
+- `OnProcessExit` - Process termination (Task Manager, shutdown)
+
+**Critical Sequence:**
+1. Clear orphaned proxy FIRST (from previous crash)
+2. Take proxy snapshot
+3. Start heartbeat service
+4. Launch watchdog
+5. Initialise language
+6. Validate license
+7. Show UI
+
+### 2. TradosProxyServer.cs - HTTP Proxy
+
+**Technology:** Titanium.Web.Proxy v3.2.0
+
+**Port:** 127.0.0.1:8888 (hardcoded)
+
+**SSL Interception Strategy:**
+```csharp
+OnBeforeTunnelConnect():
+    if (hostname.Contains("api.openai.com"))
+        e.DecryptSsl = true    // Intercept and decrypt
+    else
+        e.DecryptSsl = false   // Pass through without decryption
+```
+
+**Why Selective SSL:** Prevents certificate issues with other applications (TMS, web browsers, etc.). Only OpenAI traffic requires inspection.
+
+**Processing Pipeline:**
+1. `OnRequest()` - Captures request body, stores in `e.UserData`
+2. `OnResponse()` - Retrieves request from `e.UserData`, captures response
+3. Filters for `/chat/completions` endpoint
+4. `ProcessOpenAICall()` - Parses JSON, extracts tokens, calculates cost
+5. `DatabaseManager.LogApiCall()` - Persists to SQLite
+6. `ApiCallLogged` event - Updates UI
+
+**Token Extraction:**
+```json
+{
+  "usage": {
+    "prompt_tokens": 150,
+    "completion_tokens": 75,
+    "total_tokens": 225,
+    "prompt_tokens_details": {
+      "cached_tokens": 50
+    }
+  }
+}
+```
+
+**Proxy Lifecycle:**
+- `Start()` - Takes snapshot → Configures proxy → Sets Windows proxy → Waits 2s for propagation
+- `Stop()` - Restores original proxy state → Detaches handlers → Disposes server
+
+### 3. DatabaseManager.cs - Data Persistence
+
+**Technology:** SQLite (Microsoft.Data.Sqlite v9.0.10)
+
+**Database Location:** `%APPDATA%\TradosAIMonitor\tradosai.db`
+
+**Schema:**
+
+```sql
+CREATE TABLE ApiCalls (
+    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+    Timestamp TEXT NOT NULL,
+    Model TEXT NOT NULL,
+    PromptTokens INTEGER NOT NULL,
+    CachedTokens INTEGER NOT NULL DEFAULT 0,
+    CompletionTokens INTEGER NOT NULL,
+    TotalTokens INTEGER NOT NULL,
+    Cost REAL NOT NULL,
+    RequestSummary TEXT,
+    FullRequest TEXT,        -- Complete JSON request
+    FullResponse TEXT,       -- Complete JSON response
+    Reference1 TEXT,
+    Reference2 TEXT
+);
+
+CREATE INDEX idx_timestamp ON ApiCalls(Timestamp);
+CREATE INDEX idx_model ON ApiCalls(Model);
+
+CREATE TABLE ModelPricing (
+    ApiModelId TEXT PRIMARY KEY,
+    ModelName TEXT NOT NULL,
+    InputPrice REAL NOT NULL,           -- Per million tokens
+    CachedInputPrice REAL,              -- Per million tokens (50% discount)
+    OutputPrice REAL NOT NULL,          -- Per million tokens
+    LastChecked TEXT NOT NULL
+);
+
+CREATE TABLE AppSettings (
+    Id INTEGER PRIMARY KEY CHECK (Id = 1),
+    OpenAIApiKey TEXT,
+    SelectedModel TEXT,
+    ExplanationPrompt TEXT
+);
+```
+
+**Default Pricing (as of Nov 2025):**
+```
+gpt-4o:      $2.50 / $1.25 / $10.00 (input/cached/output per 1M tokens)
+gpt-5:       $1.25 / $0.125 / $10.00
+gpt-5-mini:  $0.25 / $0.025 / $2.00
+gpt-5-nano:  $0.05 / $0.005 / $0.40
+gpt-5-pro:   $15.00 / - / $120.00
+gpt-4.1:     $3.00 / $0.75 / $12.00
+o4-mini:     $4.00 / $1.00 / $16.00
+```
+
+**Key Operations:**
+- `LogApiCall()` - Inserts API call record with full JSON
+- `GetApiCalls()` - Retrieves calls with date filtering
+- `ExportToExcel()` - ClosedXML export with formatting
+- `GetSessionStats()` - Aggregates by session (app start to stop)
+- `UpdatePricing()` - Allows user customisation
+
+### 4. ProxySnapshot.cs - State Management
+
+**Purpose:** Captures and restores Windows proxy configuration to preserve corporate proxy settings.
+
+**What's Captured:**
+- WinINet registry settings:
+  - `ProxyEnable` (0 or 1)
+  - `ProxyServer` (e.g., "proxy.company.com:8080")
+  - `ProxyOverride` (bypass list)
+  - `AutoConfigURL` (PAC file URL)
+- WinHTTP configuration via `netsh winhttp show proxy`
+
+**Methods:**
+- `TakeSnapshot()` - Reads registry + WinHTTP state
+- `SaveSnapshot()` - Serialises to JSON in temp directory
+- `RestoreState()` - Writes registry + executes `netsh` commands
+- `BroadcastProxyChanges()` - Calls `InternetSetOption` to notify Windows
+
+**Orphaned Proxy Detection:**
+```csharp
+if (state.ProxyServer.Contains("127.0.0.1:8888"))
+{
+    // Our proxy from previous crash - clear it
+    state.ProxyServer = string.Empty;
+    state.ProxyEnable = 0;
+}
+```
+
+**Windows Registry Path:**
+```
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings
+```
+
+### 5. HeartbeatService.cs - Crash Detection
+
+**Mechanism:** Writes current timestamp to a file every 2 seconds.
+
+**File Location:** `%TEMP%\TradosProxy_Heartbeat_{sessionId}.txt`
+
+**Purpose:** Allows watchdog to detect if main application is frozen or terminated.
+
+**Implementation:**
+```csharp
+private Timer _timer;
+
+public void Start()
+{
+    _timer = new Timer(_ => UpdateHeartbeat(), null, 0, _updateIntervalMs);
+}
+
+private void UpdateHeartbeat()
+{
+    File.WriteAllText(_heartbeatFilePath, DateTime.UtcNow.ToString("O"));
+}
+```
+
+**Watchdog Detection:**
+```csharp
+var lastWriteTime = File.GetLastWriteTimeUtc(heartbeatPath);
+var age = DateTime.UtcNow - lastWriteTime;
+
+if (age.TotalMilliseconds > timeoutMs)  // Default 8000ms
+    RestoreProxyAndExit("Heartbeat timeout");
+```
+
+### 6. Watchdog.exe - Crash Recovery
+
+**Arguments:**
+```
+--parent <PID>
+--snapshot <path>
+--heartbeat <path>
+--timeout <ms>  (default: 8000)
+```
+
+**Monitoring Loop:**
+```csharp
+while (true)
+{
+    if (!IsProcessRunning(parentPid))
+        RestoreProxyAndExit("Parent process died");
+
+    if (!IsHeartbeatFresh())
+        RestoreProxyAndExit("Heartbeat timeout");
+
+    Thread.Sleep(1000);
+}
+```
+
+**Recovery Actions:**
+1. Loads snapshot JSON
+2. Restores registry proxy settings
+3. Calls `BroadcastProxyChanges()`
+4. Sets RunOnce registry key for `ProxyCleanup.exe`
+5. Exits
+
+**RunOnce Registry:**
+```
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce
+    TradosAIMonitor_ClearProxy = "C:\...\ProxyCleanup.exe"
+```
+
+### 7. ProxyCleanup.exe - Emergency Safety Net
+
+**Trigger:** Windows RunOnce mechanism (executes on next user logon)
+
+**Operation:**
+```csharp
+if (proxyServer.Contains("127.0.0.1:8888"))
+{
+    key.SetValue("ProxyEnable", 0);
+    key.SetValue("ProxyServer", "");
+    BroadcastProxyChanges();
+}
+else
+{
+    // Not our proxy - leave it alone
+}
+```
+
+**Why It Exists:** If watchdog fails to restore proxy (e.g., user forces shutdown during restore), this ensures proxy is cleared on next logon.
+
+### 8. LicenseValidator.cs - Ed25519 Licensing
+
+**Technology:** libsodium-net (Sodium.Core v1.4.0)
+
+**Public Key:** `80425fad4b6cc0bf79ada5e85170b3932d5a83bbc15a44e99e208869f9cc4349`
+
+**License Format:**
+```
+Base64(InterleavedEmail|SignatureHex)
+```
+
+**Interleaving Algorithm:**
+1. Email is reversed
+2. Length prefix (1-2 hex chars)
+3. Characters inserted using gap pattern: [4, 3, 2, 2, 3, 4]
+
+**Validation Process:**
+```csharp
+1. Base64 decode
+2. Split on '|'
+3. Deinterleave email using gap pattern
+4. Convert signature from hex to bytes
+5. PublicKeyAuth.VerifyDetached(signature, emailBytes, publicKey)
+```
+
+**Storage:** `%APPDATA%\TradosAIMonitor\license.key`
+
+**Generation:** WordPress plugin on multifarious.filkin.com signs email with private key
+
+### 9. LanguageManager.cs - Localisation
+
+**Supported Languages:**
+- English (en) - Base
+- German (de)
+- French (fr)
+- Spanish (es)
+- Italian (it)
+- Portuguese (pt)
+- Chinese Simplified (zh-CN)
+- Japanese (ja)
+- Korean (ko)
+- Arabic (ar) - RTL
+- Hebrew (he) - RTL
+- Ukrainian (uk)
+
+**Implementation:**
+```csharp
+public static void ChangeLanguage(string culture)
+{
+    Thread.CurrentThread.CurrentUICulture = new CultureInfo(culture);
+    Properties.Settings.Default.Language = culture;
+    Properties.Settings.Default.Save();
+}
+```
+
+**Resource Files:** All in `Resources/` directory with pattern `Strings.{culture}.resx`
+
+**Critical Detail:** Empty `<value />` tags in localised .resx files cause fallback to English. These must be removed.
+
+**FlowDirection:** Arabic and Hebrew automatically set `FlowDirection="RightToLeft"` in WPF.
+
+---
+
+## Network Traffic Management
+
+### Windows Proxy Configuration
+
+**Two Mechanisms:**
+
+1. **WinINet (IE/Edge/many apps):**
+   - Registry: `HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`
+   - Values: `ProxyEnable`, `ProxyServer`, `ProxyOverride`, `AutoConfigURL`
+
+2. **WinHTTP (system services, some apps):**
+   - Configured via: `netsh winhttp set proxy 127.0.0.1:8888`
+   - Reset via: `netsh winhttp reset proxy`
+   - Requires elevation (UAC prompt)
+
+**Proxy Setting Sequence:**
+```csharp
+1. key.SetValue("ProxyEnable", 1)
+2. key.SetValue("ProxyServer", "127.0.0.1:8888")
+3. Execute elevated: netsh winhttp set proxy 127.0.0.1:8888
+4. InternetSetOption(INTERNET_OPTION_SETTINGS_CHANGED)
+5. InternetSetOption(INTERNET_OPTION_REFRESH)
+6. Thread.Sleep(2000)  // Wait for Windows to propagate
+```
+
+**Why 2-second Wait:** Windows applications cache proxy settings at startup. Changes don't affect running processes immediately.
+
+### SSL Certificate Management
+
+**Certificate:** Titanium.Web.Proxy auto-generates self-signed root CA
+
+**Installation:** `_proxyServer.CertificateManager.EnsureRootCertificate()`
+
+**Scope:** User certificate store (not machine-wide)
+
+**Selective SSL Decryption:**
+```csharp
+OnBeforeTunnelConnect:
+    - api.openai.com → Decrypt (inspect JSON)
+    - All other domains → Pass through (no decryption)
+```
+
+**Why:** Prevents certificate trust issues with corporate TMS systems, browsers, etc.
+
+### Critical Limitation: Windows Proxy Caching
+
+**Problem:** Applications cache proxy configuration at process startup.
+
+**Impact:** Trados Studio must be restarted after starting the monitor for reliable interception.
+
+**Evidence:** This limitation affects all proxy tools (Fiddler, Charles, etc.)
+
+**Technical Cause:** Windows `WinHttpOpen()` and `WinInetConnect()` read proxy settings once at initialisation.
+
+**Solution Attempted:** Broadcasting `INTERNET_OPTION_SETTINGS_CHANGED` helps but doesn't force running apps to reload.
+
+**User Documentation:** Application clearly states "Restart Trados Studio after starting monitor."
+
+---
+
+## Data Storage
+
+### SQLite Database
+
+**Location:** `%APPDATA%\TradosAIMonitor\tradosai.db`
+
+**Connection String:** `Data Source={path}`
+
+**Schema Version:** 1.0 (no migration system yet)
+
+### Logging
+
+**Technology:** NLog v6.0.6
+
+**Location:** `%APPDATA%\TradosAIMonitor\logs\`
+
+**Files:**
+- `TradosAIMonitor-{shortdate}.log` (current day)
+- `archive/TradosAIMonitor-{shortdate}.{#}.log` (rolled)
+
+**Rotation:** Daily, keeps 7 days
+
+**Log Levels:**
+- Info - Normal operations
+- Warn - Orphaned proxies, missing watchdog
+- Error - Exceptions
+- Fatal - Critical startup failures
+
+**Layout:**
+```
+2025-11-18 14:23:45.1234|INFO|TradosAIMonitor.App|Application starting
+```
+
+### Temporary Files
+
+**Session Files:**
+- `%TEMP%\TradosProxy_Snapshot_{sessionId}.json` - Proxy state
+- `%TEMP%\TradosProxy_Heartbeat_{sessionId}.txt` - Watchdog heartbeat
+
+**Cleanup:** Deleted on normal shutdown; watchdog handles crash scenarios
+
+---
+
+## Licensing System
+
+### Ed25519 Digital Signatures
+
+**Algorithm:** Ed25519 (Curve25519-based)
+
+**Library:** Sodium.Core v1.4.0 (libsodium .NET wrapper)
+
+**Key Pair:**
+- Private key: Stored in WordPress (multifarious.filkin.com)
+- Public key: Hardcoded in `LicenseValidator.cs`
+
+### License Generation (WordPress Plugin)
+
+```php
+1. User purchases product
+2. Plugin receives customer email
+3. Email is signed with private key
+4. Email is reversed and interleaved with gap pattern
+5. Format: Base64(InterleavedEmail|SignatureHex)
+6. License delivered to customer
+```
+
+### License Validation (Client)
+
+```csharp
+1. Base64 decode
+2. Extract interleaved email and signature
+3. Deinterleave email using inverse gap pattern
+4. Verify signature using public key
+5. If valid: save to %APPDATA%\TradosAIMonitor\license.key
+```
+
+### Startup Flow
+
+```
+App Launches
+    ↓
+LicenseValidator.LoadLicense()
+    ↓
+License exists?
+    No  → Show LicenseWindow
+    Yes → ValidateLicense()
+        ↓
+    Valid?
+        No  → Show LicenseWindow
+        Yes → StartMainWindow()
+```
+
+### License Storage
+
+**Path:** `%APPDATA%\TradosAIMonitor\license.key`
+
+**Format:** Plain text, Base64-encoded license
+
+**Security:** License cannot be forged without private key. Email can be extracted and verified.
+
+---
+
+## Localisation
+
+### Resource File Structure
+
+**Base Language:** `Strings.resx` (English)
+
+**Translations:** `Strings.{culture}.resx` (e.g., `Strings.de.resx`)
+
+**Generator:** PublicResXFileCodeGenerator (only on base file)
+
+**Output:** `Strings.Designer.cs` (strongly-typed accessor)
+
+### XAML Binding
+
+```xml
+<TextBlock Text="{x:Static resources:Strings.MainWindow_Title}" />
+<Button Content="{x:Static resources:Strings.Common_Start}" />
+```
+
+### C# Usage
+
+```csharp
+using TradosAIMonitor.Resources;
+
+string message = Strings.License_InvalidTitle;
+MessageBox.Show(Strings.Error_DatabaseConnection);
+```
+
+### Language Switching
+
+```csharp
+LanguageManager.ChangeLanguage("de");
+// Requires application restart to apply to all windows
+```
+
+### RTL Languages
+
+**Automatic FlowDirection:** WPF detects Arabic/Hebrew via `CultureInfo`
+
+**Testing Required For:**
+- UI alignment
+- Text truncation
+- Icon positions
+
+### Common Localisation Pitfalls
+
+1. **Duplicate Null References:**
+   - Problem: `<value />` in translated .resx files
+   - Effect: Falls back to English even when translation exists
+   - Fix: Remove `<value />` entries entirely
+
+2. **Missing Translations:**
+   - Problem: Key exists in English but not in translation
+   - Effect: Falls back to English (expected behaviour)
+
+3. **Retrofit Complexity:**
+   - Always use resource strings from day one
+   - Retrofitting hardcoded strings is error-prone
+
+---
+
+## Build and Deployment
+
+### Build Configuration
+
+**Framework:** net8.0-windows
+
+**Target:** win-x64 (64-bit Windows)
+
+**Output Type:** WinExe (Windows application, no console)
+
+**Self-Contained:** Yes (includes .NET runtime)
+
+### MSBuild Targets
+
+**Custom Target: CopyWatchdogAndCleanup**
+```xml
+<Target Name="CopyWatchdogAndCleanup" AfterTargets="Build;Publish">
+    <Copy SourceFiles="$(WatchdogSource)" DestinationFolder="$(OutDir)" />
+    <Copy SourceFiles="$(CleanupSource)" DestinationFolder="$(OutDir)" />
+</Target>
+```
+
+**Ensures:** Watchdog.exe and ProxyCleanup.exe are always in output directory alongside main executable.
+
+### Publishing
+
+**Command:**
+```bash
+dotnet publish -c Release -r win-x64 --self-contained true
+```
+
+**Output:** `bin\Release\net8.0-windows\win-x64\publish\`
+
+**Contents:**
+- TradosAIMonitor.exe
+- Watchdog.exe
+- ProxyCleanup.exe
+- All dependencies (.dll files)
+- icon.ico, multifarious.png, TradosAIMonitor.png
+- NLog.config
+- All localised resource DLLs
+
+### Inno Setup Installer
+
+**Script:** `TradosAIMonitor.iss`
+
+**Version:** 1.1.0
+
+**GUID:** `{E5355187-3764-43F6-ACD8-39E3A00686A1}`
+
+**Features:**
+- 64-bit only
+- Per-user installation (no admin required)
+- Start Menu shortcut
+- Optional desktop icon
+- Modern wizard UI
+- LZMA2 compression
+
+**Output:** `TradosAIMonitorSetup-1.1.0.exe`
+
+**Registry:**
+- Uninstall entry in user registry
+- No system-wide changes
+
+### Version Management
+
+**Assembly Version:** Defined in `TradosAIMonitor.csproj`
+
+```xml
+<Version>1.1.0</Version>
+<Product>Trados AI Monitor</Product>
+<Copyright>Copyright © 2025 multifarious</Copyright>
+```
+
+**Logged at Startup:**
+```
+=== APPLICATION STARTING ===
+Version: 1.1.0.0
+OS: Microsoft Windows NT 10.0.22631.0
+.NET: 8.0.10
+```
+
+---
+
+## Dependencies
+
+### NuGet Packages
+
+| Package | Version | Purpose |
+|---------|---------|---------|
+| **ClosedXML** | 0.105.0 | Excel export |
+| **NLog** | 6.0.6 | Logging framework |
+| **NLog.Extensions.Logging** | 6.1.0 | .NET logging integration |
+| **Sodium.Core** | 1.4.0 | Ed25519 cryptography |
+| **Hardcodet.NotifyIcon.Wpf** | 2.0.1 | System tray icon |
+| **Titanium.Web.Proxy** | 3.2.0 | HTTP/HTTPS proxy |
+| **Microsoft.Data.Sqlite** | 9.0.10 | SQLite database |
+| **System.Text.Json** | 9.0.10 | JSON parsing |
+
+### Windows APIs (P/Invoke)
+
+**wininet.dll:**
+```csharp
+[DllImport("wininet.dll", SetLastError = true)]
+bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBufferLength);
+```
+- `INTERNET_OPTION_SETTINGS_CHANGED` (39)
+- `INTERNET_OPTION_REFRESH` (37)
+
+**netsh.exe:** (Process execution, not P/Invoke)
+- `netsh winhttp set proxy {address}`
+- `netsh winhttp reset proxy`
+- `netsh winhttp show proxy`
+
+### External Dependencies
+
+**OpenAI API:**
+- Endpoint: `https://api.openai.com/v1/chat/completions`
+- Used for "Explain" feature
+- Requires user-provided API key
+- Not required for core functionality
+
+**WordPress Licensing:**
+- License generation: `https://multifarious.filkin.com/`
+- One-time activation, no ongoing connection
+
+---
+
+## Configuration
+
+### Application Settings (SQLite)
+
+**Table:** `AppSettings`
+
+**Fields:**
+- `OpenAIApiKey` - User's OpenAI API key for Explain feature
+- `SelectedModel` - Model to use for explanations (e.g., "gpt-4o-mini")
+- `ExplanationPrompt` - Customisable prompt template
+
+### User Preferences (Properties.Settings)
+
+**Language:** Persisted via .NET Settings
+
+**Location:** User application data directory
+
+### NLog Configuration
+
+**File:** `NLog.config`
+
+**Variables:**
+```xml
+<variable name="logDirectory" value="${specialfolder:folder=ApplicationData}/TradosAIMonitor/logs"/>
+```
+
+**Targets:**
+- File: Daily rotation, 7-day retention
+- Console: Debug output (development only)
+
+**Rules:**
+- File: Info and above
+- Console: Debug and above
+
+### Proxy Server Configuration
+
+**Hardcoded Values:**
+- Port: 8888
+- Host: 127.0.0.1
+- SSL: Only for api.openai.com
+
+**Not Configurable:** Port and host are fixed to avoid configuration complexity and potential conflicts.
+
+---
+
+## Critical Design Decisions
+
+### 1. Proxy Snapshot/Restore Pattern
+
+**Decision:** Always snapshot proxy state before setting our proxy, restore on exit.
+
+**Rationale:** Corporate environments often have existing proxy configurations (PAC files, proxy servers, bypass lists). Clearing these would break internet connectivity.
+
+**Alternative Rejected:** Simply clearing proxy on exit (Fiddler's original approach).
+
+**Implementation:** `ProxySnapshot.cs` captures both WinINet registry and WinHTTP configuration.
+
+### 2. Three-Process Architecture
+
+**Decision:** Split into main app + watchdog + cleanup processes.
+
+**Rationale:**
+- Main app can crash without orphaning proxy
+- Watchdog runs independently to detect crashes/freezes
+- Cleanup provides final safety net via RunOnce
+
+**Alternative Rejected:** Single-process with atexit handlers (doesn't survive Task Manager kills).
+
+### 3. Selective SSL Decryption
+
+**Decision:** Only decrypt api.openai.com, pass through all other traffic.
+
+**Rationale:**
+- Avoids certificate trust issues with corporate systems
+- Reduces performance overhead
+- Minimises security concerns
+
+**Alternative Rejected:** Decrypt all HTTPS (Fiddler's approach).
+
+### 4. Windows Proxy Caching Limitation
+
+**Decision:** Document requirement to restart Trados Studio rather than attempting runtime proxy injection.
+
+**Rationale:**
+- Runtime injection requires hooking WinHTTP/WinINet APIs (complex, fragile)
+- Same limitation affects Fiddler, Charles, Burp Suite
+- Clear user documentation is simpler than unreliable workarounds
+
+**User Impact:** One-time restart requirement clearly communicated in UI.
+
+### 5. Heartbeat-Based Crash Detection
+
+**Decision:** 2-second heartbeat file updates, 8-second watchdog timeout.
+
+**Rationale:**
+- File system operations are reliable across Windows versions
+- No complex IPC required
+- Survives application freezes (not just crashes)
+
+**Alternative Rejected:** Named pipes/mutex (more complex, same effectiveness).
+
+### 6. Ed25519 Licensing
+
+**Decision:** Cryptographic signatures over serial numbers or online validation.
+
+**Rationale:**
+- Offline validation (no call-home requirement)
+- Mathematically secure (cannot be forged)
+- Simple implementation (single public key in client)
+- WordPress plugin integration for e-commerce
+
+**Alternative Rejected:** Serial number algorithms (easily cracked), always-online validation (friction, reliability issues).
+
+### 7. SQLite for Storage
+
+**Decision:** Local SQLite database over cloud storage or text files.
+
+**Rationale:**
+- No server infrastructure required
+- Fast queries for large datasets
+- ACID compliance
+- Offline operation
+- Excel export for analysis
+
+**Alternative Rejected:** Cloud database (complexity, privacy, costs), CSV files (poor query performance).
+
+### 8. Session-Based Organisation
+
+**Decision:** Group API calls by application run (session) rather than arbitrary time windows.
+
+**Rationale:**
+- Natural boundary for translation projects
+- Aligns with how translators work (start app → translate → close app)
+- Simplifies cost reporting
+
+**Implementation:** Session timestamp captured at proxy start, used for filtering.
+
+### 9. 12-Language Localisation from Start
+
+**Decision:** Build complete localisation framework before feature additions.
+
+**Rationale:**
+- Retrofitting localisation is 10x more work
+- Market includes non-English translation agencies
+- Professional appearance requirement
+
+**Languages Chosen:** Major European languages + Asian markets + RTL (Arabic, Hebrew) for comprehensive coverage.
+
+### 10. Explain Feature via OpenAI API
+
+**Decision:** Optional AI-powered explanation of token usage and costs.
+
+**Rationale:**
+- Helps users understand why certain calls cost more
+- Educational value (prompt engineering insights)
+- Optional (doesn't require API key for core functionality)
+
+**Implementation:** User provides own API key, customisable prompt template, uses same token calculation logic.
+
+---
+
+## Appendices
+
+### A. File Paths Summary
+
+| Item | Path |
+|------|------|
+| Database | `%APPDATA%\TradosAIMonitor\tradosai.db` |
+| License | `%APPDATA%\TradosAIMonitor\license.key` |
+| Logs | `%APPDATA%\TradosAIMonitor\logs\` |
+| Snapshot | `%TEMP%\TradosProxy_Snapshot_{session}.json` |
+| Heartbeat | `%TEMP%\TradosProxy_Heartbeat_{session}.txt` |
+
+### B. Registry Keys
+
+**Internet Settings:**
+```
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings
+    ProxyEnable (DWORD)
+    ProxyServer (STRING)
+    ProxyOverride (STRING)
+    AutoConfigURL (STRING)
+```
+
+**RunOnce (Cleanup):**
+```
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce
+    TradosAIMonitor_ClearProxy = "C:\...\ProxyCleanup.exe"
+```
+
+### C. Network Ports
+
+| Port | Protocol | Usage |
+|------|----------|-------|
+| 8888 | HTTP/HTTPS | Local proxy server |
+
+### D. Exit Codes
+
+| Code | Meaning |
+|------|---------|
+| 0 | Normal shutdown |
+| 1 | License validation failed |
+| -1 | Unhandled exception |
+
+### E. Known Limitations
+
+1. **Proxy Caching:** Requires Trados Studio restart after starting monitor
+2. **Certificate Trust:** Users may see certificate warnings until root CA is trusted
+3. **UAC Elevation:** Required for WinHTTP proxy changes (one-time per session)
+4. **Single Instance:** Only one monitor instance can run at a time (port 8888 conflict)
+5. **OpenAI Only:** Only monitors OpenAI API; does not capture other LLM providers
+
+### F. Future Considerations
+
+1. **Multi-Provider Support:** Anthropic, Azure OpenAI, custom endpoints
+2. **Certificate Auto-Trust:** Silent root CA installation
+3. **Database Migration System:** Schema versioning for updates
+4. **Real-Time Dashboard:** Live updates without app restart requirement
+5. **Cost Alerts:** Configurable thresholds and notifications
+6. **Batch Export:** PDF reports, CSV exports
+7. **Usage Analytics:** Trends, models comparison, cost forecasting
+
+---
+
+## Document History
+
+| Version | Date | Author | Changes |
+|---------|------|--------|---------|
+| 1.0 | 2025-11-18 | multifarious | Initial comprehensive documentation |
+
+---
+
+**End of Technical Design Document**
