@@ -31,6 +31,7 @@ namespace TradosAIMonitor
         public MainWindow()
         {
             InitializeComponent();
+            WindowPlacement.OpenOnPointerMonitor(this);
 
             _dbManager = new DatabaseManager();
             _apiCalls = new ObservableCollection<ApiCallData>();
