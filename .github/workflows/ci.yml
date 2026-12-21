@@ -67,4 +67,4 @@ jobs:
 
       - name: Build (warnings are errors)
         if: steps.changes.outputs.build == 'true'
-        run: dotnet build "ProxyCleanup/ProxyCleanup.csproj" -c Release -warnaserror
+        run: dotnet build "TradosAIMonitor.sln" -c Release -warnaserror

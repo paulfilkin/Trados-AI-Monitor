@@ -1,0 +1,617 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App_Title" xml:space="preserve">
+    <value>Trados AI Monitor</value>
+  </data>
+  <data name="Main_Title" xml:space="preserve">
+    <value>Trados AI Monitor</value>
+  </data>
+  <data name="Main_Subtitle" xml:space="preserve">
+    <value>Surveiller l'utilisation de l'API OpenAI en temps réel</value>
+  </data>
+  <data name="Main_ProxyServer" xml:space="preserve">
+    <value>Serveur proxy</value>
+  </data>
+  <data name="Main_Status" xml:space="preserve">
+    <value>Statut :</value>
+  </data>
+  <data name="Main_StatusStopped" xml:space="preserve">
+    <value>Arrêté</value>
+  </data>
+  <data name="Main_StatusRunning" xml:space="preserve">
+    <value>En cours</value>
+  </data>
+  <data name="Main_Address" xml:space="preserve">
+    <value>Adresse :  </value>
+  </data>
+  <data name="Main_AddressValue" xml:space="preserve">
+    <value>localhost:8888</value>
+  </data>
+  <data name="Main_TotalCalls" xml:space="preserve">
+    <value>Appels totaux</value>
+  </data>
+  <data name="Main_TotalTokens" xml:space="preserve">
+    <value>Jetons totaux</value>
+  </data>
+  <data name="Main_TotalCost" xml:space="preserve">
+    <value>Coût total</value>
+  </data>
+  <data name="Main_AvgPerCall" xml:space="preserve">
+    <value>Moyenne par appel</value>
+  </data>
+  <data name="Main_RecentCalls" xml:space="preserve">
+    <value>Appels API récents</value>
+  </data>
+  <data name="Main_CallDetails" xml:space="preserve">
+    <value>Détails de l’appel</value>
+  </data>
+  <data name="Main_Explain" xml:space="preserve">
+    <value>Expliquer</value>
+  </data>
+  <data name="Main_Time" xml:space="preserve">
+    <value>Heure :</value>
+  </data>
+  <data name="Main_Model" xml:space="preserve">
+    <value>Modèle :</value>
+  </data>
+  <data name="Main_Prompt" xml:space="preserve">
+    <value>Invite :</value>
+  </data>
+  <data name="Main_Cached" xml:space="preserve">
+    <value>En cache :</value>
+  </data>
+  <data name="Main_Completion" xml:space="preserve">
+    <value>Complétion :</value>
+  </data>
+  <data name="Main_Total" xml:space="preserve">
+    <value>Total :</value>
+  </data>
+  <data name="Main_Cost" xml:space="preserve">
+    <value>Coût :</value>
+  </data>
+  <data name="Main_Request" xml:space="preserve">
+    <value>Requête</value>
+  </data>
+  <data name="Main_Response" xml:space="preserve">
+    <value>Réponse</value>
+  </data>
+  <data name="Main_Copy" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="Main_CopyTooltip" xml:space="preserve">
+    <value>Copier dans le presse-papiers</value>
+  </data>
+  <data name="Main_StartMonitoring" xml:space="preserve">
+    <value>Démarrer la surveillance</value>
+  </data>
+  <data name="Main_StopMonitoring" xml:space="preserve">
+    <value>Arrêter la surveillance</value>
+  </data>
+  <data name="Main_StartedMessage" xml:space="preserve">
+    <value>Surveillance démarrée !
+
+  Hôte : localhost
+  Port : 8888
+
+Utilisez Trados Studio normalement – tous les appels à OpenAI seront enregistrés.</value>
+  </data>
+  <data name="Main_StartedTitle" xml:space="preserve">
+    <value>Utilisez Trados Studio normalement - tous les appels OpenAI seront capturés.
+Échec du démarrage de Trados AI Monitor :
+Échec du démarrage de la surveillance</value>
+  </data>
+  <data name="Main_StartError" xml:space="preserve">
+    <value>Échec du démarrage de la surveillance :
+
+{0}</value>
+  </data>
+  <data name="Main_SelectCallPrompt" xml:space="preserve">
+    <value>Sélectionnez un appel API pour afficher les détails</value>
+  </data>
+  <data name="Main_NoDataAvailable" xml:space="preserve">
+    <value>Aucune donnée disponible</value>
+  </data>
+  <data name="Main_NoSelectionMessage" xml:space="preserve">
+    <value>Veuillez sélectionner un appel API à expliquer.</value>
+  </data>
+  <data name="Main_NoSelectionTitle" xml:space="preserve">
+    <value>Aucune sélection</value>
+  </data>
+  <data name="Main_ApiKeyRequired" xml:space="preserve">
+    <value>Veuillez configurer votre clé API OpenAI dans les paramètres.</value>
+  </data>
+  <data name="Main_ApiKeyRequiredTitle" xml:space="preserve">
+    <value>Clé API requise</value>
+  </data>
+  <data name="Main_ModelRequired" xml:space="preserve">
+    <value>Veuillez sélectionner un modèle d’explication dans les paramètres.</value>
+  </data>
+  <data name="Main_ModelRequiredTitle" xml:space="preserve">
+    <value>Modèle requis</value>
+  </data>
+  <data name="Main_PromptRequired" xml:space="preserve">
+    <value>Veuillez configurer le modèle de prompt d’explication dans les paramètres.</value>
+  </data>
+  <data name="Main_PromptRequiredTitle" xml:space="preserve">
+    <value>Invite requise</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>À propos</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>Paramètres</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>_Langue</value>
+  </data>
+  <data name="License_Title" xml:space="preserve">
+    <value>Activer Trados AI Monitor</value>
+  </data>
+  <data name="License_Header" xml:space="preserve">
+    <value>🔐 Activation de licence</value>
+  </data>
+  <data name="License_Description" xml:space="preserve">
+    <value>Saisissez votre clé de licence pour activer Trados AI Monitor</value>
+  </data>
+  <data name="License_KeyLabel" xml:space="preserve">
+    <value>Clé de licence</value>
+  </data>
+  <data name="License_Placeholder" xml:space="preserve">
+    <value>Collez la clé de licence reçue par e-mail</value>
+  </data>
+  <data name="License_HelpHeader" xml:space="preserve">
+    <value>Où trouver votre clé de licence</value>
+  </data>
+  <data name="License_HelpText" xml:space="preserve">
+    <value>Vérifiez l’e-mail de confirmation d’achat. Votre clé de licence y est indiquée.</value>
+  </data>
+  <data name="License_Activate" xml:space="preserve">
+    <value>Activer la licence</value>
+  </data>
+  <data name="License_Exit" xml:space="preserve">
+    <value>Quitter l’application</value>
+  </data>
+  <data name="License_Validating" xml:space="preserve">
+    <value>Validation...</value>
+  </data>
+  <data name="License_Invalid" xml:space="preserve">
+    <value>Clé de licence non valide</value>
+  </data>
+  <data name="License_InvalidStored" xml:space="preserve">
+    <value>Votre licence enregistrée n’est pas valide : {0}</value>
+  </data>
+  <data name="License_InvalidTitle" xml:space="preserve">
+    <value>Licence non valide</value>
+  </data>
+  <data name="License_SuccessMessage" xml:space="preserve">
+    <value>Licence activée avec succès pour {0} !</value>
+  </data>
+  <data name="License_SuccessTitle" xml:space="preserve">
+    <value>Activation réussie</value>
+  </data>
+  <data name="License_SaveFailed" xml:space="preserve">
+    <value>Échec de l’enregistrement de la licence. Veuillez réessayer.</value>
+  </data>
+  <data name="License_UnexpectedError" xml:space="preserve">
+    <value>Une erreur inattendue s’est produite : {0}</value>
+  </data>
+  <data name="License_ExitConfirm" xml:space="preserve">
+    <value>Êtes-vous sûr de vouloir quitter ? L’application nécessite une licence valide pour fonctionner.</value>
+  </data>
+  <data name="License_ExitTitle" xml:space="preserve">
+    <value>Quitter l’application ?</value>
+  </data>
+  <data name="License_CloseConfirm" xml:space="preserve">
+    <value>Une licence valide est requise pour utiliser cette application. Quitter malgré tout ?</value>
+  </data>
+  <data name="License_Required" xml:space="preserve">
+    <value>Licence requise</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>À propos de Trados AI Monitor</value>
+  </data>
+  <data name="About_Production" xml:space="preserve">
+    <value>Une production multifarious</value>
+  </data>
+  <data name="About_AboutHeader" xml:space="preserve">
+    <value>À propos</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>Trados AI Monitor offre une visibilité en temps réel sur l’utilisation de l’API OpenAI dans Trados Studio. Suivez la consommation de jetons, surveillez les coûts et optimisez votre flux de traduction IA.</value>
+  </data>
+  <data name="About_LicenseHeader" xml:space="preserve">
+    <value>Informations sur la licence</value>
+  </data>
+  <data name="About_Status" xml:space="preserve">
+    <value>Statut :  </value>
+  </data>
+  <data name="About_Licensed" xml:space="preserve">
+    <value>Sous licence</value>
+  </data>
+  <data name="About_Unlicensed" xml:space="preserve">
+    <value>Sans licence</value>
+  </data>
+  <data name="About_RegisteredTo" xml:space="preserve">
+    <value>Enregistré au nom de :</value>
+  </data>
+  <data name="About_NotRegistered" xml:space="preserve">
+    <value>Non enregistré</value>
+  </data>
+  <data name="About_SupportHeader" xml:space="preserve">
+    <value>Assistance</value>
+  </data>
+  <data name="About_SupportText" xml:space="preserve">
+    <value>Besoin d’aide ? Visitez notre site d’assistance :</value>
+  </data>
+  <data name="About_SupportUrl" xml:space="preserve">
+    <value>multifarious.filkin.com/support</value>
+  </data>
+  <data name="About_SupportNote" xml:space="preserve">
+    <value>Lors de votre contact, veuillez inclure l’e-mail de licence et une description du problème.</value>
+  </data>
+  <data name="About_Copyright" xml:space="preserve">
+    <value>© {0} multifarious. Tous droits réservés.</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version {0}.{1}.{2}</value>
+  </data>
+  <data name="About_Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="About_BrowserError" xml:space="preserve">
+    <value>Impossible d’ouvrir le navigateur : {0}</value>
+  </data>
+  <data name="About_Error" xml:space="preserve">
+    <value>Erreur</value>
+  </data>
+  <data name="Language_Title" xml:space="preserve">
+    <value>Sélectionner la langue</value>
+  </data>
+  <data name="Language_SelectLanguage" xml:space="preserve">
+    <value>Sélectionner la langue</value>
+  </data>
+  <data name="Language_Subtitle" xml:space="preserve">
+    <value>Choisissez votre langue préférée</value>
+  </data>
+  <data name="Language_English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Language_Arabic" xml:space="preserve">
+    <value>العربية</value>
+  </data>
+  <data name="Language_German" xml:space="preserve">
+    <value>Deutsch</value>
+  </data>
+  <data name="Language_Spanish" xml:space="preserve">
+    <value>Español</value>
+  </data>
+  <data name="Language_French" xml:space="preserve">
+    <value>Français</value>
+  </data>
+  <data name="Language_Hebrew" xml:space="preserve">
+    <value>עברית</value>
+  </data>
+  <data name="Language_Italian" xml:space="preserve">
+    <value>Italiano</value>
+  </data>
+  <data name="Language_Japanese" xml:space="preserve">
+    <value>日本語</value>
+  </data>
+  <data name="Language_Korean" xml:space="preserve">
+    <value>한국어</value>
+  </data>
+  <data name="Language_Portuguese" xml:space="preserve">
+    <value>Português</value>
+  </data>
+  <data name="Language_Ukrainian" xml:space="preserve">
+    <value>Українська</value>
+  </data>
+  <data name="Language_ChineseSimplified" xml:space="preserve">
+    <value>简体中文</value>
+  </data>
+  <data name="Language_Changed" xml:space="preserve">
+    <value>Langue modifiée</value>
+  </data>
+  <data name="Language_Success" xml:space="preserve">
+    <value>Langue modifiée</value>
+  </data>
+  <data name="Language_RestartPrompt" xml:space="preserve">
+    <value>L’application doit redémarrer pour que le changement de langue prenne effet. Redémarrer maintenant ?</value>
+  </data>
+  <data name="Language_RestartTitle" xml:space="preserve">
+    <value>Redémarrage requis</value>
+  </data>
+  <data name="Explanation_Title" xml:space="preserve">
+    <value>Explication de l’utilisation des jetons</value>
+  </data>
+  <data name="Explanation_Loading" xml:space="preserve">
+    <value>Chargement de l’explication...</value>
+  </data>
+  <data name="Explanation_Copy" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="Explanation_Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Explanation_Copied" xml:space="preserve">
+    <value>Explication copiée dans le presse-papiers.</value>
+  </data>
+  <data name="Explanation_CopiedTitle" xml:space="preserve">
+    <value>Copié</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Paramètres – Tarification des modèles</value>
+  </data>
+  <data name="Settings_ModelPricingHeader" xml:space="preserve">
+    <value>Configuration de la tarification des modèles</value>
+  </data>
+  <data name="Settings_CheckUpdates" xml:space="preserve">
+    <value>Vérifier les mises à jour :</value>
+  </data>
+  <data name="Settings_PricingLink" xml:space="preserve">
+    <value>Tarification de l’API OpenAI</value>
+  </data>
+  <data name="Settings_OpenAIHeader" xml:space="preserve">
+    <value>Paramètres d’explication OpenAI</value>
+  </data>
+  <data name="Settings_OpenAIDescription" xml:space="preserve">
+    <value>Configurez les paramètres de l’API OpenAI pour activer la fonction « Expliquer » dans les détails d’appel.
+Lorsque vous cliquez sur « Expliquer » pour un appel API, le système utilise le modèle OpenAI configuré pour générer une analyse détaillée expliquant pourquoi les nombres de jetons sont tels qu’ils sont, comment les coûts sont calculés et quels facteurs influencent ces chiffres.</value>
+  </data>
+  <data name="Settings_PlaceholderInfo" xml:space="preserve">
+    <value>Le modèle de prompt peut inclure des espaces réservés :</value>
+  </data>
+  <data name="Settings_PlaceholderList" xml:space="preserve">
+    <value>pour les valeurs dynamiques.</value>
+  </data>
+  <data name="Settings_ApiKey" xml:space="preserve">
+    <value>Clé API OpenAI :</value>
+  </data>
+  <data name="Settings_Model" xml:space="preserve">
+    <value>Modèle d’explication :</value>
+  </data>
+  <data name="Settings_PromptTemplate" xml:space="preserve">
+    <value>Modèle de prompt :</value>
+  </data>
+  <data name="Settings_AddModel" xml:space="preserve">
+    <value>Ajouter un modèle</value>
+  </data>
+  <data name="Settings_DeleteModel" xml:space="preserve">
+    <value>Supprimer un modèle</value>
+  </data>
+  <data name="Settings_Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Settings_DeleteConfirm" xml:space="preserve">
+    <value>Êtes-vous sûr de vouloir supprimer la tarification pour « {0} » ?</value>
+  </data>
+  <data name="Settings_DeleteTitle" xml:space="preserve">
+    <value>Confirmer la suppression</value>
+  </data>
+  <data name="Settings_NoSelection" xml:space="preserve">
+    <value>Veuillez sélectionner un modèle à supprimer.</value>
+  </data>
+  <data name="Settings_NoSelectionTitle" xml:space="preserve">
+    <value>Aucune sélection</value>
+  </data>
+  <data name="Settings_NewModelId" xml:space="preserve">
+    <value>new-model-id</value>
+  </data>
+  <data name="Settings_NewModelName" xml:space="preserve">
+    <value>Nouveau modèle</value>
+  </data>
+  <data name="Settings_CachedInputColumn" xml:space="preserve">
+    <value>Entrée mise en cache ($/1M jetons)</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Common_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Yes" xml:space="preserve">
+    <value>Oui</value>
+  </data>
+  <data name="Common_No" xml:space="preserve">
+    <value>Non</value>
+  </data>
+  <data name="Common_Error" xml:space="preserve">
+    <value>Erreur</value>
+  </data>
+  <data name="Common_Success" xml:space="preserve">
+    <value>Succès</value>
+  </data>
+  <data name="Main_LanguageRestartMessage" xml:space="preserve">
+    <value>La langue a été modifiée. Voulez-vous redémarrer l’application maintenant ?</value>
+  </data>
+  <data name="Main_LanguageRestartTitle" xml:space="preserve">
+    <value>Redémarrer l’application ?</value>
+  </data>
+  <data name="Main_Export" xml:space="preserve">
+    <value>Exporter</value>
+  </data>
+  <data name="Main_Reset" xml:space="preserve">
+    <value>Réinitialiser</value>
+  </data>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="Settings_OpenAIPricingLink" xml:space="preserve">
+    <value>Tarification de l’API OpenAI</value>
+  </data>
+  <data name="Settings_ApiModelIdColumn" xml:space="preserve">
+    <value>ID du modèle API</value>
+  </data>
+  <data name="Settings_DisplayNameColumn" xml:space="preserve">
+    <value>Nom d’affichage</value>
+  </data>
+  <data name="Settings_InputColumn" xml:space="preserve">
+    <value>Entrée ($/1M jetons)</value>
+  </data>
+  <data name="Settings_OutputColumn" xml:space="preserve">
+    <value>Sortie ($/1M jetons)</value>
+  </data>
+  <data name="Settings_LastCheckedColumn" xml:space="preserve">
+    <value>Dernière vérification</value>
+  </data>
+  <data name="Settings_AddNewModel" xml:space="preserve">
+    <value>Ajouter un nouveau modèle</value>
+  </data>
+  <data name="Settings_DeleteSelected" xml:space="preserve">
+    <value>Supprimer la sélection</value>
+  </data>
+  <data name="Settings_ResetToDefaults" xml:space="preserve">
+    <value>Réinitialiser</value>
+  </data>
+  <data name="Settings_ResetConfirm" xml:space="preserve">
+    <value>Ceci supprimera tous les modèles personnalisés et restaurera la table de tarification par défaut. Êtes-vous sûr ?</value>
+  </data>
+  <data name="Settings_ResetConfirmTitle" xml:space="preserve">
+    <value>Réinitialiser les tarifs</value>
+  </data>
+  <data name="Settings_ResetComplete" xml:space="preserve">
+    <value>La table de tarification a été réinitialisée.</value>
+  </data>
+  <data name="Settings_ResetCompleteTitle" xml:space="preserve">
+    <value>Réinitialisation terminée</value>
+  </data>
+  <data name="Settings_UpdatesAvailable" xml:space="preserve">
+    <value>Une mise à jour des tarifs par défaut est disponible (version {0}). Voulez-vous mettre à jour votre table de tarification ? Seuls les modèles non modifiés seront mis à jour.</value>
+  </data>
+  <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
+    <value>Mises à jour des tarifs disponibles</value>
+  </data>
+  <data name="Settings_ResetRowTooltip" xml:space="preserve">
+    <value>Réinitialiser ce modèle aux valeurs par défaut</value>
+  </data>
+  <data name="Settings_ResetRow" xml:space="preserve">
+    <value>Réinit.</value>
+  </data>
+  <data name="Settings_DontAskAgain" xml:space="preserve">
+    <value>Ne plus me demander</value>
+  </data>
+  <data name="Settings_ProxyBypassHeader" xml:space="preserve">
+    <value>Liste de contournement du proxy</value>
+  </data>
+  <data name="Settings_ProxyBypassHint" xml:space="preserve">
+    <value>(séparés par des points-virgules ; les modifications s'appliquent au redémarrage)</value>
+  </data>
+</root>

@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet publish \"Watchdog/Watchdog.csproj\" -c Release -r win-x64 *)",
+      "Bash(dotnet publish \"ProxyCleanup/ProxyCleanup.csproj\" -c Release -r win-x64 *)",
+      "Bash(dotnet publish \"TradosAIMonitor/TradosAIMonitor.csproj\" -c Release -r win-x64 *)",
+      "PowerShell(dotnet publish \"Watchdog\\Watchdog.csproj\" -c Release -r win-x64 *)",
+      "PowerShell(dotnet publish \"ProxyCleanup\\ProxyCleanup.csproj\" -c Release -r win-x64 *)",
+      "PowerShell(dotnet publish \"TradosAIMonitor\\TradosAIMonitor.csproj\" -c Release -r win-x64 *)"
+    ]
+  }
+}

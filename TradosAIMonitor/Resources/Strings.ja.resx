@@ -1,0 +1,617 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App_Title" xml:space="preserve">
+    <value>Trados AI Monitor</value>
+  </data>
+  <data name="Main_Title" xml:space="preserve">
+    <value>Trados AI Monitor</value>
+  </data>
+  <data name="Main_Subtitle" xml:space="preserve">
+    <value>OpenAI APIの使用状況をリアルタイムで監視</value>
+  </data>
+  <data name="Main_ProxyServer" xml:space="preserve">
+    <value>プロキシサーバー</value>
+  </data>
+  <data name="Main_Status" xml:space="preserve">
+    <value>ステータス:</value>
+  </data>
+  <data name="Main_StatusStopped" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="Main_StatusRunning" xml:space="preserve">
+    <value>進行中</value>
+  </data>
+  <data name="Main_Address" xml:space="preserve">
+    <value>アドレス：  </value>
+  </data>
+  <data name="Main_AddressValue" xml:space="preserve">
+    <value>localhost:8888</value>
+  </data>
+  <data name="Main_TotalCalls" xml:space="preserve">
+    <value>総呼び出し数</value>
+  </data>
+  <data name="Main_TotalTokens" xml:space="preserve">
+    <value>総トークン数</value>
+  </data>
+  <data name="Main_TotalCost" xml:space="preserve">
+    <value>総コスト</value>
+  </data>
+  <data name="Main_AvgPerCall" xml:space="preserve">
+    <value>呼び出しあたりの平均</value>
+  </data>
+  <data name="Main_RecentCalls" xml:space="preserve">
+    <value>最近のAPI呼び出し</value>
+  </data>
+  <data name="Main_CallDetails" xml:space="preserve">
+    <value>呼び出しの詳細</value>
+  </data>
+  <data name="Main_Explain" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="Main_Time" xml:space="preserve">
+    <value>時間:</value>
+  </data>
+  <data name="Main_Model" xml:space="preserve">
+    <value>モデル:</value>
+  </data>
+  <data name="Main_Prompt" xml:space="preserve">
+    <value>プロンプト:</value>
+  </data>
+  <data name="Main_Cached" xml:space="preserve">
+    <value>キャッシュ済み:</value>
+  </data>
+  <data name="Main_Completion" xml:space="preserve">
+    <value>完了:</value>
+  </data>
+  <data name="Main_Total" xml:space="preserve">
+    <value>合計:</value>
+  </data>
+  <data name="Main_Cost" xml:space="preserve">
+    <value>コスト:</value>
+  </data>
+  <data name="Main_Request" xml:space="preserve">
+    <value>リクエスト</value>
+  </data>
+  <data name="Main_Response" xml:space="preserve">
+    <value>レスポンス</value>
+  </data>
+  <data name="Main_Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="Main_CopyTooltip" xml:space="preserve">
+    <value>クリップボードにコピー</value>
+  </data>
+  <data name="Main_StartMonitoring" xml:space="preserve">
+    <value>モニタリング開始</value>
+  </data>
+  <data name="Main_StopMonitoring" xml:space="preserve">
+    <value>モニタリング停止</value>
+  </data>
+  <data name="Main_StartedMessage" xml:space="preserve">
+    <value>モニタリングを開始しました！
+
+  ホスト: localhost
+  ポート: 8888
+
+通常どおり Trados Studio を使用すると、すべての OpenAI 呼び出しが記録されます。</value>
+  </data>
+  <data name="Main_StartedTitle" xml:space="preserve">
+    <value>Trados Studioを通常どおり使用 - すべてのOpenAI呼び出しがキャプチャされます。
+Trados AI Monitorの起動に失敗:
+監視の開始に失敗</value>
+  </data>
+  <data name="Main_StartError" xml:space="preserve">
+    <value>モニタリングの開始に失敗しました:
+
+{0}</value>
+  </data>
+  <data name="Main_SelectCallPrompt" xml:space="preserve">
+    <value>詳細を表示するには API 呼び出しを選択してください</value>
+  </data>
+  <data name="Main_NoDataAvailable" xml:space="preserve">
+    <value>データがありません</value>
+  </data>
+  <data name="Main_NoSelectionMessage" xml:space="preserve">
+    <value>説明する API 呼び出しを選択してください。</value>
+  </data>
+  <data name="Main_NoSelectionTitle" xml:space="preserve">
+    <value>選択なし</value>
+  </data>
+  <data name="Main_ApiKeyRequired" xml:space="preserve">
+    <value>設定で OpenAI API キーを構成してください。</value>
+  </data>
+  <data name="Main_ApiKeyRequiredTitle" xml:space="preserve">
+    <value>API キーが必要です</value>
+  </data>
+  <data name="Main_ModelRequired" xml:space="preserve">
+    <value>設定で説明モデルを選択してください。</value>
+  </data>
+  <data name="Main_ModelRequiredTitle" xml:space="preserve">
+    <value>モデルが必要です</value>
+  </data>
+  <data name="Main_PromptRequired" xml:space="preserve">
+    <value>設定で説明プロンプト テンプレートを構成してください。</value>
+  </data>
+  <data name="Main_PromptRequiredTitle" xml:space="preserve">
+    <value>プロンプトが必要です</value>
+  </data>
+  <data name="Menu_About" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="Menu_Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Menu_Language" xml:space="preserve">
+    <value>_言語</value>
+  </data>
+  <data name="License_Title" xml:space="preserve">
+    <value>Trados AI Monitor を有効化</value>
+  </data>
+  <data name="License_Header" xml:space="preserve">
+    <value>🔐 ライセンス認証</value>
+  </data>
+  <data name="License_Description" xml:space="preserve">
+    <value>Trados AI Monitor を有効化するためにライセンスキーを入力してください</value>
+  </data>
+  <data name="License_KeyLabel" xml:space="preserve">
+    <value>ライセンスキー</value>
+  </data>
+  <data name="License_Placeholder" xml:space="preserve">
+    <value>メールで受け取ったライセンスキーを貼り付けてください</value>
+  </data>
+  <data name="License_HelpHeader" xml:space="preserve">
+    <value>ライセンスキーの確認方法</value>
+  </data>
+  <data name="License_HelpText" xml:space="preserve">
+    <value>購入確認メールを確認してください。ライセンスキーは注文詳細に含まれています。</value>
+  </data>
+  <data name="License_Activate" xml:space="preserve">
+    <value>ライセンスを有効化</value>
+  </data>
+  <data name="License_Exit" xml:space="preserve">
+    <value>アプリケーションを終了</value>
+  </data>
+  <data name="License_Validating" xml:space="preserve">
+    <value>検証中...</value>
+  </data>
+  <data name="License_Invalid" xml:space="preserve">
+    <value>無効なライセンスキーです</value>
+  </data>
+  <data name="License_InvalidStored" xml:space="preserve">
+    <value>保存されたライセンスが無効です: {0}</value>
+  </data>
+  <data name="License_InvalidTitle" xml:space="preserve">
+    <value>無効なライセンス</value>
+  </data>
+  <data name="License_SuccessMessage" xml:space="preserve">
+    <value>{0} のライセンスが正常に有効化されました！</value>
+  </data>
+  <data name="License_SuccessTitle" xml:space="preserve">
+    <value>有効化成功</value>
+  </data>
+  <data name="License_SaveFailed" xml:space="preserve">
+    <value>ライセンスの保存に失敗しました。もう一度お試しください。</value>
+  </data>
+  <data name="License_UnexpectedError" xml:space="preserve">
+    <value>予期しないエラーが発生しました: {0}</value>
+  </data>
+  <data name="License_ExitConfirm" xml:space="preserve">
+    <value>終了してもよろしいですか？このアプリケーションを実行するには有効なライセンスが必要です。</value>
+  </data>
+  <data name="License_ExitTitle" xml:space="preserve">
+    <value>アプリケーションを終了しますか？</value>
+  </data>
+  <data name="License_CloseConfirm" xml:space="preserve">
+    <value>このアプリケーションを使用するには有効なライセンスが必要です。それでも終了しますか？</value>
+  </data>
+  <data name="License_Required" xml:space="preserve">
+    <value>ライセンスが必要です</value>
+  </data>
+  <data name="About_Title" xml:space="preserve">
+    <value>Trados AI Monitor について</value>
+  </data>
+  <data name="About_Production" xml:space="preserve">
+    <value>multifarious 制作</value>
+  </data>
+  <data name="About_AboutHeader" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="About_Description" xml:space="preserve">
+    <value>Trados AI Monitor は、Trados Studio 内での OpenAI API の使用状況をリアルタイムで可視化します。トークン消費を追跡し、コストを監視し、AI 翻訳ワークフローを最適化します。</value>
+  </data>
+  <data name="About_LicenseHeader" xml:space="preserve">
+    <value>ライセンス情報</value>
+  </data>
+  <data name="About_Status" xml:space="preserve">
+    <value>ステータス:  </value>
+  </data>
+  <data name="About_Licensed" xml:space="preserve">
+    <value>ライセンスあり</value>
+  </data>
+  <data name="About_Unlicensed" xml:space="preserve">
+    <value>ライセンスなし</value>
+  </data>
+  <data name="About_RegisteredTo" xml:space="preserve">
+    <value>登録名義:</value>
+  </data>
+  <data name="About_NotRegistered" xml:space="preserve">
+    <value>未登録</value>
+  </data>
+  <data name="About_SupportHeader" xml:space="preserve">
+    <value>サポート</value>
+  </data>
+  <data name="About_SupportText" xml:space="preserve">
+    <value>サポートが必要ですか? サポートサイトをご覧ください:</value>
+  </data>
+  <data name="About_SupportUrl" xml:space="preserve">
+    <value>multifarious.filkin.com/support</value>
+  </data>
+  <data name="About_SupportNote" xml:space="preserve">
+    <value>サポートに連絡する際は、ライセンスメールアドレスと問題の説明を添えてください。</value>
+  </data>
+  <data name="About_Copyright" xml:space="preserve">
+    <value>© {0} multifarious. 無断転載を禁ず。</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>バージョン {0}.{1}.{2}</value>
+  </data>
+  <data name="About_Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="About_BrowserError" xml:space="preserve">
+    <value>ブラウザを開けませんでした: {0}</value>
+  </data>
+  <data name="About_Error" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="Language_Title" xml:space="preserve">
+    <value>言語を選択</value>
+  </data>
+  <data name="Language_SelectLanguage" xml:space="preserve">
+    <value>言語を選択</value>
+  </data>
+  <data name="Language_Subtitle" xml:space="preserve">
+    <value>希望の言語を選んでください</value>
+  </data>
+  <data name="Language_English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Language_Arabic" xml:space="preserve">
+    <value>العربية</value>
+  </data>
+  <data name="Language_German" xml:space="preserve">
+    <value>Deutsch</value>
+  </data>
+  <data name="Language_Spanish" xml:space="preserve">
+    <value>Español</value>
+  </data>
+  <data name="Language_French" xml:space="preserve">
+    <value>Français</value>
+  </data>
+  <data name="Language_Hebrew" xml:space="preserve">
+    <value>עברית</value>
+  </data>
+  <data name="Language_Italian" xml:space="preserve">
+    <value>Italiano</value>
+  </data>
+  <data name="Language_Japanese" xml:space="preserve">
+    <value>日本語</value>
+  </data>
+  <data name="Language_Korean" xml:space="preserve">
+    <value>한국어</value>
+  </data>
+  <data name="Language_Portuguese" xml:space="preserve">
+    <value>Português</value>
+  </data>
+  <data name="Language_Ukrainian" xml:space="preserve">
+    <value>Українська</value>
+  </data>
+  <data name="Language_ChineseSimplified" xml:space="preserve">
+    <value>简体中文</value>
+  </data>
+  <data name="Language_Changed" xml:space="preserve">
+    <value>言語が変更されました</value>
+  </data>
+  <data name="Language_Success" xml:space="preserve">
+    <value>言語が変更されました</value>
+  </data>
+  <data name="Language_RestartPrompt" xml:space="preserve">
+    <value>言語の変更を有効にするには、アプリケーションを再起動する必要があります。今すぐ再起動しますか？</value>
+  </data>
+  <data name="Language_RestartTitle" xml:space="preserve">
+    <value>再起動が必要です</value>
+  </data>
+  <data name="Explanation_Title" xml:space="preserve">
+    <value>トークン使用量の説明</value>
+  </data>
+  <data name="Explanation_Loading" xml:space="preserve">
+    <value>説明を読み込み中...</value>
+  </data>
+  <data name="Explanation_Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="Explanation_Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Explanation_Copied" xml:space="preserve">
+    <value>説明がクリップボードにコピーされました。</value>
+  </data>
+  <data name="Explanation_CopiedTitle" xml:space="preserve">
+    <value>コピー済み</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>設定 - モデル料金</value>
+  </data>
+  <data name="Settings_ModelPricingHeader" xml:space="preserve">
+    <value>モデル料金の設定</value>
+  </data>
+  <data name="Settings_CheckUpdates" xml:space="preserve">
+    <value>更新を確認:</value>
+  </data>
+  <data name="Settings_PricingLink" xml:space="preserve">
+    <value>OpenAI API 料金</value>
+  </data>
+  <data name="Settings_OpenAIHeader" xml:space="preserve">
+    <value>OpenAI 説明設定</value>
+  </data>
+  <data name="Settings_OpenAIDescription" xml:space="preserve">
+    <value>OpenAI API の設定を構成して、呼び出し詳細で「説明」機能を有効にします。
+任意の API 呼び出しで「説明」をクリックすると、システムは設定された OpenAI モデルを使用して、トークン数がそうなっている理由、コストの計算方法、および数値に影響する要因についての詳細な内訳を生成します。</value>
+  </data>
+  <data name="Settings_PlaceholderInfo" xml:space="preserve">
+    <value>プロンプトテンプレートにはプレースホルダーを含めることができます:</value>
+  </data>
+  <data name="Settings_PlaceholderList" xml:space="preserve">
+    <value>動的値用。</value>
+  </data>
+  <data name="Settings_ApiKey" xml:space="preserve">
+    <value>OpenAI API キー:</value>
+  </data>
+  <data name="Settings_Model" xml:space="preserve">
+    <value>説明モデル:</value>
+  </data>
+  <data name="Settings_PromptTemplate" xml:space="preserve">
+    <value>プロンプトテンプレート:</value>
+  </data>
+  <data name="Settings_AddModel" xml:space="preserve">
+    <value>モデルを追加</value>
+  </data>
+  <data name="Settings_DeleteModel" xml:space="preserve">
+    <value>モデルを削除</value>
+  </data>
+  <data name="Settings_Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Settings_DeleteConfirm" xml:space="preserve">
+    <value>'{0}' の料金を削除してもよろしいですか？</value>
+  </data>
+  <data name="Settings_DeleteTitle" xml:space="preserve">
+    <value>削除の確認</value>
+  </data>
+  <data name="Settings_NoSelection" xml:space="preserve">
+    <value>削除するモデルを選択してください。</value>
+  </data>
+  <data name="Settings_NoSelectionTitle" xml:space="preserve">
+    <value>選択なし</value>
+  </data>
+  <data name="Settings_NewModelId" xml:space="preserve">
+    <value>new-model-id</value>
+  </data>
+  <data name="Settings_NewModelName" xml:space="preserve">
+    <value>新しいモデル</value>
+  </data>
+  <data name="Settings_CachedInputColumn" xml:space="preserve">
+    <value>キャッシュ入力 ($/100万トークン)</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Common_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Yes" xml:space="preserve">
+    <value>はい</value>
+  </data>
+  <data name="Common_No" xml:space="preserve">
+    <value>いいえ</value>
+  </data>
+  <data name="Common_Error" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="Common_Success" xml:space="preserve">
+    <value>成功</value>
+  </data>
+  <data name="Main_LanguageRestartMessage" xml:space="preserve">
+    <value>言語が変更されました。今すぐアプリケーションを再起動しますか？</value>
+  </data>
+  <data name="Main_LanguageRestartTitle" xml:space="preserve">
+    <value>アプリケーションを再起動しますか？</value>
+  </data>
+  <data name="Main_Export" xml:space="preserve">
+    <value>エクスポート</value>
+  </data>
+  <data name="Main_Reset" xml:space="preserve">
+    <value>リセット</value>
+  </data>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="Settings_OpenAIPricingLink" xml:space="preserve">
+    <value>OpenAI API 料金</value>
+  </data>
+  <data name="Settings_ApiModelIdColumn" xml:space="preserve">
+    <value>API モデル ID</value>
+  </data>
+  <data name="Settings_DisplayNameColumn" xml:space="preserve">
+    <value>表示名</value>
+  </data>
+  <data name="Settings_InputColumn" xml:space="preserve">
+    <value>入力 ($/100万トークン)</value>
+  </data>
+  <data name="Settings_OutputColumn" xml:space="preserve">
+    <value>出力 ($/100万トークン)</value>
+  </data>
+  <data name="Settings_LastCheckedColumn" xml:space="preserve">
+    <value>最終確認日</value>
+  </data>
+  <data name="Settings_AddNewModel" xml:space="preserve">
+    <value>新しいモデルを追加</value>
+  </data>
+  <data name="Settings_DeleteSelected" xml:space="preserve">
+    <value>選択項目を削除</value>
+  </data>
+  <data name="Settings_ResetToDefaults" xml:space="preserve">
+    <value>デフォルトに戻す</value>
+  </data>
+  <data name="Settings_ResetConfirm" xml:space="preserve">
+    <value>すべてのカスタムモデルが削除され、デフォルトの価格表に戻ります。よろしいですか？</value>
+  </data>
+  <data name="Settings_ResetConfirmTitle" xml:space="preserve">
+    <value>価格をリセット</value>
+  </data>
+  <data name="Settings_ResetComplete" xml:space="preserve">
+    <value>価格表がデフォルトにリセットされました。</value>
+  </data>
+  <data name="Settings_ResetCompleteTitle" xml:space="preserve">
+    <value>リセット完了</value>
+  </data>
+  <data name="Settings_UpdatesAvailable" xml:space="preserve">
+    <value>デフォルト価格の更新があります（バージョン {0}）。価格表を更新しますか？変更していないモデルのみ更新されます。</value>
+  </data>
+  <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
+    <value>価格更新があります</value>
+  </data>
+  <data name="Settings_ResetRowTooltip" xml:space="preserve">
+    <value>このモデルをデフォルト値に戻す</value>
+  </data>
+  <data name="Settings_ResetRow" xml:space="preserve">
+    <value>リセット</value>
+  </data>
+  <data name="Settings_DontAskAgain" xml:space="preserve">
+    <value>今後表示しない</value>
+  </data>
+  <data name="Settings_ProxyBypassHeader" xml:space="preserve">
+    <value>プロキシバイパスリスト</value>
+  </data>
+  <data name="Settings_ProxyBypassHint" xml:space="preserve">
+    <value>(セミコロン区切り；変更は再起動時に適用)</value>
+  </data>
+</root>

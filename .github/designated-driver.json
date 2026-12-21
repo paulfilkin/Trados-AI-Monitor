@@ -19,9 +19,9 @@
   "notAvailable": [],
   "answers": {
     "description": "",
-    "projectFile": "ProxyCleanup\\ProxyCleanup.csproj",
+    "projectFile": "TradosAIMonitor\\TradosAIMonitor.csproj",
     "testProject": "",
-    "buildCommand": "",
+    "buildCommand": "dotnet build \"TradosAIMonitor.sln\" -warnaserror",
     "testCommand": "",
     "pluginFolder": "",
     "checklist": [

@@ -13,3 +13,10 @@ publish/
 # Local secrets and data
 .env
 App_Data/
+
+# Local folders
+Releases/
+_to_delete/
+Docs/Research/
+Docs/Build_Progress/
+Docs/Build_Progress_Archive/

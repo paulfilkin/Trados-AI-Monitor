@@ -1,4 +1,4 @@
-# Working on Trados-OpenAI-Monitor
+# Working on Trados-AI-Monitor
 
 How we work on this repository.  Read it before your first change.  Questions go to @paulfilkin.
 
@@ -8,9 +8,9 @@ New to Git or to this repository?  `Docs\Working with Git.md` gives the commands
 
 1. Install Git, the GitHub CLI and the .NET tools.
 2. Sign in with `gh auth login` (github.com, HTTPS, browser), then run `gh auth setup-git`.
-3. Clone the repository: `gh repo clone paulfilkin/Trados-OpenAI-Monitor`.
+3. Clone the repository: `gh repo clone paulfilkin/Trados-AI-Monitor`.
 4. Point Git at the repository's hooks: `git config core.hooksPath .githooks`.  Designated Driver does this for you when it adds the clone.
-5. Run the checks: `dotnet build "ProxyCleanup\ProxyCleanup.csproj" -warnaserror`.  They should pass before you change anything.
+5. Run the checks: `dotnet build "TradosAIMonitor.sln" -warnaserror`.  They should pass before you change anything.
 
 ## 2. How a change gets into main
 

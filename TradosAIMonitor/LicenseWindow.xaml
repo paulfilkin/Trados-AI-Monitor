@@ -1,0 +1,140 @@
+﻿<Window x:Class="TradosAIMonitor.LicenseWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:TradosAIMonitor.Resources"
+        Title="{x:Static res:Strings.License_Title}" 
+        Height="520" 
+        Width="550"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        MinHeight="520"
+        MinWidth="500"
+        Background="{StaticResource BackgroundBrush}"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        UseLayoutRounding="True"
+        WindowStyle="SingleBorderWindow"
+        ShowInTaskbar="True">
+
+    <Window.Resources>
+        <!-- Card Style -->
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="32"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#000000" 
+                                    Opacity="0.05" 
+                                    ShadowDepth="2" 
+                                    BlurRadius="8"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="24">
+        <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+                <!-- Header -->
+                <TextBlock Text="{x:Static res:Strings.License_Header}" 
+                         FontSize="24" 
+                         FontWeight="Bold"
+                         Foreground="{StaticResource TextPrimaryBrush}"
+                         HorizontalAlignment="Center"
+                         Margin="0,0,0,8"/>
+
+                <TextBlock Text="{x:Static res:Strings.License_Description}" 
+                         FontSize="14"
+                         Foreground="{StaticResource TextSecondaryBrush}"
+                         HorizontalAlignment="Center"
+                         Margin="0,0,0,24"/>
+
+                <!-- License Key Input -->
+                <TextBlock Text="{x:Static res:Strings.License_KeyLabel}" 
+                         FontSize="14"
+                         FontWeight="Medium"
+                         Foreground="{StaticResource TextPrimaryBrush}"
+                         Margin="0,0,0,8"/>
+
+                <TextBox x:Name="LicenseKeyTextBox"
+                       Style="{StaticResource ModernTextBox}"
+                       Height="80"
+                       TextWrapping="Wrap"
+                       AcceptsReturn="False"
+                       VerticalScrollBarVisibility="Auto"
+                       FontFamily="Consolas"
+                       FontSize="12"
+                       Padding="12"
+                       VerticalContentAlignment="Top"/>
+
+                <TextBlock Style="{StaticResource HelperText}"
+                         Text="{x:Static res:Strings.License_Placeholder}"
+                         Margin="0,8,0,0"/>
+
+                <!-- Error Message -->
+                <Border x:Name="ErrorBorder"
+                      Background="#FEE2E2"
+                      CornerRadius="8"
+                      Padding="12"
+                      Margin="0,16,0,0"
+                      Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="⚠" 
+                                 FontSize="16"
+                                 Foreground="#991B1B"
+                                 VerticalAlignment="Center"
+                                 Margin="0,0,8,0"/>
+                        <TextBlock x:Name="ErrorText"
+                                 FontSize="13"
+                                 Foreground="#991B1B"
+                                 TextWrapping="Wrap"
+                                 VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Buttons -->
+                <Grid Margin="0,20,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0"
+                          Content="Exit Application"
+                          Style="{StaticResource SecondaryButton}"
+                          Padding="20,12"
+                          Click="ExitButton_Click"/>
+
+                    <Button Grid.Column="2"
+                          x:Name="ActivateButton"
+                          Content="Activate License"
+                          Style="{StaticResource ModernButton}"
+                          Padding="20,12"
+                          Click="ActivateButton_Click"/>
+                </Grid>
+
+                <!-- Info Box -->
+                <Border Background="#EFF6FF"
+                      CornerRadius="8"
+                      Padding="16"
+                      Margin="0,20,0,0">
+                    <StackPanel>
+                        <TextBlock FontSize="12" 
+                                 FontWeight="SemiBold"
+                                 Foreground="#1E40AF"
+                                 Margin="0,0,0,4">
+                            <Run Text="ℹ"/>
+                            <Run Text="{x:Static res:Strings.License_HelpHeader}"/>
+                        </TextBlock>
+                        <TextBlock Text="{x:Static res:Strings.License_HelpText}"
+                                 FontSize="11"
+                                 Foreground="#1E3A8A"
+                                 TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
