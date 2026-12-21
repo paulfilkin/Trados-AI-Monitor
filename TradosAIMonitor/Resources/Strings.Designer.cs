@@ -88,7 +88,7 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to © {0} multifarious. All rights reserved..
+        ///   Looks up a localized string similar to © {0} multifarious. Released under the MIT licence..
         /// </summary>
         public static string About_Copyright {
             get {
@@ -115,56 +115,11 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Licensed.
-        /// </summary>
-        public static string About_Licensed {
-            get {
-                return ResourceManager.GetString("About_Licensed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Licence Information.
-        /// </summary>
-        public static string About_LicenseHeader {
-            get {
-                return ResourceManager.GetString("About_LicenseHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Not registered.
-        /// </summary>
-        public static string About_NotRegistered {
-            get {
-                return ResourceManager.GetString("About_NotRegistered", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to A multifarious production.
         /// </summary>
         public static string About_Production {
             get {
                 return ResourceManager.GetString("About_Production", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Registered to:.
-        /// </summary>
-        public static string About_RegisteredTo {
-            get {
-                return ResourceManager.GetString("About_RegisteredTo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Status:  .
-        /// </summary>
-        public static string About_Status {
-            get {
-                return ResourceManager.GetString("About_Status", resourceCulture);
             }
         }
         
@@ -210,15 +165,6 @@ namespace TradosAIMonitor.Resources {
         public static string About_Title {
             get {
                 return ResourceManager.GetString("About_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Unlicensed.
-        /// </summary>
-        public static string About_Unlicensed {
-            get {
-                return ResourceManager.GetString("About_Unlicensed", resourceCulture);
             }
         }
         
@@ -525,195 +471,6 @@ namespace TradosAIMonitor.Resources {
         public static string Language_Ukrainian {
             get {
                 return ResourceManager.GetString("Language_Ukrainian", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Activate Licence.
-        /// </summary>
-        public static string License_Activate {
-            get {
-                return ResourceManager.GetString("License_Activate", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to A valid licence is required to use this application. Exit anyway?.
-        /// </summary>
-        public static string License_CloseConfirm {
-            get {
-                return ResourceManager.GetString("License_CloseConfirm", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Enter your licence key to activate Trados AI Monitor.
-        /// </summary>
-        public static string License_Description {
-            get {
-                return ResourceManager.GetString("License_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Exit Application.
-        /// </summary>
-        public static string License_Exit {
-            get {
-                return ResourceManager.GetString("License_Exit", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Are you sure you want to exit? The application requires a valid licence to run..
-        /// </summary>
-        public static string License_ExitConfirm {
-            get {
-                return ResourceManager.GetString("License_ExitConfirm", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Exit Application?.
-        /// </summary>
-        public static string License_ExitTitle {
-            get {
-                return ResourceManager.GetString("License_ExitTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 🔐 Licence Activation.
-        /// </summary>
-        public static string License_Header {
-            get {
-                return ResourceManager.GetString("License_Header", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Where to find your licence key.
-        /// </summary>
-        public static string License_HelpHeader {
-            get {
-                return ResourceManager.GetString("License_HelpHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Check your email for your purchase confirmation. Your licence key should be included in the order details..
-        /// </summary>
-        public static string License_HelpText {
-            get {
-                return ResourceManager.GetString("License_HelpText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Invalid licence key.
-        /// </summary>
-        public static string License_Invalid {
-            get {
-                return ResourceManager.GetString("License_Invalid", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your stored licence is invalid: {0}.
-        /// </summary>
-        public static string License_InvalidStored {
-            get {
-                return ResourceManager.GetString("License_InvalidStored", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Invalid Licence.
-        /// </summary>
-        public static string License_InvalidTitle {
-            get {
-                return ResourceManager.GetString("License_InvalidTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Licence Key.
-        /// </summary>
-        public static string License_KeyLabel {
-            get {
-                return ResourceManager.GetString("License_KeyLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Paste the licence key you received via email.
-        /// </summary>
-        public static string License_Placeholder {
-            get {
-                return ResourceManager.GetString("License_Placeholder", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Licence Required.
-        /// </summary>
-        public static string License_Required {
-            get {
-                return ResourceManager.GetString("License_Required", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Failed to save licence. Please try again..
-        /// </summary>
-        public static string License_SaveFailed {
-            get {
-                return ResourceManager.GetString("License_SaveFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Licence activated successfully for {0}!.
-        /// </summary>
-        public static string License_SuccessMessage {
-            get {
-                return ResourceManager.GetString("License_SuccessMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Activation Successful.
-        /// </summary>
-        public static string License_SuccessTitle {
-            get {
-                return ResourceManager.GetString("License_SuccessTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Activate Trados AI Monitor.
-        /// </summary>
-        public static string License_Title {
-            get {
-                return ResourceManager.GetString("License_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to An unexpected error occurred: {0}.
-        /// </summary>
-        public static string License_UnexpectedError {
-            get {
-                return ResourceManager.GetString("License_UnexpectedError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Validating....
-        /// </summary>
-        public static string License_Validating {
-            get {
-                return ResourceManager.GetString("License_Validating", resourceCulture);
             }
         }
         

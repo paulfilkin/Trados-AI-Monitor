@@ -261,69 +261,6 @@ Trados AI Monitorの起動に失敗:
   <data name="Menu_Language" xml:space="preserve">
     <value>_言語</value>
   </data>
-  <data name="License_Title" xml:space="preserve">
-    <value>Trados AI Monitor を有効化</value>
-  </data>
-  <data name="License_Header" xml:space="preserve">
-    <value>🔐 ライセンス認証</value>
-  </data>
-  <data name="License_Description" xml:space="preserve">
-    <value>Trados AI Monitor を有効化するためにライセンスキーを入力してください</value>
-  </data>
-  <data name="License_KeyLabel" xml:space="preserve">
-    <value>ライセンスキー</value>
-  </data>
-  <data name="License_Placeholder" xml:space="preserve">
-    <value>メールで受け取ったライセンスキーを貼り付けてください</value>
-  </data>
-  <data name="License_HelpHeader" xml:space="preserve">
-    <value>ライセンスキーの確認方法</value>
-  </data>
-  <data name="License_HelpText" xml:space="preserve">
-    <value>購入確認メールを確認してください。ライセンスキーは注文詳細に含まれています。</value>
-  </data>
-  <data name="License_Activate" xml:space="preserve">
-    <value>ライセンスを有効化</value>
-  </data>
-  <data name="License_Exit" xml:space="preserve">
-    <value>アプリケーションを終了</value>
-  </data>
-  <data name="License_Validating" xml:space="preserve">
-    <value>検証中...</value>
-  </data>
-  <data name="License_Invalid" xml:space="preserve">
-    <value>無効なライセンスキーです</value>
-  </data>
-  <data name="License_InvalidStored" xml:space="preserve">
-    <value>保存されたライセンスが無効です: {0}</value>
-  </data>
-  <data name="License_InvalidTitle" xml:space="preserve">
-    <value>無効なライセンス</value>
-  </data>
-  <data name="License_SuccessMessage" xml:space="preserve">
-    <value>{0} のライセンスが正常に有効化されました！</value>
-  </data>
-  <data name="License_SuccessTitle" xml:space="preserve">
-    <value>有効化成功</value>
-  </data>
-  <data name="License_SaveFailed" xml:space="preserve">
-    <value>ライセンスの保存に失敗しました。もう一度お試しください。</value>
-  </data>
-  <data name="License_UnexpectedError" xml:space="preserve">
-    <value>予期しないエラーが発生しました: {0}</value>
-  </data>
-  <data name="License_ExitConfirm" xml:space="preserve">
-    <value>終了してもよろしいですか？このアプリケーションを実行するには有効なライセンスが必要です。</value>
-  </data>
-  <data name="License_ExitTitle" xml:space="preserve">
-    <value>アプリケーションを終了しますか？</value>
-  </data>
-  <data name="License_CloseConfirm" xml:space="preserve">
-    <value>このアプリケーションを使用するには有効なライセンスが必要です。それでも終了しますか？</value>
-  </data>
-  <data name="License_Required" xml:space="preserve">
-    <value>ライセンスが必要です</value>
-  </data>
   <data name="About_Title" xml:space="preserve">
     <value>Trados AI Monitor について</value>
   </data>
@@ -335,24 +272,6 @@ Trados AI Monitorの起動に失敗:
   </data>
   <data name="About_Description" xml:space="preserve">
     <value>Trados AI Monitor は、Trados Studio 内での OpenAI API の使用状況をリアルタイムで可視化します。トークン消費を追跡し、コストを監視し、AI 翻訳ワークフローを最適化します。</value>
-  </data>
-  <data name="About_LicenseHeader" xml:space="preserve">
-    <value>ライセンス情報</value>
-  </data>
-  <data name="About_Status" xml:space="preserve">
-    <value>ステータス:  </value>
-  </data>
-  <data name="About_Licensed" xml:space="preserve">
-    <value>ライセンスあり</value>
-  </data>
-  <data name="About_Unlicensed" xml:space="preserve">
-    <value>ライセンスなし</value>
-  </data>
-  <data name="About_RegisteredTo" xml:space="preserve">
-    <value>登録名義:</value>
-  </data>
-  <data name="About_NotRegistered" xml:space="preserve">
-    <value>未登録</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>サポート</value>
@@ -367,7 +286,7 @@ Trados AI Monitorの起動に失敗:
     <value>サポートに連絡する際は、バージョン番号と問題の説明を添えてください。</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
-    <value>© {0} multifarious. 無断転載を禁ず。</value>
+    <value>© {0} multifarious. MIT ライセンスで公開されています。</value>
   </data>
   <data name="About_Version" xml:space="preserve">
     <value>バージョン {0}.{1}.{2}</value>

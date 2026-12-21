@@ -261,69 +261,6 @@ Error al iniciar la monitorización</value>
   <data name="Menu_Language" xml:space="preserve">
     <value>_Idioma</value>
   </data>
-  <data name="License_Title" xml:space="preserve">
-    <value>Activar Trados AI Monitor</value>
-  </data>
-  <data name="License_Header" xml:space="preserve">
-    <value>🔐 Activación de licencia</value>
-  </data>
-  <data name="License_Description" xml:space="preserve">
-    <value>Introduzca su clave de licencia para activar Trados AI Monitor</value>
-  </data>
-  <data name="License_KeyLabel" xml:space="preserve">
-    <value>Clave de licencia</value>
-  </data>
-  <data name="License_Placeholder" xml:space="preserve">
-    <value>Pegue la clave de licencia recibida por correo electrónico</value>
-  </data>
-  <data name="License_HelpHeader" xml:space="preserve">
-    <value>Dónde encontrar su clave de licencia</value>
-  </data>
-  <data name="License_HelpText" xml:space="preserve">
-    <value>Revise su correo electrónico de confirmación de compra. Su clave de licencia debe estar incluida en los detalles del pedido.</value>
-  </data>
-  <data name="License_Activate" xml:space="preserve">
-    <value>Activar licencia</value>
-  </data>
-  <data name="License_Exit" xml:space="preserve">
-    <value>Salir de la aplicación</value>
-  </data>
-  <data name="License_Validating" xml:space="preserve">
-    <value>Validando...</value>
-  </data>
-  <data name="License_Invalid" xml:space="preserve">
-    <value>Clave de licencia no válida</value>
-  </data>
-  <data name="License_InvalidStored" xml:space="preserve">
-    <value>Su licencia guardada no es válida: {0}</value>
-  </data>
-  <data name="License_InvalidTitle" xml:space="preserve">
-    <value>Licencia no válida</value>
-  </data>
-  <data name="License_SuccessMessage" xml:space="preserve">
-    <value>¡Licencia activada correctamente para {0}!</value>
-  </data>
-  <data name="License_SuccessTitle" xml:space="preserve">
-    <value>Activación correcta</value>
-  </data>
-  <data name="License_SaveFailed" xml:space="preserve">
-    <value>Error al guardar la licencia. Inténtelo de nuevo.</value>
-  </data>
-  <data name="License_UnexpectedError" xml:space="preserve">
-    <value>Ocurrió un error inesperado: {0}</value>
-  </data>
-  <data name="License_ExitConfirm" xml:space="preserve">
-    <value>¿Seguro que desea salir? La aplicación requiere una licencia válida para ejecutarse.</value>
-  </data>
-  <data name="License_ExitTitle" xml:space="preserve">
-    <value>¿Salir de la aplicación?</value>
-  </data>
-  <data name="License_CloseConfirm" xml:space="preserve">
-    <value>Se requiere una licencia válida para usar esta aplicación. ¿Salir igualmente?</value>
-  </data>
-  <data name="License_Required" xml:space="preserve">
-    <value>Licencia requerida</value>
-  </data>
   <data name="About_Title" xml:space="preserve">
     <value>Acerca de Trados AI Monitor</value>
   </data>
@@ -335,24 +272,6 @@ Error al iniciar la monitorización</value>
   </data>
   <data name="About_Description" xml:space="preserve">
     <value>Trados AI Monitor ofrece visibilidad en tiempo real del uso de la API de OpenAI dentro de Trados Studio. Supervise el consumo de tokens, controle los costes y optimice su flujo de trabajo de traducción con IA.</value>
-  </data>
-  <data name="About_LicenseHeader" xml:space="preserve">
-    <value>Información de licencia</value>
-  </data>
-  <data name="About_Status" xml:space="preserve">
-    <value>Estado:  </value>
-  </data>
-  <data name="About_Licensed" xml:space="preserve">
-    <value>Con licencia</value>
-  </data>
-  <data name="About_Unlicensed" xml:space="preserve">
-    <value>Sin licencia</value>
-  </data>
-  <data name="About_RegisteredTo" xml:space="preserve">
-    <value>Registrado a nombre de:</value>
-  </data>
-  <data name="About_NotRegistered" xml:space="preserve">
-    <value>No registrado</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>Soporte</value>
@@ -367,7 +286,7 @@ Error al iniciar la monitorización</value>
     <value>Al contactar con soporte, incluya el número de versión y una descripción del problema.</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
-    <value>© {0} multifarious. Todos los derechos reservados.</value>
+    <value>© {0} multifarious. Publicado bajo la licencia MIT.</value>
   </data>
   <data name="About_Version" xml:space="preserve">
     <value>Versión {0}.{1}.{2}</value>

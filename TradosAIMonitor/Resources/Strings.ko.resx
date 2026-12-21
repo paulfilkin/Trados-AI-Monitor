@@ -261,69 +261,6 @@ Trados AI Monitor 시작 실패:
   <data name="Menu_Language" xml:space="preserve">
     <value>_언어</value>
   </data>
-  <data name="License_Title" xml:space="preserve">
-    <value>Trados AI Monitor 활성화</value>
-  </data>
-  <data name="License_Header" xml:space="preserve">
-    <value>🔐 라이선스 활성화</value>
-  </data>
-  <data name="License_Description" xml:space="preserve">
-    <value>Trados AI Monitor를 활성화하려면 라이선스 키를 입력하세요</value>
-  </data>
-  <data name="License_KeyLabel" xml:space="preserve">
-    <value>라이선스 키</value>
-  </data>
-  <data name="License_Placeholder" xml:space="preserve">
-    <value>이메일로 받은 라이선스 키를 붙여넣으세요</value>
-  </data>
-  <data name="License_HelpHeader" xml:space="preserve">
-    <value>라이선스 키 찾는 방법</value>
-  </data>
-  <data name="License_HelpText" xml:space="preserve">
-    <value>구매 확인 이메일을 확인하세요. 라이선스 키가 주문 세부 정보에 포함되어 있습니다.</value>
-  </data>
-  <data name="License_Activate" xml:space="preserve">
-    <value>라이선스 활성화</value>
-  </data>
-  <data name="License_Exit" xml:space="preserve">
-    <value>응용 프로그램 종료</value>
-  </data>
-  <data name="License_Validating" xml:space="preserve">
-    <value>검증 중...</value>
-  </data>
-  <data name="License_Invalid" xml:space="preserve">
-    <value>잘못된 라이선스 키</value>
-  </data>
-  <data name="License_InvalidStored" xml:space="preserve">
-    <value>저장된 라이선스가 유효하지 않습니다: {0}</value>
-  </data>
-  <data name="License_InvalidTitle" xml:space="preserve">
-    <value>잘못된 라이선스</value>
-  </data>
-  <data name="License_SuccessMessage" xml:space="preserve">
-    <value>{0}에 대한 라이선스가 성공적으로 활성화되었습니다!</value>
-  </data>
-  <data name="License_SuccessTitle" xml:space="preserve">
-    <value>활성화 성공</value>
-  </data>
-  <data name="License_SaveFailed" xml:space="preserve">
-    <value>라이선스 저장 실패. 다시 시도하세요.</value>
-  </data>
-  <data name="License_UnexpectedError" xml:space="preserve">
-    <value>예기치 않은 오류가 발생했습니다: {0}</value>
-  </data>
-  <data name="License_ExitConfirm" xml:space="preserve">
-    <value>정말 종료하시겠습니까? 이 응용 프로그램은 유효한 라이선스가 필요합니다.</value>
-  </data>
-  <data name="License_ExitTitle" xml:space="preserve">
-    <value>응용 프로그램을 종료하시겠습니까?</value>
-  </data>
-  <data name="License_CloseConfirm" xml:space="preserve">
-    <value>이 응용 프로그램을 사용하려면 유효한 라이선스가 필요합니다. 그래도 종료하시겠습니까?</value>
-  </data>
-  <data name="License_Required" xml:space="preserve">
-    <value>라이선스 필요</value>
-  </data>
   <data name="About_Title" xml:space="preserve">
     <value>Trados AI Monitor 정보</value>
   </data>
@@ -335,24 +272,6 @@ Trados AI Monitor 시작 실패:
   </data>
   <data name="About_Description" xml:space="preserve">
     <value>Trados AI Monitor는 Trados Studio 내에서 OpenAI API 사용을 실시간으로 시각화합니다. 토큰 사용량을 추적하고, 비용을 모니터링하며, AI 번역 워크플로를 최적화하세요.</value>
-  </data>
-  <data name="About_LicenseHeader" xml:space="preserve">
-    <value>라이선스 정보</value>
-  </data>
-  <data name="About_Status" xml:space="preserve">
-    <value>상태:  </value>
-  </data>
-  <data name="About_Licensed" xml:space="preserve">
-    <value>라이선스 있음</value>
-  </data>
-  <data name="About_Unlicensed" xml:space="preserve">
-    <value>라이선스 없음</value>
-  </data>
-  <data name="About_RegisteredTo" xml:space="preserve">
-    <value>등록 대상:</value>
-  </data>
-  <data name="About_NotRegistered" xml:space="preserve">
-    <value>등록되지 않음</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>지원</value>
@@ -367,7 +286,7 @@ Trados AI Monitor 시작 실패:
     <value>지원에 문의할 때는 버전 번호와 문제 설명을 포함해 주세요.</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
-    <value>© {0} multifarious. 판권 소유.</value>
+    <value>© {0} multifarious. MIT 라이선스로 배포됩니다.</value>
   </data>
   <data name="About_Version" xml:space="preserve">
     <value>버전 {0}.{1}.{2}</value>

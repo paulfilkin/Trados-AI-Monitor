@@ -14,12 +14,11 @@
 4. [Core Components](#core-components)
 5. [Network Traffic Management](#network-traffic-management)
 6. [Data Storage](#data-storage)
-7. [Licensing System](#licensing-system)
-8. [Localisation](#localisation)
-9. [Build and Deployment](#build-and-deployment)
-10. [Dependencies](#dependencies)
-11. [Configuration](#configuration)
-12. [Critical Design Decisions](#critical-design-decisions)
+7. [Localisation](#localisation)
+8. [Build and Deployment](#build-and-deployment)
+9. [Dependencies](#dependencies)
+10. [Configuration](#configuration)
+11. [Critical Design Decisions](#critical-design-decisions)
 
 ---
 
@@ -34,7 +33,6 @@ Trados AI Monitor is a production-ready Windows application that intercepts and 
 - Excel export with full request/response data
 - AI-powered usage explanation via OpenAI API
 - 12-language localisation (including RTL languages)
-- Ed25519 cryptographic licensing
 - Comprehensive proxy state management with crash recovery
 
 ---
@@ -128,13 +126,11 @@ TradosAIMonitor/
 ├── App.xaml[.cs]                   # Application entry point, startup logic
 ├── MainWindow.xaml[.cs]            # Primary UI, statistics dashboard
 ├── AboutWindow.xaml[.cs]           # About dialog
-├── LicenseWindow.xaml[.cs]         # License activation UI
 ├── LanguageWindow.xaml[.cs]        # Language selection UI
 ├── SettingsWindow.xaml[.cs]        # Settings and pricing configuration
 ├── ExplanationWindow.xaml[.cs]     # AI explanation display
 ├── AccessibilityHelper.cs          # Keyboard navigation support
 ├── LanguageManager.cs              # Localisation management
-├── LicenseValidator.cs             # Ed25519 license validation
 │
 ├── Data/
 │   └── DatabaseManager.cs          # SQLite operations, schema management
@@ -210,8 +206,7 @@ ProxyCleanup/
 - Orphaned proxy cleanup on startup
 - Proxy protection system initialisation
 - Language manager initialisation
-- License validation
-- Startup window routing (License → Main)
+- Deleting the licence key saved by versions up to 1.3.2
 - Comprehensive shutdown handling
 
 **Key Methods:**
@@ -233,12 +228,12 @@ ProxyCleanup/
 3. Start heartbeat service
 4. Launch watchdog
 5. Initialise language
-6. Validate license
+6. Delete a saved `license.key`, which contains the user's email address
 7. Show UI
 
 ### 2. TradosProxyServer.cs - HTTP Proxy
 
-**Technology:** Titanium.Web.Proxy v3.2.0
+**Technology:** Titanium.Web.Proxy v3.2.3
 
 **Port:** 127.0.0.1:8888 (hardcoded)
 
@@ -470,36 +465,7 @@ else
 
 **Why It Exists:** A power cut or a forced shutdown ends the watchdog as well as the application. This clears the proxy at the next logon. It clears rather than restores, so a company proxy has to be set again in that case.
 
-### 8. LicenseValidator.cs - Ed25519 Licensing
-
-**Technology:** libsodium-net (Sodium.Core v1.4.0)
-
-**Public Key:** `80425fad4b6cc0bf79ada5e85170b3932d5a83bbc15a44e99e208869f9cc4349`
-
-**License Format:**
-```
-Base64(InterleavedEmail|SignatureHex)
-```
-
-**Interleaving Algorithm:**
-1. Email is reversed
-2. Length prefix (1-2 hex chars)
-3. Characters inserted using gap pattern: [4, 3, 2, 2, 3, 4]
-
-**Validation Process:**
-```csharp
-1. Base64 decode
-2. Split on '|'
-3. Deinterleave email using gap pattern
-4. Convert signature from hex to bytes
-5. PublicKeyAuth.VerifyDetached(signature, emailBytes, publicKey)
-```
-
-**Storage:** `%APPDATA%\TradosAIMonitor\license.key`
-
-**Generation:** WordPress plugin on multifarious.filkin.com signs email with private key
-
-### 9. LanguageManager.cs - Localisation
+### 8. LanguageManager.cs - Localisation
 
 **Supported Languages:**
 - English (en) - Base
@@ -636,65 +602,6 @@ OnBeforeTunnelConnect:
 
 ---
 
-## Licensing System
-
-### Ed25519 Digital Signatures
-
-**Algorithm:** Ed25519 (Curve25519-based)
-
-**Library:** Sodium.Core v1.4.0 (libsodium .NET wrapper)
-
-**Key Pair:**
-- Private key: Stored in WordPress (multifarious.filkin.com)
-- Public key: Hardcoded in `LicenseValidator.cs`
-
-### License Generation (WordPress Plugin)
-
-```php
-1. User purchases product
-2. Plugin receives customer email
-3. Email is signed with private key
-4. Email is reversed and interleaved with gap pattern
-5. Format: Base64(InterleavedEmail|SignatureHex)
-6. License delivered to customer
-```
-
-### License Validation (Client)
-
-```csharp
-1. Base64 decode
-2. Extract interleaved email and signature
-3. Deinterleave email using inverse gap pattern
-4. Verify signature using public key
-5. If valid: save to %APPDATA%\TradosAIMonitor\license.key
-```
-
-### Startup Flow
-
-```
-App Launches
-    ↓
-LicenseValidator.LoadLicense()
-    ↓
-License exists?
-    No  → Show LicenseWindow
-    Yes → ValidateLicense()
-        ↓
-    Valid?
-        No  → Show LicenseWindow
-        Yes → StartMainWindow()
-```
-
-### License Storage
-
-**Path:** `%APPDATA%\TradosAIMonitor\license.key`
-
-**Format:** Plain text, Base64-encoded license
-
-**Security:** License cannot be forged without private key. Email can be extracted and verified.
-
----
-
 ## Localisation
 
 ### Resource File Structure
@@ -719,7 +626,7 @@ License exists?
 ```csharp
 using TradosAIMonitor.Resources;
 
-string message = Strings.License_InvalidTitle;
+string message = Strings.About_Title;
 MessageBox.Show(Strings.Error_DatabaseConnection);
 ```
 
@@ -837,13 +744,12 @@ OS: Microsoft Windows NT 10.0.22631.0
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| **ClosedXML** | 0.105.0 | Excel export |
-| **NLog** | 6.0.6 | Logging framework |
-| **NLog.Extensions.Logging** | 6.1.0 | .NET logging integration |
-| **Sodium.Core** | 1.4.0 | Ed25519 cryptography |
+| **ClosedXML** | 0.105.1 | Excel export |
+| **NLog** | 6.2.2 | Logging framework |
+| **NLog.Extensions.Logging** | 6.3.0 | .NET logging integration |
 | **Hardcodet.NotifyIcon.Wpf** | 2.0.1 | System tray icon |
-| **Titanium.Web.Proxy** | 3.2.0 | HTTP/HTTPS proxy |
-| **Microsoft.Data.Sqlite** | 9.0.10 | SQLite database |
+| **Titanium.Web.Proxy** | 3.2.3 | HTTP/HTTPS proxy |
+| **Microsoft.Data.Sqlite** | 10.0.16 | SQLite database |
 | **System.Text.Json** | 9.0.10 | JSON parsing |
 
 ### Windows APIs (P/Invoke)
@@ -868,10 +774,6 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 - Used for "Explain" feature
 - Requires user-provided API key
 - Not required for core functionality
-
-**WordPress Licensing:**
-- License generation: `https://multifarious.filkin.com/`
-- One-time activation, no ongoing connection
 
 ---
 
@@ -976,19 +878,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 
 **Alternative Rejected:** Named pipes/mutex (more complex, same effectiveness).
 
-### 6. Ed25519 Licensing
-
-**Decision:** Cryptographic signatures over serial numbers or online validation.
-
-**Rationale:**
-- Offline validation (no call-home requirement)
-- Mathematically secure (cannot be forged)
-- Simple implementation (single public key in client)
-- WordPress plugin integration for e-commerce
-
-**Alternative Rejected:** Serial number algorithms (easily cracked), always-online validation (friction, reliability issues).
-
-### 7. SQLite for Storage
+### 6. SQLite for Storage
 
 **Decision:** Local SQLite database over cloud storage or text files.
 
@@ -1001,7 +891,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 
 **Alternative Rejected:** Cloud database (complexity, privacy, costs), CSV files (poor query performance).
 
-### 8. Session-Based Organisation
+### 7. Session-Based Organisation
 
 **Decision:** Group API calls by application run (session) rather than arbitrary time windows.
 
@@ -1012,7 +902,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 
 **Implementation:** Session timestamp captured at proxy start, used for filtering.
 
-### 9. 12-Language Localisation from Start
+### 8. 12-Language Localisation from Start
 
 **Decision:** Build complete localisation framework before feature additions.
 
@@ -1023,7 +913,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 
 **Languages Chosen:** Major European languages + Asian markets + RTL (Arabic, Hebrew) for comprehensive coverage.
 
-### 10. Explain Feature via OpenAI API
+### 9. Explain Feature via OpenAI API
 
 **Decision:** Optional AI-powered explanation of token usage and costs.
 
@@ -1043,7 +933,6 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 | Item | Path |
 |------|------|
 | Database | `%APPDATA%\TradosAIMonitor\tradosai.db` |
-| License | `%APPDATA%\TradosAIMonitor\license.key` |
 | Logs | `%APPDATA%\TradosAIMonitor\logs\` |
 | Snapshot | `%TEMP%\TradosProxy_Snapshot_{session}.json` |
 | Heartbeat | `%TEMP%\TradosProxy_Heartbeat_{session}.txt` |
@@ -1076,7 +965,6 @@ HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce
 | Code | Meaning |
 |------|---------|
 | 0 | Normal shutdown |
-| 1 | License validation failed |
 | -1 | Unhandled exception |
 
 ### E. Known Limitations

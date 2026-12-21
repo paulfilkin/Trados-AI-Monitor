@@ -24,24 +24,6 @@ namespace TradosAIMonitor
                 version?.Minor ?? 0,
                 version?.Build ?? 0);
 
-            // Get license info
-            var licensedEmail = LicenseValidator.GetLicensedEmail();
-
-            if (!string.IsNullOrEmpty(licensedEmail))
-            {
-                // Valid license exists
-                EmailRun.Text = licensedEmail;
-                LicenseStatusText.Text = Strings.About_Licensed;
-                LicenseStatusText.Foreground = (System.Windows.Media.Brush)FindResource("SuccessBrush");
-            }
-            else
-            {
-                // No valid license (shouldn't happen if app is running, but just in case)
-                EmailRun.Text = Strings.About_NotRegistered;
-                LicenseStatusText.Text = Strings.About_Unlicensed;
-                LicenseStatusText.Foreground = (System.Windows.Media.Brush)FindResource("DangerBrush");
-            }
-
             // Set copyright year dynamically
             CopyrightText.Text = string.Format(Strings.About_Copyright, DateTime.Now.Year);
         }

@@ -259,69 +259,6 @@ Verwenden Sie Trados Studio wie gewohnt – alle OpenAI-Aufrufe werden erfasst.�
   <data name="Menu_Language" xml:space="preserve">
     <value>_Sprache</value>
   </data>
-  <data name="License_Title" xml:space="preserve">
-    <value>Trados AI Monitor aktivieren</value>
-  </data>
-  <data name="License_Header" xml:space="preserve">
-    <value>🔐 Lizenzaktivierung</value>
-  </data>
-  <data name="License_Description" xml:space="preserve">
-    <value>Geben Sie Ihren Lizenzschlüssel ein, um Trados AI Monitor zu aktivieren</value>
-  </data>
-  <data name="License_KeyLabel" xml:space="preserve">
-    <value>Lizenzschlüssel</value>
-  </data>
-  <data name="License_Placeholder" xml:space="preserve">
-    <value>Fügen Sie den Lizenzschlüssel ein, den Sie per E-Mail erhalten haben</value>
-  </data>
-  <data name="License_HelpHeader" xml:space="preserve">
-    <value>Wo Sie Ihren Lizenzschlüssel finden</value>
-  </data>
-  <data name="License_HelpText" xml:space="preserve">
-    <value>Überprüfen Sie Ihre E-Mail-Bestätigung des Kaufs. Ihr Lizenzschlüssel sollte in den Bestelldetails enthalten sein.</value>
-  </data>
-  <data name="License_Activate" xml:space="preserve">
-    <value>Lizenz aktivieren</value>
-  </data>
-  <data name="License_Exit" xml:space="preserve">
-    <value>Anwendung beenden</value>
-  </data>
-  <data name="License_Validating" xml:space="preserve">
-    <value>Wird überprüft...</value>
-  </data>
-  <data name="License_Invalid" xml:space="preserve">
-    <value>Ungültiger Lizenzschlüssel</value>
-  </data>
-  <data name="License_InvalidStored" xml:space="preserve">
-    <value>Ihre gespeicherte Lizenz ist ungültig: {0}</value>
-  </data>
-  <data name="License_InvalidTitle" xml:space="preserve">
-    <value>Ungültige Lizenz</value>
-  </data>
-  <data name="License_SuccessMessage" xml:space="preserve">
-    <value>Lizenz erfolgreich aktiviert für {0}!</value>
-  </data>
-  <data name="License_SuccessTitle" xml:space="preserve">
-    <value>Aktivierung erfolgreich</value>
-  </data>
-  <data name="License_SaveFailed" xml:space="preserve">
-    <value>Lizenz konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.</value>
-  </data>
-  <data name="License_UnexpectedError" xml:space="preserve">
-    <value>Ein unerwarteter Fehler ist aufgetreten: {0}</value>
-  </data>
-  <data name="License_ExitConfirm" xml:space="preserve">
-    <value>Sind Sie sicher, dass Sie beenden möchten? Die Anwendung benötigt eine gültige Lizenz, um ausgeführt zu werden.</value>
-  </data>
-  <data name="License_ExitTitle" xml:space="preserve">
-    <value>Anwendung beenden?</value>
-  </data>
-  <data name="License_CloseConfirm" xml:space="preserve">
-    <value>Zum Verwenden dieser Anwendung ist eine gültige Lizenz erforderlich. Trotzdem beenden?</value>
-  </data>
-  <data name="License_Required" xml:space="preserve">
-    <value>Lizenz erforderlich</value>
-  </data>
   <data name="About_Title" xml:space="preserve">
     <value>Über Trados AI Monitor</value>
   </data>
@@ -334,24 +271,6 @@ Verwenden Sie Trados Studio wie gewohnt – alle OpenAI-Aufrufe werden erfasst.�
   <data name="About_Description" xml:space="preserve">
     <value>Trados AI Monitor bietet Echtzeittransparenz über die Nutzung der OpenAI API in Trados Studio.
 Verfolgen Sie den Token-Verbrauch, überwachen Sie die Kosten und optimieren Sie Ihren KI-gestützten Übersetzungsworkflow.</value>
-  </data>
-  <data name="About_LicenseHeader" xml:space="preserve">
-    <value>Lizenzinformationen</value>
-  </data>
-  <data name="About_Status" xml:space="preserve">
-    <value>Status:  </value>
-  </data>
-  <data name="About_Licensed" xml:space="preserve">
-    <value>Lizenziert</value>
-  </data>
-  <data name="About_Unlicensed" xml:space="preserve">
-    <value>Nicht lizenziert</value>
-  </data>
-  <data name="About_RegisteredTo" xml:space="preserve">
-    <value>Registriert auf:</value>
-  </data>
-  <data name="About_NotRegistered" xml:space="preserve">
-    <value>Nicht registriert</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>Support</value>
@@ -366,7 +285,7 @@ Verfolgen Sie den Token-Verbrauch, überwachen Sie die Kosten und optimieren Sie
     <value>Wenn Sie den Support kontaktieren, geben Sie bitte die Versionsnummer und eine Beschreibung des Problems an.</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
-    <value>© {0} multifarious. Alle Rechte vorbehalten.</value>
+    <value>© {0} multifarious. Veröffentlicht unter der MIT-Lizenz.</value>
   </data>
   <data name="About_Version" xml:space="preserve">
     <value>Version {0}.{1}.{2}</value>

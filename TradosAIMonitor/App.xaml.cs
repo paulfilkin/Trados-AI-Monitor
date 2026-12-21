@@ -80,40 +80,9 @@ namespace TradosAIMonitor
             // Set shutdown mode to explicit - don't shutdown when windows close
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-            // Check if a license exists
-            var existingLicense = LicenseValidator.LoadLicense();
+            DeleteSavedLicence();
 
-            if (existingLicense == null)
-            {
-                LogManager.Info("No existing license found - showing license window");
-                // No license found - show license window
-                ShowLicenseWindow();
-            }
-            else
-            {
-                LogManager.Info("Existing license found - validating");
-                // Validate existing license
-                var (isValid, email, errorMessage) = LicenseValidator.ValidateLicense(existingLicense);
-
-                if (isValid)
-                {
-                    LogManager.Info($"License valid for: {email}");
-                    // Valid license - start main application
-                    StartMainWindow();
-                }
-                else
-                {
-                    LogManager.Warn($"Stored license invalid: {errorMessage}");
-                    // Invalid license - show license window
-                    MessageBox.Show(
-                        string.Format(TradosAIMonitor.Resources.Strings.License_InvalidStored, errorMessage),
-                        TradosAIMonitor.Resources.Strings.License_InvalidTitle,
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
-
-                    ShowLicenseWindow();
-                }
-            }
+            StartMainWindow();
         }
 
         private void InitialiseProxyProtection()
@@ -403,27 +372,27 @@ namespace TradosAIMonitor
             return string.Empty;
         }
 
-        private void ShowLicenseWindow()
+        /// <summary>
+        /// Deletes the licence key that versions up to 1.3.2 saved. It contains the user's email address.
+        /// </summary>
+        private static void DeleteSavedLicence()
         {
-            LogManager.Info("Showing license window");
-            var licenseWindow = new LicenseWindow();
-            licenseWindow.ShowDialog();
+            try
+            {
+                var licencePath = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    "TradosAIMonitor",
+                    "license.key");
 
-            if (licenseWindow.LicenseActivated)
-            {
-                LogManager.Info("License activated successfully from license window");
-                // License activated successfully
-                // Use Dispatcher to ensure we're not blocking the UI thread
-                Dispatcher.BeginInvoke(new System.Action(() =>
+                if (File.Exists(licencePath))
                 {
-                    StartMainWindow();
-                }), System.Windows.Threading.DispatcherPriority.Background);
+                    File.Delete(licencePath);
+                    LogManager.Info("Saved licence key deleted");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                LogManager.Info("User cancelled license activation - application will exit");
-                // User cancelled or failed to activate - exit
-                Shutdown();
+                LogManager.Warn($"Failed to delete the saved licence key: {ex.Message}");
             }
         }
 
