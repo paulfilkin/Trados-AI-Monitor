@@ -24,11 +24,9 @@
 		<Page Remove="Watchdog\**" />
 	</ItemGroup>
 	<ItemGroup>
-		<!-- Licensing -->
 		<PackageReference Include="ClosedXML" Version="0.105.1" />
 		<PackageReference Include="NLog" Version="6.2.2" />
 		<PackageReference Include="NLog.Extensions.Logging" Version="6.3.0" />
-		<PackageReference Include="Sodium.Core" Version="1.4.1" />
 
 		<!-- System Tray -->
 		<PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
@@ -46,6 +44,10 @@
 		<Resource Include="icon.ico" />
 		<Resource Include="multifarious.png" />
 		<Resource Include="TradosAIMonitor.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<!-- The installer and the release zip are made from the publish folder -->
+		<None Include="..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 	</ItemGroup>
 	<ItemGroup>
 		<Compile Update="Resources\Strings.Designer.cs">

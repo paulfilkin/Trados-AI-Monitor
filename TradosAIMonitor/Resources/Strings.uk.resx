@@ -261,69 +261,6 @@
   <data name="Menu_Language" xml:space="preserve">
     <value>_Мова</value>
   </data>
-  <data name="License_Title" xml:space="preserve">
-    <value>Активувати Trados AI Monitor</value>
-  </data>
-  <data name="License_Header" xml:space="preserve">
-    <value>🔐 Активація ліцензії</value>
-  </data>
-  <data name="License_Description" xml:space="preserve">
-    <value>Введіть ключ ліцензії, щоб активувати Trados AI Monitor</value>
-  </data>
-  <data name="License_KeyLabel" xml:space="preserve">
-    <value>Ключ ліцензії</value>
-  </data>
-  <data name="License_Placeholder" xml:space="preserve">
-    <value>Вставте ключ ліцензії, отриманий електронною поштою</value>
-  </data>
-  <data name="License_HelpHeader" xml:space="preserve">
-    <value>Де знайти свій ключ ліцензії</value>
-  </data>
-  <data name="License_HelpText" xml:space="preserve">
-    <value>Перевірте електронний лист із підтвердженням покупки. Ключ ліцензії має бути вказаний у деталях замовлення.</value>
-  </data>
-  <data name="License_Activate" xml:space="preserve">
-    <value>Активувати ліцензію</value>
-  </data>
-  <data name="License_Exit" xml:space="preserve">
-    <value>Вийти з програми</value>
-  </data>
-  <data name="License_Validating" xml:space="preserve">
-    <value>Перевірка...</value>
-  </data>
-  <data name="License_Invalid" xml:space="preserve">
-    <value>Недійсний ключ ліцензії</value>
-  </data>
-  <data name="License_InvalidStored" xml:space="preserve">
-    <value>Збережена ліцензія недійсна: {0}</value>
-  </data>
-  <data name="License_InvalidTitle" xml:space="preserve">
-    <value>Недійсна ліцензія</value>
-  </data>
-  <data name="License_SuccessMessage" xml:space="preserve">
-    <value>Ліцензію успішно активовано для {0}!</value>
-  </data>
-  <data name="License_SuccessTitle" xml:space="preserve">
-    <value>Активація успішна</value>
-  </data>
-  <data name="License_SaveFailed" xml:space="preserve">
-    <value>Не вдалося зберегти ліцензію. Спробуйте ще раз.</value>
-  </data>
-  <data name="License_UnexpectedError" xml:space="preserve">
-    <value>Сталася неочікувана помилка: {0}</value>
-  </data>
-  <data name="License_ExitConfirm" xml:space="preserve">
-    <value>Ви впевнені, що хочете вийти? Для роботи програми потрібна дійсна ліцензія.</value>
-  </data>
-  <data name="License_ExitTitle" xml:space="preserve">
-    <value>Вийти з програми?</value>
-  </data>
-  <data name="License_CloseConfirm" xml:space="preserve">
-    <value>Для використання програми потрібна дійсна ліцензія. Вийти все одно?</value>
-  </data>
-  <data name="License_Required" xml:space="preserve">
-    <value>Потрібна ліцензія</value>
-  </data>
   <data name="About_Title" xml:space="preserve">
     <value>Про Trados AI Monitor</value>
   </data>
@@ -335,24 +272,6 @@
   </data>
   <data name="About_Description" xml:space="preserve">
     <value>Trados AI Monitor забезпечує перегляд у реальному часі використання OpenAI API у Trados Studio. Відстежуйте споживання токенів, контролюйте витрати та оптимізуйте свій процес перекладу за допомогою ШІ.</value>
-  </data>
-  <data name="About_LicenseHeader" xml:space="preserve">
-    <value>Інформація про ліцензію</value>
-  </data>
-  <data name="About_Status" xml:space="preserve">
-    <value>Статус:  </value>
-  </data>
-  <data name="About_Licensed" xml:space="preserve">
-    <value>Ліцензовано</value>
-  </data>
-  <data name="About_Unlicensed" xml:space="preserve">
-    <value>Без ліцензії</value>
-  </data>
-  <data name="About_RegisteredTo" xml:space="preserve">
-    <value>Зареєстровано на:</value>
-  </data>
-  <data name="About_NotRegistered" xml:space="preserve">
-    <value>Не зареєстровано</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>Підтримка</value>
@@ -367,7 +286,7 @@
     <value>Звертаючись до підтримки, вкажіть номер версії та опис проблеми.</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
-    <value>© {0} multifarious. Усі права захищено.</value>
+    <value>© {0} multifarious. Випущено за ліцензією MIT.</value>
   </data>
   <data name="About_Version" xml:space="preserve">
     <value>Версія {0}.{1}.{2}</value>

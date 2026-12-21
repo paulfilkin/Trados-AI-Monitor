@@ -259,69 +259,6 @@
   <data name="Menu_Language" xml:space="preserve">
     <value>اللغة_</value>
   </data>
-  <data name="License_Title" xml:space="preserve">
-    <value>تفعيل Trados AI Monitor</value>
-  </data>
-  <data name="License_Header" xml:space="preserve">
-    <value>🔐 تفعيل الترخيص</value>
-  </data>
-  <data name="License_Description" xml:space="preserve">
-    <value>أدخل مفتاح الترخيص لتفعيل Trados AI Monitor</value>
-  </data>
-  <data name="License_KeyLabel" xml:space="preserve">
-    <value>مفتاح الترخيص</value>
-  </data>
-  <data name="License_Placeholder" xml:space="preserve">
-    <value>ألصق مفتاح الترخيص الذي تلقيته عبر البريد الإلكتروني</value>
-  </data>
-  <data name="License_HelpHeader" xml:space="preserve">
-    <value>أين تجد مفتاح الترخيص الخاص بك</value>
-  </data>
-  <data name="License_HelpText" xml:space="preserve">
-    <value>تحقق من بريدك الإلكتروني لتأكيد الشراء. يجب أن يكون مفتاح الترخيص مضمنًا في تفاصيل الطلب.</value>
-  </data>
-  <data name="License_Activate" xml:space="preserve">
-    <value>تفعيل الترخيص</value>
-  </data>
-  <data name="License_Exit" xml:space="preserve">
-    <value>إنهاء التطبيق</value>
-  </data>
-  <data name="License_Validating" xml:space="preserve">
-    <value>جارٍ التحقق...</value>
-  </data>
-  <data name="License_Invalid" xml:space="preserve">
-    <value>مفتاح الترخيص غير صالح</value>
-  </data>
-  <data name="License_InvalidStored" xml:space="preserve">
-    <value>الترخيص المخزَّن لديك غير صالح: {0}</value>
-  </data>
-  <data name="License_InvalidTitle" xml:space="preserve">
-    <value>ترخيص غير صالح</value>
-  </data>
-  <data name="License_SuccessMessage" xml:space="preserve">
-    <value>تم تفعيل الترخيص بنجاح لـ {0}!</value>
-  </data>
-  <data name="License_SuccessTitle" xml:space="preserve">
-    <value>تم التفعيل بنجاح</value>
-  </data>
-  <data name="License_SaveFailed" xml:space="preserve">
-    <value>فشل حفظ الترخيص. يرجى المحاولة مرة أخرى.</value>
-  </data>
-  <data name="License_UnexpectedError" xml:space="preserve">
-    <value>حدث خطأ غير متوقع: {0}</value>
-  </data>
-  <data name="License_ExitConfirm" xml:space="preserve">
-    <value>هل أنت متأكد أنك تريد الإنهاء؟ يتطلب التطبيق ترخيصًا صالحًا للتشغيل.</value>
-  </data>
-  <data name="License_ExitTitle" xml:space="preserve">
-    <value>إنهاء التطبيق؟</value>
-  </data>
-  <data name="License_CloseConfirm" xml:space="preserve">
-    <value>مطلوب ترخيص صالح لاستخدام هذا التطبيق. هل ترغب في الإنهاء على أي حال؟</value>
-  </data>
-  <data name="License_Required" xml:space="preserve">
-    <value>مطلوب ترخيص</value>
-  </data>
   <data name="About_Title" xml:space="preserve">
     <value>حول Trados AI Monitor</value>
   </data>
@@ -333,24 +270,6 @@
   </data>
   <data name="About_Description" xml:space="preserve">
     <value>يوفّر Trados AI Monitor رؤية فورية لاستخدام واجهة OpenAI API داخل Trados Studio. تتبّع استهلاك الرموز، راقب التكاليف، وحسّن سير عمل الترجمة بالذكاء الاصطناعي.</value>
-  </data>
-  <data name="About_LicenseHeader" xml:space="preserve">
-    <value>معلومات الترخيص</value>
-  </data>
-  <data name="About_Status" xml:space="preserve">
-    <value>الحالة:  </value>
-  </data>
-  <data name="About_Licensed" xml:space="preserve">
-    <value>مرخّص</value>
-  </data>
-  <data name="About_Unlicensed" xml:space="preserve">
-    <value>غير مرخّص</value>
-  </data>
-  <data name="About_RegisteredTo" xml:space="preserve">
-    <value>مسجّل باسم:</value>
-  </data>
-  <data name="About_NotRegistered" xml:space="preserve">
-    <value>غير مسجّل</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>الدعم</value>
@@ -365,7 +284,7 @@
     <value>عند التواصل مع الدعم، يرجى تضمين رقم الإصدار ووصف المشكلة.</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
-    <value>© ‏{0}‏ ‏multifarious‏. جميع الحقوق محفوظة.</value>
+    <value>© {0} multifarious. &#x202B;صادر بموجب رخصة MIT.&#x202C;</value>
   </data>
   <data name="About_Version" xml:space="preserve">
     <value>الإصدار ‏{0}.{1}.{2}‏</value>

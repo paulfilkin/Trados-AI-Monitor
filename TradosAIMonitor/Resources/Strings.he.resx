@@ -261,69 +261,6 @@
   <data name="Menu_Language" xml:space="preserve">
     <value>_שפה</value>
   </data>
-  <data name="License_Title" xml:space="preserve">
-    <value>הפעל את Trados AI Monitor</value>
-  </data>
-  <data name="License_Header" xml:space="preserve">
-    <value>🔐 הפעלת רישיון</value>
-  </data>
-  <data name="License_Description" xml:space="preserve">
-    <value>הזן את מפתח הרישיון להפעלת Trados AI Monitor</value>
-  </data>
-  <data name="License_KeyLabel" xml:space="preserve">
-    <value>מפתח רישיון</value>
-  </data>
-  <data name="License_Placeholder" xml:space="preserve">
-    <value>הדבק את מפתח הרישיון שקיבלת בדוא"ל</value>
-  </data>
-  <data name="License_HelpHeader" xml:space="preserve">
-    <value>היכן למצוא את מפתח הרישיון שלך</value>
-  </data>
-  <data name="License_HelpText" xml:space="preserve">
-    <value>בדוק את דוא"ל האישור שלך. מפתח הרישיון אמור להופיע בפרטי ההזמנה.</value>
-  </data>
-  <data name="License_Activate" xml:space="preserve">
-    <value>הפעל רישיון</value>
-  </data>
-  <data name="License_Exit" xml:space="preserve">
-    <value>צא מהיישום</value>
-  </data>
-  <data name="License_Validating" xml:space="preserve">
-    <value>מאמת...</value>
-  </data>
-  <data name="License_Invalid" xml:space="preserve">
-    <value>מפתח רישיון שגוי</value>
-  </data>
-  <data name="License_InvalidStored" xml:space="preserve">
-    <value>הרישיון השמור שלך אינו תקף: {0}</value>
-  </data>
-  <data name="License_InvalidTitle" xml:space="preserve">
-    <value>רישיון לא תקף</value>
-  </data>
-  <data name="License_SuccessMessage" xml:space="preserve">
-    <value>הרישיון הופעל בהצלחה עבור {0}!</value>
-  </data>
-  <data name="License_SuccessTitle" xml:space="preserve">
-    <value>ההפעלה הצליחה</value>
-  </data>
-  <data name="License_SaveFailed" xml:space="preserve">
-    <value>שמירת הרישיון נכשלה. נסה שוב.</value>
-  </data>
-  <data name="License_UnexpectedError" xml:space="preserve">
-    <value>אירעה שגיאה בלתי צפויה: {0}</value>
-  </data>
-  <data name="License_ExitConfirm" xml:space="preserve">
-    <value>האם אתה בטוח שברצונך לצאת? היישום דורש רישיון תקף להפעלה.</value>
-  </data>
-  <data name="License_ExitTitle" xml:space="preserve">
-    <value>לצאת מהיישום?</value>
-  </data>
-  <data name="License_CloseConfirm" xml:space="preserve">
-    <value>נדרש רישיון תקף לשימוש ביישום זה. לצאת בכל זאת?</value>
-  </data>
-  <data name="License_Required" xml:space="preserve">
-    <value>נדרש רישיון</value>
-  </data>
   <data name="About_Title" xml:space="preserve">
     <value>אודות Trados AI Monitor</value>
   </data>
@@ -335,24 +272,6 @@
   </data>
   <data name="About_Description" xml:space="preserve">
     <value>Trados AI Monitor מספק נראות בזמן אמת לשימוש ב-OpenAI API בתוך Trados Studio. עקוב אחר צריכת טוקנים, נטר עלויות וייעל את תהליך התרגום שלך בעזרת בינה מלאכותית.</value>
-  </data>
-  <data name="About_LicenseHeader" xml:space="preserve">
-    <value>מידע על הרישיון</value>
-  </data>
-  <data name="About_Status" xml:space="preserve">
-    <value>סטטוס:  </value>
-  </data>
-  <data name="About_Licensed" xml:space="preserve">
-    <value>ברישיון</value>
-  </data>
-  <data name="About_Unlicensed" xml:space="preserve">
-    <value>ללא רישיון</value>
-  </data>
-  <data name="About_RegisteredTo" xml:space="preserve">
-    <value>רשום על שם:</value>
-  </data>
-  <data name="About_NotRegistered" xml:space="preserve">
-    <value>לא רשום</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>תמיכה</value>
@@ -367,7 +286,7 @@
     <value>בעת פנייה לתמיכה, כלול את מספר הגרסה ותיאור הבעיה.</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
-    <value>© ‏{0}‏ ‏multifarious‏. כל הזכויות שמורות.</value>
+    <value>© {0} multifarious. &#x202B;מופץ תחת רישיון MIT.&#x202C;</value>
   </data>
   <data name="About_Version" xml:space="preserve">
     <value>גרסה ‏{0}.{1}.{2}‏</value>

@@ -27,12 +27,6 @@
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="LineHeight" Value="18"/>
         </Style>
-
-        <Style x:Key="LicenseStatus" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-            <Setter Property="Margin" Value="0,4,0,0"/>
-        </Style>
     </Window.Resources>
 
     <Grid Margin="32">
@@ -97,32 +91,6 @@
                 <TextBlock Text="{x:Static res:Strings.About_Description}"
                          Style="{StaticResource AboutText}"/>
 
-                <!-- License Section -->
-                <TextBlock Text="{x:Static res:Strings.About_LicenseHeader}" 
-                         Style="{StaticResource AboutSectionHeader}"/>
-
-                <StackPanel x:Name="LicensePanel">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{x:Static res:Strings.About_Status}" 
-                                 FontSize="12"
-                                 Foreground="{StaticResource TextSecondaryBrush}"/>
-                        <TextBlock x:Name="LicenseStatusText"
-                                 Text="{x:Static res:Strings.About_Licensed}" 
-                                 FontSize="12"
-                                 FontWeight="SemiBold"
-                                 Foreground="{StaticResource SuccessBrush}"/>
-                    </StackPanel>
-
-                    <TextBlock x:Name="LicenseEmailText"
-                             Style="{StaticResource LicenseStatus}">
-                        <Run Text="{x:Static res:Strings.About_RegisteredTo}" 
-                             Foreground="{StaticResource TextSecondaryBrush}"/>
-                        <Run x:Name="EmailRun" 
-                             FontWeight="SemiBold"
-                             Foreground="{StaticResource TextPrimaryBrush}"/>
-                    </TextBlock>
-                </StackPanel>
-
                 <!-- Support Section -->
                 <TextBlock Text="{x:Static res:Strings.About_SupportHeader}" 
                          Style="{StaticResource AboutSectionHeader}"/>
@@ -155,7 +123,7 @@
 
                 <!-- Copyright and Close Button -->
                 <TextBlock x:Name="CopyrightText"
-                         Text="© 2025 multifarious. All rights reserved." 
+                         Text="© 2026 multifarious. Released under the MIT licence." 
                          FontSize="10"
                          Foreground="{StaticResource TextSecondaryBrush}"
                          Margin="0,16,0,12"/>

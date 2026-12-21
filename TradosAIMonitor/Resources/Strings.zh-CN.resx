@@ -261,69 +261,6 @@
   <data name="Menu_Language" xml:space="preserve">
     <value>_语言</value>
   </data>
-  <data name="License_Title" xml:space="preserve">
-    <value>激活 Trados AI Monitor</value>
-  </data>
-  <data name="License_Header" xml:space="preserve">
-    <value>🔐 许可证激活</value>
-  </data>
-  <data name="License_Description" xml:space="preserve">
-    <value>输入您的许可证密钥以激活 Trados AI Monitor</value>
-  </data>
-  <data name="License_KeyLabel" xml:space="preserve">
-    <value>许可证密钥</value>
-  </data>
-  <data name="License_Placeholder" xml:space="preserve">
-    <value>粘贴您通过电子邮件收到的许可证密钥</value>
-  </data>
-  <data name="License_HelpHeader" xml:space="preserve">
-    <value>在哪里找到您的许可证密钥</value>
-  </data>
-  <data name="License_HelpText" xml:space="preserve">
-    <value>检查您的购买确认电子邮件。许可证密钥应包含在订单详情中。</value>
-  </data>
-  <data name="License_Activate" xml:space="preserve">
-    <value>激活许可证</value>
-  </data>
-  <data name="License_Exit" xml:space="preserve">
-    <value>退出应用程序</value>
-  </data>
-  <data name="License_Validating" xml:space="preserve">
-    <value>验证中...</value>
-  </data>
-  <data name="License_Invalid" xml:space="preserve">
-    <value>无效的许可证密钥</value>
-  </data>
-  <data name="License_InvalidStored" xml:space="preserve">
-    <value>您保存的许可证无效：{0}</value>
-  </data>
-  <data name="License_InvalidTitle" xml:space="preserve">
-    <value>无效的许可证</value>
-  </data>
-  <data name="License_SuccessMessage" xml:space="preserve">
-    <value>成功激活 {0} 的许可证！</value>
-  </data>
-  <data name="License_SuccessTitle" xml:space="preserve">
-    <value>激活成功</value>
-  </data>
-  <data name="License_SaveFailed" xml:space="preserve">
-    <value>保存许可证失败。请重试。</value>
-  </data>
-  <data name="License_UnexpectedError" xml:space="preserve">
-    <value>发生意外错误：{0}</value>
-  </data>
-  <data name="License_ExitConfirm" xml:space="preserve">
-    <value>确定要退出吗？此应用程序需要有效的许可证才能运行。</value>
-  </data>
-  <data name="License_ExitTitle" xml:space="preserve">
-    <value>退出应用程序？</value>
-  </data>
-  <data name="License_CloseConfirm" xml:space="preserve">
-    <value>使用此应用程序需要有效的许可证。仍要退出吗？</value>
-  </data>
-  <data name="License_Required" xml:space="preserve">
-    <value>需要许可证</value>
-  </data>
   <data name="About_Title" xml:space="preserve">
     <value>关于 Trados AI Monitor</value>
   </data>
@@ -335,24 +272,6 @@
   </data>
   <data name="About_Description" xml:space="preserve">
     <value>Trados AI Monitor 在 Trados Studio 中提供对 OpenAI API 使用情况的实时可视化。跟踪令牌消耗、监控成本并优化您的 AI 翻译工作流程。</value>
-  </data>
-  <data name="About_LicenseHeader" xml:space="preserve">
-    <value>许可证信息</value>
-  </data>
-  <data name="About_Status" xml:space="preserve">
-    <value>状态：</value>
-  </data>
-  <data name="About_Licensed" xml:space="preserve">
-    <value>已授权</value>
-  </data>
-  <data name="About_Unlicensed" xml:space="preserve">
-    <value>未授权</value>
-  </data>
-  <data name="About_RegisteredTo" xml:space="preserve">
-    <value>注册至：</value>
-  </data>
-  <data name="About_NotRegistered" xml:space="preserve">
-    <value>未注册</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>支持</value>
@@ -367,7 +286,7 @@
     <value>联系支持时，请附上版本号和问题描述。</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
-    <value>© {0} multifarious. 保留所有权利。</value>
+    <value>© {0} multifarious. 依据 MIT 许可证发布。</value>
   </data>
   <data name="About_Version" xml:space="preserve">
     <value>版本 {0}.{1}.{2}</value>

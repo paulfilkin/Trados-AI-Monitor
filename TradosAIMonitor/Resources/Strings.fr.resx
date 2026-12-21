@@ -261,69 +261,6 @@ Utilisez Trados Studio normalement – tous les appels à OpenAI seront enregist
   <data name="Menu_Language" xml:space="preserve">
     <value>_Langue</value>
   </data>
-  <data name="License_Title" xml:space="preserve">
-    <value>Activer Trados AI Monitor</value>
-  </data>
-  <data name="License_Header" xml:space="preserve">
-    <value>🔐 Activation de licence</value>
-  </data>
-  <data name="License_Description" xml:space="preserve">
-    <value>Saisissez votre clé de licence pour activer Trados AI Monitor</value>
-  </data>
-  <data name="License_KeyLabel" xml:space="preserve">
-    <value>Clé de licence</value>
-  </data>
-  <data name="License_Placeholder" xml:space="preserve">
-    <value>Collez la clé de licence reçue par e-mail</value>
-  </data>
-  <data name="License_HelpHeader" xml:space="preserve">
-    <value>Où trouver votre clé de licence</value>
-  </data>
-  <data name="License_HelpText" xml:space="preserve">
-    <value>Vérifiez l’e-mail de confirmation d’achat. Votre clé de licence y est indiquée.</value>
-  </data>
-  <data name="License_Activate" xml:space="preserve">
-    <value>Activer la licence</value>
-  </data>
-  <data name="License_Exit" xml:space="preserve">
-    <value>Quitter l’application</value>
-  </data>
-  <data name="License_Validating" xml:space="preserve">
-    <value>Validation...</value>
-  </data>
-  <data name="License_Invalid" xml:space="preserve">
-    <value>Clé de licence non valide</value>
-  </data>
-  <data name="License_InvalidStored" xml:space="preserve">
-    <value>Votre licence enregistrée n’est pas valide : {0}</value>
-  </data>
-  <data name="License_InvalidTitle" xml:space="preserve">
-    <value>Licence non valide</value>
-  </data>
-  <data name="License_SuccessMessage" xml:space="preserve">
-    <value>Licence activée avec succès pour {0} !</value>
-  </data>
-  <data name="License_SuccessTitle" xml:space="preserve">
-    <value>Activation réussie</value>
-  </data>
-  <data name="License_SaveFailed" xml:space="preserve">
-    <value>Échec de l’enregistrement de la licence. Veuillez réessayer.</value>
-  </data>
-  <data name="License_UnexpectedError" xml:space="preserve">
-    <value>Une erreur inattendue s’est produite : {0}</value>
-  </data>
-  <data name="License_ExitConfirm" xml:space="preserve">
-    <value>Êtes-vous sûr de vouloir quitter ? L’application nécessite une licence valide pour fonctionner.</value>
-  </data>
-  <data name="License_ExitTitle" xml:space="preserve">
-    <value>Quitter l’application ?</value>
-  </data>
-  <data name="License_CloseConfirm" xml:space="preserve">
-    <value>Une licence valide est requise pour utiliser cette application. Quitter malgré tout ?</value>
-  </data>
-  <data name="License_Required" xml:space="preserve">
-    <value>Licence requise</value>
-  </data>
   <data name="About_Title" xml:space="preserve">
     <value>À propos de Trados AI Monitor</value>
   </data>
@@ -335,24 +272,6 @@ Utilisez Trados Studio normalement – tous les appels à OpenAI seront enregist
   </data>
   <data name="About_Description" xml:space="preserve">
     <value>Trados AI Monitor offre une visibilité en temps réel sur l’utilisation de l’API OpenAI dans Trados Studio. Suivez la consommation de jetons, surveillez les coûts et optimisez votre flux de traduction IA.</value>
-  </data>
-  <data name="About_LicenseHeader" xml:space="preserve">
-    <value>Informations sur la licence</value>
-  </data>
-  <data name="About_Status" xml:space="preserve">
-    <value>Statut :  </value>
-  </data>
-  <data name="About_Licensed" xml:space="preserve">
-    <value>Sous licence</value>
-  </data>
-  <data name="About_Unlicensed" xml:space="preserve">
-    <value>Sans licence</value>
-  </data>
-  <data name="About_RegisteredTo" xml:space="preserve">
-    <value>Enregistré au nom de :</value>
-  </data>
-  <data name="About_NotRegistered" xml:space="preserve">
-    <value>Non enregistré</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>Assistance</value>
@@ -367,7 +286,7 @@ Utilisez Trados Studio normalement – tous les appels à OpenAI seront enregist
     <value>Lors de votre contact, veuillez inclure le numéro de version et une description du problème.</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
-    <value>© {0} multifarious. Tous droits réservés.</value>
+    <value>© {0} multifarious. Publié sous licence MIT.</value>
   </data>
   <data name="About_Version" xml:space="preserve">
     <value>Version {0}.{1}.{2}</value>
