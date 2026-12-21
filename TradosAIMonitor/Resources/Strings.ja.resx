@@ -361,10 +361,10 @@ Trados AI Monitorの起動に失敗:
     <value>サポートが必要ですか? サポートサイトをご覧ください:</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
-    <value>multifarious.filkin.com/support</value>
+    <value>github.com/paulfilkin/multifarious-support</value>
   </data>
   <data name="About_SupportNote" xml:space="preserve">
-    <value>サポートに連絡する際は、ライセンスメールアドレスと問題の説明を添えてください。</value>
+    <value>サポートに連絡する際は、バージョン番号と問題の説明を添えてください。</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
     <value>© {0} multifarious. 無断転載を禁ず。</value>

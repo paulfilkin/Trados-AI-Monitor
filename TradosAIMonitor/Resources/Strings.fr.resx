@@ -361,10 +361,10 @@ Utilisez Trados Studio normalement – tous les appels à OpenAI seront enregist
     <value>Besoin d’aide ? Visitez notre site d’assistance :</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
-    <value>multifarious.filkin.com/support</value>
+    <value>github.com/paulfilkin/multifarious-support</value>
   </data>
   <data name="About_SupportNote" xml:space="preserve">
-    <value>Lors de votre contact, veuillez inclure l’e-mail de licence et une description du problème.</value>
+    <value>Lors de votre contact, veuillez inclure le numéro de version et une description du problème.</value>
   </data>
   <data name="About_Copyright" xml:space="preserve">
     <value>© {0} multifarious. Tous droits réservés.</value>

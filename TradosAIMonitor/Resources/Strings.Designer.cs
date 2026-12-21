@@ -178,7 +178,7 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to When contacting support, please include your licence email and a description of the issue..
+        ///   Looks up a localized string similar to When contacting support, please include the version number and a description of the issue..
         /// </summary>
         public static string About_SupportNote {
             get {
@@ -196,7 +196,7 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to multifarious.filkin.com/support.
+        ///   Looks up a localized string similar to github.com/paulfilkin/multifarious-support.
         /// </summary>
         public static string About_SupportUrl {
             get {
