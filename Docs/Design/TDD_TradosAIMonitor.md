@@ -144,7 +144,8 @@ TradosAIMonitor/
 │   ├── Logmanager.cs               # NLog wrapper
 │   ├── Openaiexplainer.cs          # AI explanation feature
 │   ├── PricingManager.cs           # Token cost calculations
-│   └── ProxySnapshot.cs            # Proxy state capture/restore
+│   ├── ProxySnapshot.cs            # Proxy state capture/restore
+│   └── WindowPlacement.cs          # Main window size and position at startup
 │
 ├── Resources/
 │   ├── Strings.resx                # English (base)
@@ -194,7 +195,7 @@ ProxyCleanup/
 
 ### Tests (TradosAIMonitor.Tests.csproj)
 
-`tests/TradosAIMonitor.Tests/` holds the xUnit tests for the watchdog's decisions.
+`tests/TradosAIMonitor.Tests/` holds the xUnit tests for the watchdog's decisions and the main window's size and position.
 
 ---
 
@@ -496,6 +497,18 @@ public static void ChangeLanguage(string culture)
 **Critical Detail:** Empty `<value />` tags in localised .resx files cause fallback to English. These must be removed.
 
 **FlowDirection:** Arabic and Hebrew automatically set `FlowDirection="RightToLeft"` in WPF.
+
+### 9. WindowPlacement.cs - Startup Position
+
+**Operation:** `MainWindow` calls `OpenOnPointerMonitor` in its constructor, which reads the size in the XAML. The rest happens when the window has a handle and is not shown yet.
+1. Find the monitor with the mouse pointer, its working area and its scaling
+2. `Fit` works out the size and position in pixels, centred in the working area
+3. Where the monitor is too small, the window shrinks to fit, below its minimum size if it has to
+4. Move the window to the monitor, so it takes that scaling, then set its size and position
+
+**Why It Exists:** WPF works out the first size at the main monitor's scaling and keeps those pixels on the monitor it opens on. With the main monitor at 225%, the window was larger than a 1920 x 1080 monitor at 100% and its title bar was off the screen.
+
+The other windows open over the main window and take their scaling from its monitor.
 
 ---
 

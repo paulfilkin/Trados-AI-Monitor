@@ -13,6 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\TradosAIMonitor\TradosAIMonitor.csproj" />
     <ProjectReference Include="..\..\Watchdog\Watchdog.csproj" />
   </ItemGroup>
 

@@ -1,0 +1,63 @@
+using TradosAIMonitor.Services;
+using Xunit;
+
+namespace TradosAIMonitor.Tests
+{
+    public class WindowPlacementTests
+    {
+        // The main window's size in MainWindow.xaml
+        private static WindowFit FitMainWindow(PixelRect workArea, double scale) =>
+            WindowPlacement.Fit(workArea, scale, width: 1000, height: 700, minWidth: 900, minHeight: 600);
+
+        [Fact]
+        public void The_window_is_centred_at_its_normal_size_where_it_fits()
+        {
+            var fit = FitMainWindow(new PixelRect(0, 0, 1920, 1032), scale: 1);
+
+            Assert.Equal(new PixelRect(460, 166, 1000, 700), fit.Bounds);
+            Assert.Equal(900, fit.MinWidth);
+            Assert.Equal(600, fit.MinHeight);
+        }
+
+        [Fact]
+        public void The_window_uses_the_scaling_of_its_own_monitor()
+        {
+            var fit = FitMainWindow(new PixelRect(0, 0, 3456, 2052), scale: 2.25);
+
+            Assert.Equal(new PixelRect(603, 238, 2250, 1575), fit.Bounds);
+        }
+
+        [Theory]
+        [InlineData(-246, -1080, 214, -914)]
+        [InlineData(1674, -1080, 2134, -914)]
+        [InlineData(-1920, 0, -1460, 166)]
+        public void The_window_stays_on_a_monitor_above_or_beside_the_main_one(int left, int top, int expectedLeft, int expectedTop)
+        {
+            var fit = FitMainWindow(new PixelRect(left, top, 1920, 1032), scale: 1);
+
+            Assert.Equal(new PixelRect(expectedLeft, expectedTop, 1000, 700), fit.Bounds);
+        }
+
+        [Fact]
+        public void The_window_and_its_minimum_size_shrink_on_a_monitor_that_is_too_small()
+        {
+            var workArea = new PixelRect(0, 0, 1600, 900);
+
+            var fit = FitMainWindow(workArea, scale: 2);
+
+            Assert.Equal(workArea, fit.Bounds);
+            Assert.Equal(800, fit.MinWidth);
+            Assert.Equal(450, fit.MinHeight);
+        }
+
+        [Fact]
+        public void Only_the_side_that_does_not_fit_shrinks()
+        {
+            var fit = FitMainWindow(new PixelRect(0, 0, 1920, 1000), scale: 1.5);
+
+            Assert.Equal(new PixelRect(210, 0, 1500, 1000), fit.Bounds);
+            Assert.Equal(900, fit.MinWidth);
+            Assert.Equal(600, fit.MinHeight);
+        }
+    }
+}
