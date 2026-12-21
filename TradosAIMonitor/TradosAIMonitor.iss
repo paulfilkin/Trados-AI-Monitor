@@ -22,7 +22,7 @@ PrivilegesRequired=lowest
 
 [Files]
 ; Include everything from the publish folder (self-contained)
-Source: "bin\Release\net8.0-windows\win-x64\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
+Source: "bin\Release\net10.0-windows\win-x64\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 ; Explicitly include the icon file
 Source: "icon.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "multifarious.png"; DestDir: "{app}"; Flags: ignoreversion

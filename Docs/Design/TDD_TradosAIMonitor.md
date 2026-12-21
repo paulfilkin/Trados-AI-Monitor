@@ -1,7 +1,7 @@
 # Trados AI Monitor - Technical Design Document
 
 **Author:** multifarious  
-**Framework:** .NET 8.0 (WPF)  
+**Framework:** .NET 10 (WPF)  
 **Target:** Windows x64
 
 ---
@@ -178,7 +178,7 @@ Watchdog/
 ├── ProxyRules.cs                   # Decides whether to restore, clear or leave the proxy
 ├── HeartbeatWatch.cs               # Counts late heartbeats
 ├── ProxyState.cs                   # The snapshot file format
-└── Watchdog.csproj                 # .NET 8.0 console project
+└── Watchdog.csproj                 # .NET 10 console project
 ```
 
 **Purpose:** Background process that monitors the main application and restores proxy settings if the main application crashes or is terminated abnormally.
@@ -188,7 +188,7 @@ Watchdog/
 ```
 ProxyCleanup/
 ├── Program.cs                      # Console application
-└── ProxyCleanup.csproj             # .NET 8.0 console project
+└── ProxyCleanup.csproj             # .NET 10 console project
 ```
 
 **Purpose:** Emergency cleanup registered via the Windows RunOnce registry key while monitoring is on. Executes on next user logon if monitoring never ended cleanly.
@@ -680,7 +680,7 @@ LanguageManager.ChangeLanguage("de");
 
 ### Build Configuration
 
-**Framework:** net8.0-windows
+**Framework:** net10.0-windows
 
 **Target:** win-x64 (64-bit Windows)
 
@@ -699,7 +699,7 @@ The application's project references `Watchdog.csproj` and `ProxyCleanup.csproj`
 dotnet publish -c Release -r win-x64 --self-contained true
 ```
 
-**Output:** `bin\Release\net8.0-windows\win-x64\publish\`
+**Output:** `bin\Release\net10.0-windows\win-x64\publish\`
 
 **Contents:**
 - TradosAIMonitor.exe
@@ -763,7 +763,6 @@ OS: Microsoft Windows NT 10.0.22631.0
 | **Hardcodet.NotifyIcon.Wpf** | 2.0.1 | System tray icon |
 | **Titanium.Web.Proxy** | 3.2.3 | HTTP/HTTPS proxy |
 | **Microsoft.Data.Sqlite** | 10.0.16 | SQLite database |
-| **System.Text.Json** | 9.0.10 | JSON parsing |
 
 ### Windows APIs (P/Invoke)
 
