@@ -61,7 +61,9 @@ namespace TradosAIMonitor.Data
                     Reference1 TEXT,
                     Reference2 TEXT,
                     PriceMissing INTEGER NOT NULL DEFAULT 0,
-                    Provider TEXT NOT NULL DEFAULT 'openai'
+                    Provider TEXT NOT NULL DEFAULT 'openai',
+                    CacheWriteTokens INTEGER NOT NULL DEFAULT 0,
+                    ServiceTier TEXT
                 );
 
                 CREATE INDEX IF NOT EXISTS idx_timestamp ON ApiCalls(Timestamp);
@@ -75,7 +77,20 @@ namespace TradosAIMonitor.Data
                     OutputPrice REAL NOT NULL,
                     Date TEXT NOT NULL,
                     Source TEXT,
+                    CacheWritePrice REAL,
                     PRIMARY KEY (Provider, ApiModelId)
+                );
+
+                CREATE TABLE IF NOT EXISTS ExtraRates (
+                    Provider TEXT NOT NULL,
+                    ApiModelId TEXT NOT NULL,
+                    Tier TEXT NOT NULL,
+                    AbovePromptTokens INTEGER NOT NULL,
+                    InputPrice REAL NOT NULL,
+                    CachedInputPrice REAL,
+                    CacheWritePrice REAL,
+                    OutputPrice REAL NOT NULL,
+                    PRIMARY KEY (Provider, ApiModelId, Tier, AbovePromptTokens)
                 );
 
                 CREATE TABLE IF NOT EXISTS OwnPrices (
@@ -148,6 +163,20 @@ namespace TradosAIMonitor.Data
                 LogManager.Info("Database migrated: Added Provider column to ApiCalls");
             }
 
+            // Check if CacheWriteTokens column exists in ApiCalls
+            checkCallsCommand.CommandText = "SELECT COUNT(*) FROM pragma_table_info('ApiCalls') WHERE name = 'CacheWriteTokens'";
+
+            if ((long)checkCallsCommand.ExecuteScalar()! == 0)
+            {
+                using var transaction = connection.BeginTransaction();
+                var alterCommand = connection.CreateCommand();
+                alterCommand.CommandText = @"
+                    ALTER TABLE ApiCalls ADD COLUMN CacheWriteTokens INTEGER NOT NULL DEFAULT 0;
+                    ALTER TABLE ApiCalls ADD COLUMN ServiceTier TEXT;";
+                alterCommand.ExecuteNonQuery();
+                transaction.Commit();
+                LogManager.Info("Database migrated: Added CacheWriteTokens and ServiceTier columns to ApiCalls");
+            }
 
             // Check which columns exist in AppSettings
             var checkSettingsCommand = connection.CreateCommand();
@@ -187,6 +216,22 @@ namespace TradosAIMonitor.Data
                 updateCommand.ExecuteNonQuery();
 
                 LogManager.Info("Database migrated: Added ProxyBypassList column to AppSettings");
+            }
+
+            // Check if CacheWritePrice column exists in PriceList
+            checkCallsCommand.CommandText = "SELECT COUNT(*) FROM pragma_table_info('PriceList') WHERE name = 'CacheWritePrice'";
+
+            if ((long)checkCallsCommand.ExecuteScalar()! == 0)
+            {
+                using var transaction = connection.BeginTransaction();
+                var alterCommand = connection.CreateCommand();
+                // Without a version, the installed prices are added to the list again, now with their extra rates
+                alterCommand.CommandText = @"
+                    ALTER TABLE PriceList ADD COLUMN CacheWritePrice REAL;
+                    UPDATE AppSettings SET DefaultPricingVersion = NULL;";
+                alterCommand.ExecuteNonQuery();
+                transaction.Commit();
+                LogManager.Info("Database migrated: Added CacheWritePrice column to PriceList");
             }
 
             MoveOldPrices(connection);
@@ -392,12 +437,13 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             connection.Open();
 
             return new PriceBook(
-                ReadPrices(connection, "SELECT Provider, ApiModelId, InputPrice, CachedInputPrice, OutputPrice, Date, NULL FROM OwnPrices", true),
-                ReadPrices(connection, "SELECT Provider, ApiModelId, InputPrice, CachedInputPrice, OutputPrice, Date, Source FROM PriceList", false));
+                ReadPrices(connection, "SELECT Provider, ApiModelId, InputPrice, CachedInputPrice, OutputPrice, Date, NULL, NULL FROM OwnPrices", true),
+                ReadPrices(connection, "SELECT Provider, ApiModelId, InputPrice, CachedInputPrice, OutputPrice, Date, Source, CacheWritePrice FROM PriceList", false));
         }
 
         private static List<ModelPrice> ReadPrices(SqliteConnection connection, string sql, bool isOwn)
         {
+            var extraRates = isOwn ? null : ReadExtraRates(connection);
             var prices = new List<ModelPrice>();
             var command = connection.CreateCommand();
             command.CommandText = sql;
@@ -413,10 +459,36 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     reader.GetDouble(4),
                     reader.IsDBNull(6) ? null : reader.GetString(6),
                     DateTime.Parse(reader.GetString(5), CultureInfo.InvariantCulture),
-                    isOwn));
+                    isOwn)
+                {
+                    CacheWritePrice = reader.IsDBNull(7) ? null : reader.GetDouble(7),
+                    ExtraRates = TierRates.InOrder(extraRates?[(reader.GetString(0), reader.GetString(1))] ?? Enumerable.Empty<TierRates>())
+                });
             }
 
             return prices;
+        }
+
+        private static ILookup<(string, string), TierRates> ReadExtraRates(SqliteConnection connection)
+        {
+            var extraRates = new List<((string, string) Model, TierRates Rates)>();
+            var command = connection.CreateCommand();
+            command.CommandText = "SELECT Provider, ApiModelId, Tier, AbovePromptTokens, InputPrice, CachedInputPrice, CacheWritePrice, OutputPrice FROM ExtraRates";
+
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                extraRates.Add(((reader.GetString(0), reader.GetString(1)), new TierRates(
+                    reader.GetString(2),
+                    reader.GetInt32(3),
+                    new TokenRates(
+                        reader.GetDouble(4),
+                        reader.IsDBNull(5) ? null : reader.GetDouble(5),
+                        reader.IsDBNull(6) ? null : reader.GetDouble(6),
+                        reader.GetDouble(7)))));
+            }
+
+            return extraRates.ToLookup(rates => rates.Model, rates => rates.Rates);
         }
 
         /// <summary>
@@ -471,17 +543,47 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                 var command = connection.CreateCommand();
                 // An installed price does not replace one that was fetched after it was checked
                 command.CommandText = @"
-                    INSERT INTO PriceList (Provider, ApiModelId, InputPrice, CachedInputPrice, OutputPrice, Date, Source)
-                    VALUES (@provider, @id, @input, @cached, @output, @date, @source)
+                    INSERT INTO PriceList (Provider, ApiModelId, InputPrice, CachedInputPrice, OutputPrice, Date, Source, CacheWritePrice)
+                    VALUES (@provider, @id, @input, @cached, @output, @date, @source, @cacheWrite)
                     ON CONFLICT(Provider, ApiModelId) DO UPDATE SET
                         InputPrice = @input,
                         CachedInputPrice = @cached,
                         OutputPrice = @output,
                         Date = @date,
-                        Source = @source
+                        Source = @source,
+                        CacheWritePrice = @cacheWrite
                     WHERE Date <= @date";
                 AddPriceParameters(command, price);
                 command.Parameters.AddWithValue("@source", (object?)price.Source ?? DBNull.Value);
+                command.Parameters.AddWithValue("@cacheWrite", (object?)price.CacheWritePrice ?? DBNull.Value);
+
+                if (command.ExecuteNonQuery() > 0)
+                    SaveExtraRates(connection, price);
+            }
+        }
+
+        private static void SaveExtraRates(SqliteConnection connection, ModelPrice price)
+        {
+            var deleteCommand = connection.CreateCommand();
+            deleteCommand.CommandText = "DELETE FROM ExtraRates WHERE Provider = @provider AND ApiModelId = @id";
+            deleteCommand.Parameters.AddWithValue("@provider", price.ProviderId);
+            deleteCommand.Parameters.AddWithValue("@id", price.ApiModelId);
+            deleteCommand.ExecuteNonQuery();
+
+            foreach (var extra in price.ExtraRates)
+            {
+                var command = connection.CreateCommand();
+                command.CommandText = @"
+                    INSERT INTO ExtraRates (Provider, ApiModelId, Tier, AbovePromptTokens, InputPrice, CachedInputPrice, CacheWritePrice, OutputPrice)
+                    VALUES (@provider, @id, @tier, @above, @input, @cached, @cacheWrite, @output)";
+                command.Parameters.AddWithValue("@provider", price.ProviderId);
+                command.Parameters.AddWithValue("@id", price.ApiModelId);
+                command.Parameters.AddWithValue("@tier", extra.Tier);
+                command.Parameters.AddWithValue("@above", extra.AbovePromptTokens);
+                command.Parameters.AddWithValue("@input", extra.Rates.InputPrice);
+                command.Parameters.AddWithValue("@cached", (object?)extra.Rates.CachedInputPrice ?? DBNull.Value);
+                command.Parameters.AddWithValue("@cacheWrite", (object?)extra.Rates.CacheWritePrice ?? DBNull.Value);
+                command.Parameters.AddWithValue("@output", extra.Rates.OutputPrice);
                 command.ExecuteNonQuery();
             }
         }
@@ -524,9 +626,11 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             var command = connection.CreateCommand();
             command.CommandText = @"
                 INSERT INTO ApiCalls (Timestamp, Provider, Model, PromptTokens, CachedTokens, CompletionTokens, 
-                                     TotalTokens, Cost, PriceMissing, RequestSummary, FullRequest, FullResponse, Reference1, Reference2)
+                                     TotalTokens, Cost, PriceMissing, RequestSummary, FullRequest, FullResponse, Reference1, Reference2,
+                                     CacheWriteTokens, ServiceTier)
                 VALUES (@timestamp, @provider, @model, @promptTokens, @cachedTokens, @completionTokens, 
-                       @totalTokens, @cost, @priceMissing, @summary, @request, @response, @ref1, @ref2);
+                       @totalTokens, @cost, @priceMissing, @summary, @request, @response, @ref1, @ref2,
+                       @cacheWriteTokens, @serviceTier);
                 SELECT last_insert_rowid();
             ";
 
@@ -544,6 +648,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             command.Parameters.AddWithValue("@response", data.FullResponse ?? "");
             command.Parameters.AddWithValue("@ref1", data.Reference1 ?? "");
             command.Parameters.AddWithValue("@ref2", data.Reference2 ?? "");
+            command.Parameters.AddWithValue("@cacheWriteTokens", data.CacheWriteTokens);
+            command.Parameters.AddWithValue("@serviceTier", (object?)data.ServiceTier ?? DBNull.Value);
 
             var newId = (long?)command.ExecuteScalar();
             if (newId.HasValue)
@@ -565,7 +671,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, Reference1, Reference2, PriceMissing, Provider
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier
                 FROM (SELECT * FROM ApiCalls ORDER BY Timestamp DESC, Id DESC LIMIT @limit)
                 ORDER BY Timestamp ASC, Id ASC
             ";
@@ -587,7 +693,9 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     RequestSummary = reader.GetString(8),
                     Reference1 = reader.IsDBNull(9) ? "" : reader.GetString(9),
                     Reference2 = reader.IsDBNull(10) ? "" : reader.GetString(10),
-                    ProviderId = reader.GetString(12)
+                    ProviderId = reader.GetString(12),
+                    CacheWriteTokens = reader.GetInt32(13),
+                    ServiceTier = reader.IsDBNull(14) ? null : reader.GetString(14)
                 });
             }
 
@@ -601,7 +709,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing, Provider
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier
                 FROM ApiCalls
                 WHERE Id = @id
             ";
@@ -625,7 +733,9 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     FullResponse = reader.IsDBNull(10) ? "" : reader.GetString(10),
                     Reference1 = reader.IsDBNull(11) ? "" : reader.GetString(11),
                     Reference2 = reader.IsDBNull(12) ? "" : reader.GetString(12),
-                    ProviderId = reader.GetString(14)
+                    ProviderId = reader.GetString(14),
+                    CacheWriteTokens = reader.GetInt32(15),
+                    ServiceTier = reader.IsDBNull(16) ? null : reader.GetString(16)
                 };
             }
 
@@ -641,7 +751,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing, Provider
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier
                 FROM ApiCalls
                 ORDER BY Timestamp ASC
             ";
@@ -664,7 +774,9 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     FullResponse = reader.IsDBNull(10) ? "" : reader.GetString(10),
                     Reference1 = reader.IsDBNull(11) ? "" : reader.GetString(11),
                     Reference2 = reader.IsDBNull(12) ? "" : reader.GetString(12),
-                    ProviderId = reader.GetString(14)
+                    ProviderId = reader.GetString(14),
+                    CacheWriteTokens = reader.GetInt32(15),
+                    ServiceTier = reader.IsDBNull(16) ? null : reader.GetString(16)
                 };
 
                 calls.Add(call);
@@ -685,7 +797,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             connection.Open();
 
             var command = connection.CreateCommand();
-            command.CommandText = "SELECT Id, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Provider FROM ApiCalls WHERE PriceMissing = 1";
+            command.CommandText = "SELECT Id, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Provider, CacheWriteTokens, ServiceTier FROM ApiCalls WHERE PriceMissing = 1";
 
             using var reader = command.ExecuteReader();
             while (reader.Read())
@@ -699,7 +811,9 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     CompletionTokens = reader.GetInt32(4),
                     TotalTokens = reader.GetInt32(5),
                     Cost = null,
-                    ProviderId = reader.GetString(6)
+                    ProviderId = reader.GetString(6),
+                    CacheWriteTokens = reader.GetInt32(7),
+                    ServiceTier = reader.IsDBNull(8) ? null : reader.GetString(8)
                 });
             }
 
@@ -847,6 +961,18 @@ Keep the explanation practical and to the point and DO NOT offer further assista
         public int CachedTokens { get; set; }
         public int CompletionTokens { get; set; }
         public int TotalTokens { get; set; }
+
+        /// <summary>
+        /// The prompt tokens that were written to the cache.
+        /// </summary>
+        public int CacheWriteTokens { get; set; }
+
+        /// <summary>
+        /// The tier the call was processed in. Null when the response did not say, or an earlier version recorded the call.
+        /// </summary>
+        public string? ServiceTier { get; set; }
+
+        public TokenUsage Usage => new TokenUsage(PromptTokens, CachedTokens, CompletionTokens, TotalTokens, CacheWriteTokens, ServiceTier);
 
         /// <summary>
         /// Null when the model had no price, so the cost is not known.

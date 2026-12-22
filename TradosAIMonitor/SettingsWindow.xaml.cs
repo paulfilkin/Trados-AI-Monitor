@@ -57,9 +57,21 @@ namespace TradosAIMonitor
             public string Source => Row.Price == null ? Strings.Main_NoPrice
                 : Row.Price.IsOwn ? Strings.Settings_SourceUser
                 : Row.Price.Source ?? Strings.Settings_SourceInstalled;
-
-            private static string Show(double? price) => price.HasValue ? PriceText.Format(price) : "-";
         }
+
+        /// <summary>
+        /// Rates of the selected model, as they are shown.
+        /// </summary>
+        private sealed record ShownRates(TierRates Rates)
+        {
+            public string Name => TierText.Name(Rates.Tier, Rates.AbovePromptTokens);
+            public string Input => Show(Rates.Rates.InputPrice);
+            public string Cached => Show(Rates.Rates.CachedInputPrice);
+            public string CacheWrite => Show(Rates.Rates.CacheWritePrice);
+            public string Output => Show(Rates.Rates.OutputPrice);
+        }
+
+        private static string Show(double? price) => price.HasValue ? PriceText.Format(price) : "-";
 
         private sealed record ProviderChoice(string? Id, string Name);
 
@@ -251,6 +263,32 @@ namespace TradosAIMonitor
             e.Handled = next.Focus();
         }
 
+        /// <summary>
+        /// Keeps room for the search box and a few models above the details, which scroll when they are longer.
+        /// </summary>
+        private void PricesPage_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            DetailsPanel.MaxHeight = Math.Max(160, e.NewSize.Height - 240);
+        }
+
+        /// <summary>
+        /// The table shows all of its rows, so the wheel scrolls the details around it.
+        /// </summary>
+        private void ExtraRatesGrid_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            e.Handled = true;
+            ExtraRatesPanel.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = MouseWheelEvent });
+        }
+
+        private void ExtraRatesGrid_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Tab || Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+                return;
+
+            Control next = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? OutputBox : CloseButton;
+            e.Handled = next.Focus();
+        }
+
         private void ShowDetails(PriceRow row)
         {
             _shownRow = row;
@@ -267,6 +305,11 @@ namespace TradosAIMonitor
             CachedBox.Text = PriceText.Format(price?.CachedInputPrice);
             OutputBox.Text = PriceText.Format(price?.OutputPrice);
             _isPriceEdited = false;
+
+            // The cache write price of the standard rates is one of the extra ones
+            var hasExtraRates = price != null && (price.ExtraRates.Count > 0 || price.CacheWritePrice.HasValue);
+            ExtraRatesGrid.ItemsSource = hasExtraRates ? price!.AllRates.Select(rates => new ShownRates(rates)).ToList() : null;
+            ExtraRatesPanel.Visibility = hasExtraRates ? Visibility.Visible : Visibility.Collapsed;
 
             RemovePriceButton.Visibility = _prices.FindOwn(row.ProviderId, row.ApiModelId) != null ? Visibility.Visible : Visibility.Collapsed;
             PriceError.Visibility = Visibility.Collapsed;

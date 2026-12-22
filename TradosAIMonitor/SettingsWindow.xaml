@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="clr-namespace:TradosAIMonitor.Resources"
         Title="{x:Static res:Strings.Menu_Settings}" 
-        Height="760" Width="1000"
+        Height="820" Width="1000"
         MinWidth="820" MinHeight="560"
         WindowStartupLocation="CenterScreen"
         Background="#F5F5F5">
@@ -141,7 +141,7 @@
 
             <!-- Prices -->
             <TabItem Header="{x:Static res:Strings.Settings_PricesPage}">
-                <Grid Margin="0,16,0,0">
+                <Grid Margin="0,16,0,0" SizeChanged="PricesPage_SizeChanged">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -268,6 +268,7 @@
                             CornerRadius="4"
                             Padding="16"
                             Margin="0,12,0,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                         <StackPanel>
                             <TextBlock x:Name="DetailsModel"
                                        Style="{StaticResource LeftToRightText}"
@@ -317,7 +318,48 @@
                             <TextBlock Text="{x:Static res:Strings.Prices_EntryHint}"
                                        Foreground="#555555"
                                        TextWrapping="Wrap"/>
+
+                            <Expander x:Name="ExtraRatesPanel"
+                                      Header="{x:Static res:Strings.Prices_ExtraRates}"
+                                      Margin="0,8,0,0">
+                                <DataGrid x:Name="ExtraRatesGrid"
+                                          AutomationProperties.Name="{x:Static res:Strings.Prices_ExtraRates}"
+                                          IsReadOnly="True"
+                                          CanUserSortColumns="False"
+                                          RowHeight="26"
+                                          Margin="0,6,0,0"
+                                          PreviewMouseWheel="ExtraRatesGrid_PreviewMouseWheel"
+                                          PreviewKeyDown="ExtraRatesGrid_PreviewKeyDown">
+                                    <DataGrid.CellStyle>
+                                        <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                            <Setter Property="Padding" Value="12,2"/>
+                                        </Style>
+                                    </DataGrid.CellStyle>
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="{x:Static res:Strings.Prices_RateColumn}"
+                                                                Binding="{Binding Name}"
+                                                                Width="*"/>
+                                        <DataGridTextColumn Header="{x:Static res:Strings.Prices_InputColumn}"
+                                                                Binding="{Binding Input}"
+                                                                ElementStyle="{StaticResource LeftToRightCell}"
+                                                                Width="110"/>
+                                        <DataGridTextColumn Header="{x:Static res:Strings.Prices_CachedColumn}"
+                                                                Binding="{Binding Cached}"
+                                                                ElementStyle="{StaticResource LeftToRightCell}"
+                                                                Width="150"/>
+                                        <DataGridTextColumn Header="{x:Static res:Strings.Prices_CacheWriteColumn}"
+                                                                Binding="{Binding CacheWrite}"
+                                                                ElementStyle="{StaticResource LeftToRightCell}"
+                                                                Width="150"/>
+                                        <DataGridTextColumn Header="{x:Static res:Strings.Prices_OutputColumn}"
+                                                                Binding="{Binding Output}"
+                                                                ElementStyle="{StaticResource LeftToRightCell}"
+                                                                Width="110"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Expander>
                         </StackPanel>
+                        </ScrollViewer>
                     </Border>
                 </Grid>
             </TabItem>

@@ -68,6 +68,9 @@ namespace TradosAIMonitor.Tests
         // The tables as they were when all prices were in one, without the two columns that came later
         private const string OneTable = @"
             ALTER TABLE ApiCalls DROP COLUMN Provider;
+            ALTER TABLE ApiCalls DROP COLUMN CacheWriteTokens;
+            ALTER TABLE ApiCalls DROP COLUMN ServiceTier;
+            DROP TABLE ExtraRates;
             DROP TABLE PriceList;
             DROP TABLE OwnPrices;
             CREATE TABLE ModelPricing (
@@ -143,6 +146,45 @@ namespace TradosAIMonitor.Tests
 
             file.Execute("UPDATE ModelPricing SET LastChecked = '2026-01-02'");
             Assert.Equal(new[] { "gpt-4.1", "mine" }, OwnPrices(file.Open()).Select(price => price.Item1));
+        }
+
+        [Fact]
+        public void A_price_list_without_extra_rates_gets_the_installed_ones()
+        {
+            using var file = new TemporaryDatabase();
+            var database = file.Open();
+            var id = Store(database, "request", "response");
+            database.SaveOwnPrice(new ModelPrice(Provider.OpenAI.Id, "mine", 3, null, 4, null, new DateTime(2026, 1, 2), true));
+            file.Execute(@"
+                ALTER TABLE ApiCalls DROP COLUMN CacheWriteTokens;
+                ALTER TABLE ApiCalls DROP COLUMN ServiceTier;
+                ALTER TABLE PriceList DROP COLUMN CacheWritePrice;
+                DROP TABLE ExtraRates;
+                UPDATE PriceList SET Source = 'LiteLLM' WHERE ApiModelId = 'gpt-5.6-sol';");
+
+            database = file.Open();
+
+            var prices = database.GetPrices();
+            foreach (var installed in DefaultPricing.Prices)
+                Assert.Equal(installed.AllRates, prices.Find(Provider.OpenAI.Id, installed.ApiModelId)!.AllRates);
+            Assert.Equal(3, prices.Find(Provider.OpenAI.Id, "mine")!.InputPrice);
+            var call = database.GetCallById(id)!;
+            Assert.Equal((0, null, "request"), (call.CacheWriteTokens, call.ServiceTier, call.FullRequest));
+        }
+
+        [Fact]
+        public void The_tier_and_the_cache_writes_of_a_call_are_read_back()
+        {
+            using var file = new TemporaryDatabase();
+            var database = file.Open();
+            var call = new ApiCallData { ProviderId = Provider.OpenAI.Id, Model = "m", PromptTokens = 9, CachedTokens = 2, CompletionTokens = 3, TotalTokens = 12, CacheWriteTokens = 5, ServiceTier = "flex", Cost = null };
+            database.LogApiCall(call);
+
+            var usage = new TokenUsage(9, 2, 3, 12, 5, "flex");
+            Assert.Equal(usage, database.GetCallById(call.Id)!.Usage);
+            Assert.Equal(usage, database.GetAllCalls().Single().Usage);
+            Assert.Equal(usage, database.GetRecentCalls().Single().Usage);
+            Assert.Equal(usage, database.GetCallsWithoutPrice().Single().Usage);
         }
 
         [Fact]

@@ -417,7 +417,7 @@ netsh winhttp reset proxy</value>
     <value>价格更改</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>{0} 价格列表中有您使用的以下模型的新价格，单位为美元/百万令牌：输入 / 缓存输入 / 输出。您自己的价格和已记录的成本不会改变。</value>
+    <value>{0} 价格列表中有您使用的以下模型的新价格，单位为美元/百万令牌：输入 / 缓存输入 / 缓存写入 / 输出。您自己的价格和已记录的成本不会改变。</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>当前</value>
@@ -631,12 +631,45 @@ netsh winhttp reset proxy</value>
     <value>移除我的价格</value>
   </data>
   <data name="Prices_EntryHint" xml:space="preserve">
-    <value>单位为美元/百万令牌。如果缓存令牌与输入价格相同，请将缓存输入价格留空。价格为 0 表示该模型免费。</value>
+    <value>单位为美元/百万令牌。如果缓存令牌与输入价格相同，请将缓存输入价格留空。价格为 0 表示该模型免费。您自己的价格用于该模型的所有调用，不使用其他费率。</value>
   </data>
   <data name="Prices_Invalid" xml:space="preserve">
     <value>请以 0 到 10000 之间的数字输入“输入”和“输出”价格，例如 1.25。</value>
   </data>
   <data name="Prices_SaveQuestion" xml:space="preserve">
     <value>是否保存您为 {0} 输入的价格？</value>
+  </data>
+  <data name="Tier_Standard" xml:space="preserve">
+    <value>标准</value>
+  </data>
+  <data name="Tier_Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="Tier_Flex" xml:space="preserve">
+    <value>Flex</value>
+  </data>
+  <data name="Tier_LongPrompt" xml:space="preserve">
+    <value>{0}，超过 {1:N0} 个令牌</value>
+  </data>
+  <data name="Main_CacheWrite" xml:space="preserve">
+    <value>缓存写入：</value>
+  </data>
+  <data name="Main_ServiceTier" xml:space="preserve">
+    <value>服务层级：</value>
+  </data>
+  <data name="Export_CacheWriteTokens" xml:space="preserve">
+    <value>缓存写入令牌</value>
+  </data>
+  <data name="Export_ServiceTier" xml:space="preserve">
+    <value>服务层级</value>
+  </data>
+  <data name="Prices_ExtraRates" xml:space="preserve">
+    <value>其他费率</value>
+  </data>
+  <data name="Prices_RateColumn" xml:space="preserve">
+    <value>费率</value>
+  </data>
+  <data name="Prices_CacheWriteColumn" xml:space="preserve">
+    <value>缓存写入</value>
   </data>
 </root>

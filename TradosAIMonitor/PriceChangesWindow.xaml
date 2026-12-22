@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="clr-namespace:TradosAIMonitor.Resources"
         Title="{x:Static res:Strings.Prices_Title}"
-        Height="440" Width="760"
-        MinHeight="300" MinWidth="600"
+        Height="440" Width="900"
+        MinHeight="300" MinWidth="700"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource BackgroundBrush}">
 
@@ -36,8 +36,9 @@
                   RowHeight="28">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="{x:Static res:Strings.Main_ModelColumn}" Binding="{Binding ModelId}" ElementStyle="{StaticResource LeftToRightCell}" Width="*"/>
-                <DataGridTextColumn Header="{x:Static res:Strings.Prices_CurrentColumn}" Binding="{Binding CurrentPrice}" ElementStyle="{StaticResource LeftToRightCell}" Width="190"/>
-                <DataGridTextColumn Header="{x:Static res:Strings.Prices_NewColumn}" Binding="{Binding NewPrice}" ElementStyle="{StaticResource LeftToRightCell}" Width="190"/>
+                <DataGridTextColumn Header="{x:Static res:Strings.Prices_RateColumn}" Binding="{Binding RateName}" Width="210"/>
+                <DataGridTextColumn Header="{x:Static res:Strings.Prices_CurrentColumn}" Binding="{Binding CurrentPrice}" ElementStyle="{StaticResource LeftToRightCell}" Width="200"/>
+                <DataGridTextColumn Header="{x:Static res:Strings.Prices_NewColumn}" Binding="{Binding NewPrice}" ElementStyle="{StaticResource LeftToRightCell}" Width="200"/>
             </DataGrid.Columns>
         </DataGrid>
 

@@ -417,7 +417,7 @@ netsh winhttp reset proxy</value>
     <value>가격 변경</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>{0} 가격 목록에 사용 중인 다음 모델의 새 가격이 있습니다. 단위는 백만 토큰당 미국 달러이며 입력 / 캐시된 입력 / 출력 순입니다. 직접 입력한 가격과 이미 기록된 비용은 변경되지 않습니다.</value>
+    <value>{0} 가격 목록에 사용 중인 다음 모델의 새 가격이 있습니다. 단위는 백만 토큰당 미국 달러이며 입력 / 캐시된 입력 / 캐시 쓰기 / 출력 순입니다. 직접 입력한 가격과 이미 기록된 비용은 변경되지 않습니다.</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>현재</value>
@@ -631,12 +631,45 @@ netsh winhttp reset proxy</value>
     <value>내 가격 제거</value>
   </data>
   <data name="Prices_EntryHint" xml:space="preserve">
-    <value>백만 토큰당 미국 달러입니다. 캐시된 토큰의 가격이 입력과 같으면 캐시된 입력 가격을 비워 두세요. 가격 0은 모델이 무료임을 의미합니다.</value>
+    <value>백만 토큰당 미국 달러입니다. 캐시된 토큰의 가격이 입력과 같으면 캐시된 입력 가격을 비워 두세요. 가격 0은 모델이 무료임을 의미합니다. 직접 입력한 가격은 추가 요금 없이 모델의 모든 호출에 사용됩니다.</value>
   </data>
   <data name="Prices_Invalid" xml:space="preserve">
     <value>입력 및 출력 가격을 0에서 10000 사이의 숫자로 입력하세요(예: 1.25).</value>
   </data>
   <data name="Prices_SaveQuestion" xml:space="preserve">
     <value>{0}에 입력한 가격을 저장하시겠습니까?</value>
+  </data>
+  <data name="Tier_Standard" xml:space="preserve">
+    <value>표준</value>
+  </data>
+  <data name="Tier_Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="Tier_Flex" xml:space="preserve">
+    <value>Flex</value>
+  </data>
+  <data name="Tier_LongPrompt" xml:space="preserve">
+    <value>{0}, {1:N0} 토큰 초과</value>
+  </data>
+  <data name="Main_CacheWrite" xml:space="preserve">
+    <value>캐시 쓰기:</value>
+  </data>
+  <data name="Main_ServiceTier" xml:space="preserve">
+    <value>서비스 등급:</value>
+  </data>
+  <data name="Export_CacheWriteTokens" xml:space="preserve">
+    <value>캐시 쓰기 토큰</value>
+  </data>
+  <data name="Export_ServiceTier" xml:space="preserve">
+    <value>서비스 등급</value>
+  </data>
+  <data name="Prices_ExtraRates" xml:space="preserve">
+    <value>추가 요금</value>
+  </data>
+  <data name="Prices_RateColumn" xml:space="preserve">
+    <value>요금</value>
+  </data>
+  <data name="Prices_CacheWriteColumn" xml:space="preserve">
+    <value>캐시 쓰기</value>
   </data>
 </root>

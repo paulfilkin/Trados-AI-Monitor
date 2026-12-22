@@ -18,6 +18,18 @@ namespace TradosAIMonitor.Tests
         }
 
         [Fact]
+        public void The_tier_comes_from_the_response_and_the_cache_writes_from_the_usage()
+        {
+            var request = Request.Replace("{\"model\"", "{\"service_tier\":\"priority\",\"model\"");
+            var usage = Usage.Replace("\"cached_tokens\":50", "\"cached_tokens\":50,\"cache_write_tokens\":70");
+            var expected = new TokenUsage(150, 50, 75, 225, 70, "default");
+
+            Assert.Equal(expected, ChatCompletion.Read(request, "{\"service_tier\":\"default\"," + usage + "}").Usage);
+            Assert.Equal(expected, ChatCompletion.Read(request, "data: {\"service_tier\":\"default\"," + usage + "}\n\ndata: [DONE]\n\n").Usage);
+            Assert.Equal(expected with { ServiceTier = null }, ChatCompletion.Read(request, "{\"service_tier\":null," + usage + "}").Usage);
+        }
+
+        [Fact]
         public void Content_can_be_a_list_of_parts()
         {
             var request = "{\"model\":\"gpt-5.5\",\"messages\":[{\"content\":[{\"type\":\"text\",\"text\":\"One\"},{\"type\":\"image_url\",\"image_url\":{}},{\"type\":\"text\",\"text\":\"two\"}]}]}";

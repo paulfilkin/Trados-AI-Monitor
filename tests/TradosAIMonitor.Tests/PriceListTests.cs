@@ -35,7 +35,8 @@ namespace TradosAIMonitor.Tests
                 Entry("model-a", "2.4999999999999998e-06", "1e-05", ", \"cache_read_input_token_cost\": 1.25e-06"),
                 Entry("model-b")), Today);
 
-            Assert.Equal(new[] { Listed("model-a", 2.5, 1.25, 10), Listed("model-b", 2.5, null, 10) }, prices);
+            Assert.Equal(new[] { ("model-a", new TokenRates(2.5, 1.25, null, 10)), ("model-b", new TokenRates(2.5, null, null, 10)) },
+                prices.Select(price => (price.ApiModelId, Assert.Single(price.AllRates).Rates)));
         }
 
         [Fact]
@@ -97,8 +98,53 @@ namespace TradosAIMonitor.Tests
             var changes = PriceList.Compare(prices, list, called);
 
             Assert.Equal(
-                new (string, double?, double)[] { ("dearer-2026-01-02", 1, 3), ("had-none", null, 5) },
-                changes.Select(change => (change.ApiModelId, change.Current?.InputPrice, change.New.InputPrice)));
+                new (string, double?, double?)[] { ("dearer-2026-01-02", 1, 3), ("had-none", null, 5) },
+                changes.Select(change => (change.ApiModelId, change.Current?.InputPrice, change.New?.InputPrice)));
+        }
+
+        [Fact]
+        public void Changes_to_the_extra_rates_are_shown_one_by_one()
+        {
+            static ModelPrice Priced(params TierRates[] extraRates) => Listed("m", 1, null, 2) with { ExtraRates = extraRates };
+            static TierRates Rates(string tier, int above, double input) => new TierRates(tier, above, new TokenRates(input, null, null, 9));
+            var prices = new PriceBook(Array.Empty<ModelPrice>(), new[] { Priced(Rates("priority", 0, 3), Rates("flex", 0, 4), Rates("default", 200_000, 5)) });
+
+            var changes = PriceList.Compare(prices, new[] { Priced(Rates("priority", 0, 3), Rates("flex", 0, 6), Rates("flex", 200_000, 7)) }, new[] { new CalledModel(Provider.OpenAI.Id, "m", 1) });
+
+            Assert.Equal(
+                new (string, int, double?, double?)[] { ("flex", 0, 4, 6), ("flex", 200_000, null, 7), ("default", 200_000, 5, null) },
+                changes.Select(change => (change.Tier, change.AbovePromptTokens, change.Current?.InputPrice, change.New?.InputPrice)));
+        }
+
+        [Fact]
+        public void The_extra_rates_are_read()
+        {
+            var price = Assert.Single(PriceList.Read(List(Entry("m", more: """
+                , "cache_creation_input_token_cost": 3e-06, "cache_creation_input_token_cost_above_12hr": 9e-06
+                , "input_cost_per_token_flex": 1e-06, "output_cost_per_token_flex": 2e-06, "cache_read_input_token_cost_flex": 1e-07
+                , "input_cost_per_token_above_272k_tokens": 5e-06, "output_cost_per_token_above_272k_tokens": 6e-06, "cache_creation_input_token_cost_above_272k_tokens": 7e-06
+                , "input_cost_per_token_above_272k_tokens_priority": 8e-06, "output_cost_per_token_above_272k_tokens_priority": 9e-06
+                , "input_cost_per_token_batches": 1e-06, "output_cost_per_token_batches": 2e-06
+                , "input_cost_per_token_priority": 1e-06
+                """)), Today));
+
+            Assert.Equal(
+                new[]
+                {
+                    new TierRates("default", 0, new TokenRates(2.5, null, 3, 10)),
+                    new TierRates("default", 272_000, new TokenRates(5, null, 7, 6)),
+                    new TierRates("priority", 272_000, new TokenRates(8, null, null, 9)),
+                    new TierRates("flex", 0, new TokenRates(1, 0.1, null, 2))
+                },
+                price.AllRates);
+        }
+
+        [Fact]
+        public void A_dated_name_with_other_extra_rates_is_kept()
+        {
+            const string flex = ", \"input_cost_per_token_flex\": 1e-06, \"output_cost_per_token_flex\": 2e-06";
+
+            Assert.Equal(new[] { "m", "m-2026-01-01" }, PriceList.Read(List(Entry("m", more: flex), Entry("m-2026-01-01"), Entry("m-2026-02-02", more: flex)), Today).Select(price => price.ApiModelId));
         }
 
         [Fact]
@@ -114,9 +160,11 @@ namespace TradosAIMonitor.Tests
             new PricingManager(database).PriceRecordedCalls();
 
             var prices = database.GetPrices();
-            Assert.Equal(Own("gpt-4o", 99, 99), prices.Find(Provider.OpenAI.Id, "gpt-4o"));
-            Assert.Equal(Listed("gpt-5", 1, null, 9), prices.Find(Provider.OpenAI.Id, "gpt-5"));
-            Assert.Equal(Listed("brand-new", 1, 0.1, 2), prices.Find(Provider.OpenAI.Id, "brand-new"));
+            Assert.Equal(99, prices.Find(Provider.OpenAI.Id, "gpt-4o")!.InputPrice);
+            // The installed extra rates of the model went with its old price
+            Assert.Equal(new TokenRates(1, null, null, 9), Assert.Single(prices.Find(Provider.OpenAI.Id, "gpt-5")!.AllRates).Rates);
+            Assert.Equal(("LiteLLM", Today), (prices.Find(Provider.OpenAI.Id, "gpt-5")!.Source, prices.Find(Provider.OpenAI.Id, "gpt-5")!.Date));
+            Assert.Equal(new TokenRates(1, 0.1, null, 2), prices.Find(Provider.OpenAI.Id, "brand-new")!.AllRates.First().Rates);
             Assert.Null(prices.Find(Provider.OpenAI.Id, "gpt-4.1")!.Source);
             Assert.Equal(0.5, database.GetCallById(call.Id)!.Cost);
         }
@@ -139,7 +187,8 @@ namespace TradosAIMonitor.Tests
             var prices = file.Open().GetPrices();
 
             Assert.Equal(7, prices.Find(Provider.OpenAI.Id, "gpt-5")!.InputPrice);
-            Assert.Equal(DefaultPricing.Find(Provider.OpenAI.Id, "gpt-4o"), prices.Find(Provider.OpenAI.Id, "gpt-4o"));
+            Assert.Equal(DefaultPricing.Find(Provider.OpenAI.Id, "gpt-4o")!.AllRates, prices.Find(Provider.OpenAI.Id, "gpt-4o")!.AllRates);
+            Assert.Null(prices.Find(Provider.OpenAI.Id, "gpt-4o")!.Source);
             Assert.NotNull(prices.Find(Provider.OpenAI.Id, "gpt-5.5"));
             Assert.Equal(99, prices.Find(Provider.OpenAI.Id, "gpt-4.1")!.InputPrice);
         }

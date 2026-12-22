@@ -417,7 +417,7 @@ netsh winhttp reset proxy</value>
     <value>価格の変更</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>{0} 価格リストに、使用中の次のモデルの新しい価格があります。単位は 100 万トークンあたりの米ドルで、入力 / キャッシュ入力 / 出力の順です。自分で入力した価格と記録済みのコストは変わりません。</value>
+    <value>{0} 価格リストに、使用中の次のモデルの新しい価格があります。単位は 100 万トークンあたりの米ドルで、入力 / キャッシュ入力 / キャッシュ書き込み / 出力の順です。自分で入力した価格と記録済みのコストは変わりません。</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>現在</value>
@@ -631,12 +631,45 @@ netsh winhttp reset proxy</value>
     <value>自分の価格を削除</value>
   </data>
   <data name="Prices_EntryHint" xml:space="preserve">
-    <value>100 万トークンあたりの米ドルです。キャッシュされたトークンが入力と同じ価格の場合は、キャッシュ入力の価格を空のままにします。価格 0 は、モデルが無料であることを意味します。</value>
+    <value>100 万トークンあたりの米ドルです。キャッシュされたトークンが入力と同じ価格の場合は、キャッシュ入力の価格を空のままにします。価格 0 は、モデルが無料であることを意味します。自分の価格はモデルのすべての呼び出しに使用され、追加料金は適用されません。</value>
   </data>
   <data name="Prices_Invalid" xml:space="preserve">
     <value>入力と出力の価格を 0 から 10000 までの数値で入力してください (例: 1.25)。</value>
   </data>
   <data name="Prices_SaveQuestion" xml:space="preserve">
     <value>{0} に入力した価格を保存しますか?</value>
+  </data>
+  <data name="Tier_Standard" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="Tier_Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="Tier_Flex" xml:space="preserve">
+    <value>Flex</value>
+  </data>
+  <data name="Tier_LongPrompt" xml:space="preserve">
+    <value>{0}、{1:N0} トークン超</value>
+  </data>
+  <data name="Main_CacheWrite" xml:space="preserve">
+    <value>キャッシュ書き込み:</value>
+  </data>
+  <data name="Main_ServiceTier" xml:space="preserve">
+    <value>サービス階層:</value>
+  </data>
+  <data name="Export_CacheWriteTokens" xml:space="preserve">
+    <value>キャッシュ書き込みトークン</value>
+  </data>
+  <data name="Export_ServiceTier" xml:space="preserve">
+    <value>サービス階層</value>
+  </data>
+  <data name="Prices_ExtraRates" xml:space="preserve">
+    <value>追加料金</value>
+  </data>
+  <data name="Prices_RateColumn" xml:space="preserve">
+    <value>料金</value>
+  </data>
+  <data name="Prices_CacheWriteColumn" xml:space="preserve">
+    <value>キャッシュ書き込み</value>
   </data>
 </root>

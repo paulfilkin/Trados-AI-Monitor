@@ -13,40 +13,28 @@ namespace TradosAIMonitor.Services
         }
 
         /// <summary>
-        /// Returns null when the model has no price, so the cost is not known.
+        /// Returns null when the model has no price, or none for the tier of the call, so the cost is not known.
         /// </summary>
-        public double? CalculateCost(string providerId, string apiModelId, int promptTokens, int completionTokens, int cachedTokens = 0)
+        public double? CalculateCost(string providerId, string apiModelId, TokenUsage usage)
+        {
+            return CalculateCost(_dbManager.GetPrices(), providerId, apiModelId, usage);
+        }
+
+        private static double? CalculateCost(PriceBook prices, string providerId, string apiModelId, TokenUsage usage)
         {
             // A call that was refused used nothing, so it cost nothing whatever the price
-            if (promptTokens == 0 && completionTokens == 0)
+            if (usage.PromptTokens == 0 && usage.CompletionTokens == 0)
                 return 0.0;
 
-            var pricing = _dbManager.GetPrices().Find(providerId, apiModelId);
+            var rates = prices.Find(providerId, apiModelId)?.RatesFor(usage);
 
-            if (pricing == null)
+            if (rates == null)
             {
-                LogManager.Info($"Warning: No pricing found for model '{apiModelId}'. Its cost is not known");
+                LogManager.Info($"Warning: No pricing found for model '{apiModelId}', tier '{ServiceTier.RatesOf(usage.ServiceTier)}', {usage.PromptTokens} prompt tokens. The cost is not known");
                 return null;
             }
 
-            double cost = 0.0;
-
-            // Calculate input cost (cached and uncached)
-            if (cachedTokens > 0 && pricing.CachedInputPrice.HasValue)
-            {
-                int uncachedTokens = promptTokens - cachedTokens;
-                cost += (uncachedTokens / 1_000_000.0) * pricing.InputPrice;
-                cost += (cachedTokens / 1_000_000.0) * pricing.CachedInputPrice.Value;
-            }
-            else
-            {
-                cost += (promptTokens / 1_000_000.0) * pricing.InputPrice;
-            }
-
-            // Calculate output cost
-            cost += (completionTokens / 1_000_000.0) * pricing.OutputPrice;
-
-            return cost;
+            return rates.CostOf(usage);
         }
 
         /// <summary>
@@ -60,14 +48,19 @@ namespace TradosAIMonitor.Services
                 if (prices.Find(model.Key.ProviderId, model.Key.Model) == null)
                     continue;
 
+                int priced = 0;
                 foreach (var call in model)
                 {
-                    var cost = CalculateCost(call.ProviderId, call.Model, call.PromptTokens, call.CompletionTokens, call.CachedTokens);
+                    var cost = CalculateCost(prices, call.ProviderId, call.Model, call.Usage);
                     if (cost.HasValue)
+                    {
                         _dbManager.SetMissingCost(call.Id, cost.Value);
+                        priced++;
+                    }
                 }
 
-                LogManager.Info($"Calls to '{model.Key.Model}' that had no price now have a cost: {model.Count()}");
+                if (priced > 0)
+                    LogManager.Info($"Calls to '{model.Key.Model}' that had no price now have a cost: {priced}");
             }
         }
     }

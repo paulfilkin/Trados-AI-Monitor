@@ -921,7 +921,7 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The {0} price list has new prices for these models that you use. They are in US dollars per million tokens: input / cached input / output. Your own prices and the costs already recorded do not change..
+        ///   Looks up a localized string similar to The {0} price list has new prices for these models that you use. They are in US dollars per million tokens: input / cached input / cache write / output. Your own prices and the costs already recorded do not change..
         /// </summary>
         public static string Prices_Intro {
             get {
@@ -1507,7 +1507,7 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to US dollars per million tokens. Leave the cached input price empty if cached tokens cost the same as input. A price of 0 means that the model is free..
+        ///   Looks up a localized string similar to US dollars per million tokens. Leave the cached input price empty if cached tokens cost the same as input. A price of 0 means that the model is free. Your own price is used for every call to the model, with no extra rates..
         /// </summary>
         public static string Prices_EntryHint {
             get {
@@ -1530,6 +1530,105 @@ namespace TradosAIMonitor.Resources {
         public static string Prices_SaveQuestion {
             get {
                 return ResourceManager.GetString("Prices_SaveQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Standard.
+        /// </summary>
+        public static string Tier_Standard {
+            get {
+                return ResourceManager.GetString("Tier_Standard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Priority.
+        /// </summary>
+        public static string Tier_Priority {
+            get {
+                return ResourceManager.GetString("Tier_Priority", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Flex.
+        /// </summary>
+        public static string Tier_Flex {
+            get {
+                return ResourceManager.GetString("Tier_Flex", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, over {1:N0} tokens.
+        /// </summary>
+        public static string Tier_LongPrompt {
+            get {
+                return ResourceManager.GetString("Tier_LongPrompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cache write:.
+        /// </summary>
+        public static string Main_CacheWrite {
+            get {
+                return ResourceManager.GetString("Main_CacheWrite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service tier:.
+        /// </summary>
+        public static string Main_ServiceTier {
+            get {
+                return ResourceManager.GetString("Main_ServiceTier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cache Write Tokens.
+        /// </summary>
+        public static string Export_CacheWriteTokens {
+            get {
+                return ResourceManager.GetString("Export_CacheWriteTokens", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service Tier.
+        /// </summary>
+        public static string Export_ServiceTier {
+            get {
+                return ResourceManager.GetString("Export_ServiceTier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Extra Rates.
+        /// </summary>
+        public static string Prices_ExtraRates {
+            get {
+                return ResourceManager.GetString("Prices_ExtraRates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rate.
+        /// </summary>
+        public static string Prices_RateColumn {
+            get {
+                return ResourceManager.GetString("Prices_RateColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cache Write.
+        /// </summary>
+        public static string Prices_CacheWriteColumn {
+            get {
+                return ResourceManager.GetString("Prices_CacheWriteColumn", resourceCulture);
             }
         }
     }
