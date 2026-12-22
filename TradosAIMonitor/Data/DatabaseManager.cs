@@ -61,21 +61,24 @@ namespace TradosAIMonitor.Data
                     FullResponse TEXT,
                     Reference1 TEXT,
                     Reference2 TEXT,
-                    PriceMissing INTEGER NOT NULL DEFAULT 0
+                    PriceMissing INTEGER NOT NULL DEFAULT 0,
+                    Provider TEXT NOT NULL DEFAULT 'openai'
                 );
 
                 CREATE INDEX IF NOT EXISTS idx_timestamp ON ApiCalls(Timestamp);
                 CREATE INDEX IF NOT EXISTS idx_model ON ApiCalls(Model);
 
                 CREATE TABLE IF NOT EXISTS ModelPricing (
-                    ApiModelId TEXT PRIMARY KEY,
+                    Provider TEXT NOT NULL DEFAULT 'openai',
+                    ApiModelId TEXT NOT NULL,
                     ModelName TEXT NOT NULL,
                     InputPrice REAL NOT NULL,
                     CachedInputPrice REAL,
                     OutputPrice REAL NOT NULL,
                     LastChecked TEXT NOT NULL,
                     IsUserModified INTEGER DEFAULT 0,
-                    Source TEXT
+                    Source TEXT,
+                    PRIMARY KEY (Provider, ApiModelId)
                 );
 
                 CREATE TABLE IF NOT EXISTS AppSettings (
@@ -167,6 +170,8 @@ namespace TradosAIMonitor.Data
                 LogManager.Info("Database migrated: Added PriceMissing column to ApiCalls");
             }
 
+            AddProvider(connection);
+
             // Check which columns exist in AppSettings
             var checkSettingsCommand = connection.CreateCommand();
             checkSettingsCommand.CommandText = "PRAGMA table_info(AppSettings)";
@@ -206,6 +211,48 @@ namespace TradosAIMonitor.Data
 
                 LogManager.Info("Database migrated: Added ProxyBypassList column to AppSettings");
             }
+        }
+
+        /// <summary>
+        /// Earlier versions recorded only OpenAI's calls and prices, and did not store the provider.
+        /// </summary>
+        private static void AddProvider(SqliteConnection connection)
+        {
+            var checkCommand = connection.CreateCommand();
+            checkCommand.CommandText = "SELECT COUNT(*) FROM pragma_table_info('ApiCalls') WHERE name = 'Provider'";
+            if ((long)checkCommand.ExecuteScalar()! > 0)
+                return;
+
+            // SQLite cannot change a primary key, so the price table is made again.
+            // One transaction, so that a failure leaves both tables as they were.
+            using var transaction = connection.BeginTransaction();
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+                ALTER TABLE ApiCalls ADD COLUMN Provider TEXT NOT NULL DEFAULT 'openai';
+
+                CREATE TABLE ModelPricingWithProvider (
+                    Provider TEXT NOT NULL DEFAULT 'openai',
+                    ApiModelId TEXT NOT NULL,
+                    ModelName TEXT NOT NULL,
+                    InputPrice REAL NOT NULL,
+                    CachedInputPrice REAL,
+                    OutputPrice REAL NOT NULL,
+                    LastChecked TEXT NOT NULL,
+                    IsUserModified INTEGER DEFAULT 0,
+                    Source TEXT,
+                    PRIMARY KEY (Provider, ApiModelId)
+                );
+
+                INSERT INTO ModelPricingWithProvider
+                    (Provider, ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source)
+                SELECT 'openai', ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source
+                FROM ModelPricing;
+
+                DROP TABLE ModelPricing;
+                ALTER TABLE ModelPricingWithProvider RENAME TO ModelPricing;";
+            command.ExecuteNonQuery();
+            transaction.Commit();
+            LogManager.Info("Database migrated: Added the provider to ApiCalls and ModelPricing");
         }
 
         /// <summary>
@@ -295,8 +342,9 @@ namespace TradosAIMonitor.Data
         {
             var insertCommand = connection.CreateCommand();
             insertCommand.CommandText = @"
-                INSERT INTO ModelPricing (ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified)
-                VALUES (@id, @name, @input, @cached, @output, @date, 0)";
+                INSERT INTO ModelPricing (Provider, ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified)
+                VALUES (@provider, @id, @name, @input, @cached, @output, @date, 0)";
+            insertCommand.Parameters.AddWithValue("@provider", Provider.OpenAI.Id);
             insertCommand.Parameters.AddWithValue("@id", model.ApiModelId);
             insertCommand.Parameters.AddWithValue("@name", model.ModelName);
             insertCommand.Parameters.AddWithValue("@input", model.InputPrice);
@@ -352,7 +400,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             connection.Open();
 
             var command = connection.CreateCommand();
-            command.CommandText = "SELECT ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source FROM ModelPricing ORDER BY ApiModelId";
+            command.CommandText = "SELECT ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source, Provider FROM ModelPricing ORDER BY ApiModelId, Provider";
 
             using var reader = command.ExecuteReader();
             while (reader.Read())
@@ -366,7 +414,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     OutputPrice = reader.GetDouble(4),
                     LastChecked = DateTime.Parse(reader.GetString(5)),
                     IsUserModified = !reader.IsDBNull(6) && reader.GetInt32(6) == 1,
-                    Source = reader.IsDBNull(7) ? null : reader.GetString(7)
+                    Source = reader.IsDBNull(7) ? null : reader.GetString(7),
+                    ProviderId = reader.GetString(8)
                 });
             }
 
@@ -374,26 +423,27 @@ Keep the explanation practical and to the point and DO NOT offer further assista
         }
 
         /// <summary>
-        /// Finds the price of a model. A dated name, such as gpt-5.5-2026-04-23, falls back to the name without the date.
+        /// Finds the price of a provider's model. A dated name, such as gpt-5.5-2026-04-23, falls back to the name without the date.
         /// </summary>
-        public ModelPricingData? GetPricing(string apiModelId)
+        public ModelPricingData? GetPricing(string providerId, string apiModelId)
         {
-            var pricing = GetExactPricing(apiModelId);
+            var pricing = GetExactPricing(providerId, apiModelId);
             if (pricing is { HasPrice: true })
                 return pricing;
 
             var undatedId = PriceList.WithoutDate(apiModelId);
-            pricing = undatedId == apiModelId ? null : GetExactPricing(undatedId);
+            pricing = undatedId == apiModelId ? null : GetExactPricing(providerId, undatedId);
             return pricing is { HasPrice: true } ? pricing : null;
         }
 
-        private ModelPricingData? GetExactPricing(string apiModelId)
+        private ModelPricingData? GetExactPricing(string providerId, string apiModelId)
         {
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
             var command = connection.CreateCommand();
-            command.CommandText = "SELECT ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source FROM ModelPricing WHERE ApiModelId = @id";
+            command.CommandText = "SELECT ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source, Provider FROM ModelPricing WHERE Provider = @provider AND ApiModelId = @id";
+            command.Parameters.AddWithValue("@provider", providerId);
             command.Parameters.AddWithValue("@id", apiModelId);
 
             using var reader = command.ExecuteReader();
@@ -408,7 +458,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     OutputPrice = reader.GetDouble(4),
                     LastChecked = DateTime.Parse(reader.GetString(5)),
                     IsUserModified = !reader.IsDBNull(6) && reader.GetInt32(6) == 1,
-                    Source = reader.IsDBNull(7) ? null : reader.GetString(7)
+                    Source = reader.IsDBNull(7) ? null : reader.GetString(7),
+                    ProviderId = reader.GetString(8)
                 };
             }
 
@@ -442,7 +493,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             {
                 // Check if model exists
                 var checkCommand = connection.CreateCommand();
-                checkCommand.CommandText = "SELECT IsUserModified FROM ModelPricing WHERE ApiModelId = @id";
+                checkCommand.CommandText = "SELECT IsUserModified FROM ModelPricing WHERE Provider = @provider AND ApiModelId = @id";
+                checkCommand.Parameters.AddWithValue("@provider", Provider.OpenAI.Id);
                 checkCommand.Parameters.AddWithValue("@id", model.ApiModelId);
 
                 var result = checkCommand.ExecuteScalar();
@@ -466,7 +518,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     updateCommand.CommandText = @"
                         UPDATE ModelPricing 
                         SET InputPrice = @input, CachedInputPrice = @cached, OutputPrice = @output, LastChecked = @date, Source = NULL
-                        WHERE ApiModelId = @id AND LastChecked <= @date";
+                        WHERE Provider = @provider AND ApiModelId = @id AND LastChecked <= @date";
+                    updateCommand.Parameters.AddWithValue("@provider", Provider.OpenAI.Id);
                     updateCommand.Parameters.AddWithValue("@id", model.ApiModelId);
                     updateCommand.Parameters.AddWithValue("@input", model.InputPrice);
                     updateCommand.Parameters.AddWithValue("@cached", model.CachedInputPrice.HasValue ? model.CachedInputPrice.Value : DBNull.Value);
@@ -519,9 +572,9 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                INSERT INTO ModelPricing (ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified)
-                VALUES (@id, @name, @input, @cached, @output, @date, 1)
-                ON CONFLICT(ApiModelId) DO UPDATE SET
+                INSERT INTO ModelPricing (Provider, ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified)
+                VALUES (@provider, @id, @name, @input, @cached, @output, @date, 1)
+                ON CONFLICT(Provider, ApiModelId) DO UPDATE SET
                     ModelName = @name,
                     InputPrice = @input,
                     CachedInputPrice = @cached,
@@ -530,6 +583,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     IsUserModified = 1,
                     Source = NULL";
 
+            command.Parameters.AddWithValue("@provider", pricing.ProviderId);
             command.Parameters.AddWithValue("@id", pricing.ApiModelId);
             command.Parameters.AddWithValue("@name", pricing.ModelName);
             command.Parameters.AddWithValue("@input", pricing.InputPrice);
@@ -553,15 +607,16 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             {
                 var command = connection.CreateCommand();
                 command.CommandText = @"
-                    INSERT INTO ModelPricing (ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source)
-                    VALUES (@id, @id, @input, @cached, @output, @date, 0, @source)
-                    ON CONFLICT(ApiModelId) DO UPDATE SET
+                    INSERT INTO ModelPricing (Provider, ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source)
+                    VALUES (@provider, @id, @id, @input, @cached, @output, @date, 0, @source)
+                    ON CONFLICT(Provider, ApiModelId) DO UPDATE SET
                         InputPrice = @input,
                         CachedInputPrice = @cached,
                         OutputPrice = @output,
                         LastChecked = @date,
                         IsUserModified = 0,
                         Source = @source";
+                command.Parameters.AddWithValue("@provider", price.ProviderId);
                 command.Parameters.AddWithValue("@id", price.ApiModelId);
                 command.Parameters.AddWithValue("@input", price.InputPrice);
                 command.Parameters.AddWithValue("@cached", price.CachedInputPrice.HasValue ? price.CachedInputPrice.Value : DBNull.Value);
@@ -574,13 +629,14 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             transaction.Commit();
         }
 
-        public void DeletePricing(string apiModelId)
+        public void DeletePricing(string providerId, string apiModelId)
         {
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
             var command = connection.CreateCommand();
-            command.CommandText = "DELETE FROM ModelPricing WHERE ApiModelId = @id";
+            command.CommandText = "DELETE FROM ModelPricing WHERE Provider = @provider AND ApiModelId = @id";
+            command.Parameters.AddWithValue("@provider", providerId);
             command.Parameters.AddWithValue("@id", apiModelId);
 
             command.ExecuteNonQuery();
@@ -593,14 +649,15 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                INSERT INTO ApiCalls (Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, 
+                INSERT INTO ApiCalls (Timestamp, Provider, Model, PromptTokens, CachedTokens, CompletionTokens, 
                                      TotalTokens, Cost, PriceMissing, RequestSummary, FullRequest, FullResponse, Reference1, Reference2)
-                VALUES (@timestamp, @model, @promptTokens, @cachedTokens, @completionTokens, 
+                VALUES (@timestamp, @provider, @model, @promptTokens, @cachedTokens, @completionTokens, 
                        @totalTokens, @cost, @priceMissing, @summary, @request, @response, @ref1, @ref2);
                 SELECT last_insert_rowid();
             ";
 
             command.Parameters.AddWithValue("@timestamp", data.Timestamp.ToString("yyyy-MM-dd HH:mm:ss"));
+            command.Parameters.AddWithValue("@provider", data.ProviderId);
             command.Parameters.AddWithValue("@model", data.Model);
             command.Parameters.AddWithValue("@promptTokens", data.PromptTokens);
             command.Parameters.AddWithValue("@cachedTokens", data.CachedTokens);
@@ -634,7 +691,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, Reference1, Reference2, PriceMissing
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, Reference1, Reference2, PriceMissing, Provider
                 FROM (SELECT * FROM ApiCalls ORDER BY Timestamp DESC, Id DESC LIMIT @limit)
                 ORDER BY Timestamp ASC, Id ASC
             ";
@@ -655,7 +712,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     Cost = reader.GetInt32(11) == 1 ? null : reader.GetDouble(7),
                     RequestSummary = reader.GetString(8),
                     Reference1 = reader.IsDBNull(9) ? "" : reader.GetString(9),
-                    Reference2 = reader.IsDBNull(10) ? "" : reader.GetString(10)
+                    Reference2 = reader.IsDBNull(10) ? "" : reader.GetString(10),
+                    ProviderId = reader.GetString(12)
                 });
             }
 
@@ -669,7 +727,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing, Provider
                 FROM ApiCalls
                 WHERE Id = @id
             ";
@@ -692,7 +750,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     FullRequest = reader.IsDBNull(9) ? "" : reader.GetString(9),
                     FullResponse = reader.IsDBNull(10) ? "" : reader.GetString(10),
                     Reference1 = reader.IsDBNull(11) ? "" : reader.GetString(11),
-                    Reference2 = reader.IsDBNull(12) ? "" : reader.GetString(12)
+                    Reference2 = reader.IsDBNull(12) ? "" : reader.GetString(12),
+                    ProviderId = reader.GetString(14)
                 };
             }
 
@@ -708,7 +767,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing, Provider
                 FROM ApiCalls
                 ORDER BY Timestamp ASC
             ";
@@ -730,7 +789,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     FullRequest = reader.IsDBNull(9) ? "" : reader.GetString(9),
                     FullResponse = reader.IsDBNull(10) ? "" : reader.GetString(10),
                     Reference1 = reader.IsDBNull(11) ? "" : reader.GetString(11),
-                    Reference2 = reader.IsDBNull(12) ? "" : reader.GetString(12)
+                    Reference2 = reader.IsDBNull(12) ? "" : reader.GetString(12),
+                    ProviderId = reader.GetString(14)
                 };
 
                 calls.Add(call);
@@ -751,7 +811,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             connection.Open();
 
             var command = connection.CreateCommand();
-            command.CommandText = "SELECT Id, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens FROM ApiCalls WHERE PriceMissing = 1";
+            command.CommandText = "SELECT Id, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Provider FROM ApiCalls WHERE PriceMissing = 1";
 
             using var reader = command.ExecuteReader();
             while (reader.Read())
@@ -764,7 +824,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     CachedTokens = reader.GetInt32(3),
                     CompletionTokens = reader.GetInt32(4),
                     TotalTokens = reader.GetInt32(5),
-                    Cost = null
+                    Cost = null,
+                    ProviderId = reader.GetString(6)
                 });
             }
 
@@ -894,9 +955,9 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             command.ExecuteNonQuery();
         }
 
-        public void ResetModelToDefault(string apiModelId)
+        public void ResetModelToDefault(string providerId, string apiModelId)
         {
-            var defaultModel = DefaultPricing.Models.FirstOrDefault(m => m.ApiModelId == apiModelId);
+            var defaultModel = DefaultPricing.Find(providerId, apiModelId);
 
             if (defaultModel == null)
                 return; // Not a default model, can't reset
@@ -909,7 +970,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
         UPDATE ModelPricing 
         SET ModelName = @name, InputPrice = @input, CachedInputPrice = @cached, 
             OutputPrice = @output, LastChecked = @date, IsUserModified = 0, Source = NULL
-        WHERE ApiModelId = @id";
+        WHERE Provider = @provider AND ApiModelId = @id";
+            command.Parameters.AddWithValue("@provider", providerId);
             command.Parameters.AddWithValue("@id", defaultModel.ApiModelId);
             command.Parameters.AddWithValue("@name", defaultModel.ModelName);
             command.Parameters.AddWithValue("@input", defaultModel.InputPrice);
@@ -926,6 +988,12 @@ Keep the explanation practical and to the point and DO NOT offer further assista
     {
         public long Id { get; set; }
         public DateTime Timestamp { get; set; }
+
+        /// <summary>
+        /// The Id of the Provider the call went to.
+        /// </summary>
+        public required string ProviderId { get; set; }
+
         public string Model { get; set; } = "";
         public int PromptTokens { get; set; }
         public int CachedTokens { get; set; }
@@ -949,7 +1017,12 @@ Keep the explanation practical and to the point and DO NOT offer further assista
         /// <summary>
         /// Whether the application is installed with a price for the model, so there is one to go back to.
         /// </summary>
-        public bool HasInstalledPrice => DefaultPricing.Models.Any(model => model.ApiModelId == ApiModelId);
+        public bool HasInstalledPrice => DefaultPricing.Find(ProviderId, ApiModelId) != null;
+
+        /// <summary>
+        /// The Id of the Provider the price is for.
+        /// </summary>
+        public required string ProviderId { get; set; }
 
         public string ApiModelId { get; set; } = "";
         public string ModelName { get; set; } = "";

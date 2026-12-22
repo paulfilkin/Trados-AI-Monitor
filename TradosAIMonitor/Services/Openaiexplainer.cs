@@ -147,7 +147,7 @@ namespace TradosAIMonitor
                 }
 
                 // Calculate cost using actual model pricing
-                var apiCost = new PricingManager(_dbManager).CalculateCost(_model, apiPromptTokens, apiCompletionTokens);
+                var apiCost = new PricingManager(_dbManager).CalculateCost(Provider.OpenAI.Id, _model, apiPromptTokens, apiCompletionTokens);
 
                 LogManager.Info("ExplainTokenUsageAsync: Success");
                 LogManager.Info($"ExplainTokenUsageAsync: Extracted content length: {explanationText.Length}");

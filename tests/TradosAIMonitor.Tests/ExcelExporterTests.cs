@@ -19,8 +19,8 @@ namespace TradosAIMonitor.Tests
                 ExcelExporter.Export(
                     new()
                     {
-                        new ApiCallData { Model = "gpt-4o", Cost = 0.25, FullRequest = "Grüße", FullResponse = "short" },
-                        new ApiCallData { Model = "no-such-model", Cost = null, FullRequest = new string('x', 100_000), FullResponse = "" }
+                        new ApiCallData { ProviderId = Provider.OpenAI.Id, Model = "gpt-4o", Cost = 0.25, FullRequest = "Grüße", FullResponse = "short" },
+                        new ApiCallData { ProviderId = Provider.OpenAI.Id, Model = "no-such-model", Cost = null, FullRequest = new string('x', 100_000), FullResponse = "" }
                     },
                     path);
 

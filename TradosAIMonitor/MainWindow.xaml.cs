@@ -543,7 +543,7 @@ namespace TradosAIMonitor
 
                 // Get pricing for the model (the rates are unknown if not found)
                 // Without a cached price, cached tokens are charged at the input price
-                var pricing = _dbManager.GetPricing(selectedCall.Model);
+                var pricing = _dbManager.GetPricing(selectedCall.ProviderId, selectedCall.Model);
                 double? inputRate = pricing?.InputPrice;
                 double? cachedRate = pricing?.CachedInputPrice ?? pricing?.InputPrice;
                 double? outputRate = pricing?.OutputPrice;

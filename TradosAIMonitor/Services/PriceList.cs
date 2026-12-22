@@ -13,7 +13,7 @@ namespace TradosAIMonitor.Services
     /// <summary>
     /// A price from the public list, in US dollars per million tokens.
     /// </summary>
-    public record ListedPrice(string ApiModelId, double InputPrice, double? CachedInputPrice, double OutputPrice);
+    public record ListedPrice(string ProviderId, string ApiModelId, double InputPrice, double? CachedInputPrice, double OutputPrice);
 
     /// <summary>
     /// A difference between the public list and the user's table. Current is null for a model the table does not have.
@@ -105,10 +105,10 @@ namespace TradosAIMonitor.Services
         /// </summary>
         public static List<PriceChange> Compare(IEnumerable<ModelPricingData> table, IEnumerable<ListedPrice> list)
         {
-            var current = table.ToDictionary(pricing => pricing.ApiModelId);
+            var current = table.ToDictionary(pricing => (pricing.ProviderId, pricing.ApiModelId));
 
             return list
-                .Select(listed => new PriceChange(current.GetValueOrDefault(listed.ApiModelId), listed))
+                .Select(listed => new PriceChange(current.GetValueOrDefault((listed.ProviderId, listed.ApiModelId)), listed))
                 .Where(change => change.Current == null || !IsSamePrice(change.Current, change.Listed))
                 .ToList();
         }
@@ -150,7 +150,7 @@ namespace TradosAIMonitor.Services
             if (input is null or 0 || output is null or 0)
                 return null; // The list has no price for it
 
-            return new ListedPrice(entry.Name, input.Value, PerMillion(entry, "cache_read_input_token_cost"), output.Value);
+            return new ListedPrice(Provider.OpenAI.Id, entry.Name, input.Value, PerMillion(entry, "cache_read_input_token_cost"), output.Value);
         }
 
         private static double? PerMillion(JsonProperty entry, string name)

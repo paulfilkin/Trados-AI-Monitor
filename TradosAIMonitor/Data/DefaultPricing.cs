@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
+using TradosAIMonitor.Services;
 
 namespace TradosAIMonitor.Data
 {
     /// <summary>
-    /// The prices the application is installed with, in US dollars per million tokens.
+    /// The prices the application is installed with, in US dollars per million tokens. All of them are OpenAI's.
     /// Standard rates for short inputs, from https://developers.openai.com/api/docs/pricing.
     /// </summary>
     public static class DefaultPricing
@@ -64,6 +66,14 @@ namespace TradosAIMonitor.Data
             // o4 series (reasoning)
             new("o4-mini", "o4-mini", 1.10, 0.275, 4.40, FirstVersion),
         };
+
+        /// <summary>
+        /// Finds the installed price of a provider's model. Null when there is none.
+        /// </summary>
+        public static DefaultModelPricing? Find(string providerId, string apiModelId)
+        {
+            return providerId == Provider.OpenAI.Id ? Models.FirstOrDefault(model => model.ApiModelId == apiModelId) : null;
+        }
     }
 
     /// <param name="AddedIn">The version the model first appeared in, which tells a new model from one the user has deleted.</param>

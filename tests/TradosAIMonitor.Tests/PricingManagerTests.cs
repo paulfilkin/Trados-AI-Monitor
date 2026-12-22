@@ -13,11 +13,12 @@ namespace TradosAIMonitor.Tests
             var call = new ApiCallData
             {
                 Timestamp = new DateTime(2026, 12, 22, 8, 0, 0),
+                ProviderId = Provider.OpenAI.Id,
                 Model = model,
                 PromptTokens = promptTokens,
                 CompletionTokens = completionTokens,
                 TotalTokens = promptTokens + completionTokens,
-                Cost = new PricingManager(database).CalculateCost(model, promptTokens, completionTokens)
+                Cost = new PricingManager(database).CalculateCost(Provider.OpenAI.Id, model, promptTokens, completionTokens)
             };
             database.LogApiCall(call);
             return call.Id;
@@ -25,7 +26,7 @@ namespace TradosAIMonitor.Tests
 
         private static ModelPricingData Price(string model, double input, double output)
         {
-            return new ModelPricingData { ApiModelId = model, ModelName = model, InputPrice = input, OutputPrice = output, LastChecked = DateTime.Today };
+            return new ModelPricingData { ProviderId = Provider.OpenAI.Id, ApiModelId = model, ModelName = model, InputPrice = input, OutputPrice = output, LastChecked = DateTime.Today };
         }
 
         [Fact]
@@ -33,7 +34,7 @@ namespace TradosAIMonitor.Tests
         {
             using var file = new TemporaryDatabase();
 
-            var cost = new PricingManager(file.Open()).CalculateCost("gpt-4o", 1_000_000, 100_000, 400_000);
+            var cost = new PricingManager(file.Open()).CalculateCost(Provider.OpenAI.Id, "gpt-4o", 1_000_000, 100_000, 400_000);
 
             Assert.Equal(0.6 * 2.50 + 0.4 * 1.25 + 0.1 * 10.00, cost!.Value, 6);
         }
@@ -43,7 +44,7 @@ namespace TradosAIMonitor.Tests
         {
             using var file = new TemporaryDatabase();
 
-            Assert.Null(new PricingManager(file.Open()).CalculateCost("no-such-model", 100, 10));
+            Assert.Null(new PricingManager(file.Open()).CalculateCost(Provider.OpenAI.Id, "no-such-model", 100, 10));
         }
 
         [Fact]
@@ -51,7 +52,7 @@ namespace TradosAIMonitor.Tests
         {
             using var file = new TemporaryDatabase();
 
-            Assert.Equal(0.0, new PricingManager(file.Open()).CalculateCost("no-such-model", 0, 0));
+            Assert.Equal(0.0, new PricingManager(file.Open()).CalculateCost(Provider.OpenAI.Id, "no-such-model", 0, 0));
         }
 
         [Theory]
@@ -60,7 +61,7 @@ namespace TradosAIMonitor.Tests
         [InlineData("", false)]
         public void Only_an_installed_model_has_a_price_to_go_back_to(string model, bool expected)
         {
-            Assert.Equal(expected, new ModelPricingData { ApiModelId = model }.HasInstalledPrice);
+            Assert.Equal(expected, new ModelPricingData { ProviderId = Provider.OpenAI.Id, ApiModelId = model }.HasInstalledPrice);
         }
 
         [Fact]
@@ -69,9 +70,9 @@ namespace TradosAIMonitor.Tests
             using var file = new TemporaryDatabase();
             var database = file.Open();
 
-            Assert.Equal("gpt-5.5", database.GetPricing("gpt-5.5-2026-04-23")!.ApiModelId);
-            Assert.Equal("gpt-4o-2024-05-13", database.GetPricing("gpt-4o-2024-05-13")!.ApiModelId);
-            Assert.Null(database.GetPricing("gpt-5.5-other"));
+            Assert.Equal("gpt-5.5", database.GetPricing(Provider.OpenAI.Id, "gpt-5.5-2026-04-23")!.ApiModelId);
+            Assert.Equal("gpt-4o-2024-05-13", database.GetPricing(Provider.OpenAI.Id, "gpt-4o-2024-05-13")!.ApiModelId);
+            Assert.Null(database.GetPricing(Provider.OpenAI.Id, "gpt-5.5-other"));
         }
 
         [Fact]
@@ -81,7 +82,7 @@ namespace TradosAIMonitor.Tests
             var database = file.Open();
             database.UpsertPricing(Price("new-model", 0, 0));
 
-            Assert.Null(database.GetPricing("new-model"));
+            Assert.Null(database.GetPricing(Provider.OpenAI.Id, "new-model"));
         }
 
         [Fact]
@@ -137,13 +138,43 @@ namespace TradosAIMonitor.Tests
         }
 
         [Fact]
+        public void The_same_model_name_has_a_price_for_each_provider()
+        {
+            using var file = new TemporaryDatabase();
+            var database = file.Open();
+            var other = Price("gpt-4o", 7, 7);
+            other.ProviderId = "other";
+            var call = new ApiCallData { ProviderId = "other", Model = "gpt-4o", PromptTokens = 1_000_000, TotalTokens = 1_000_000, Cost = null };
+            database.LogApiCall(call);
+            var pricing = new PricingManager(database);
+            Assert.Null(pricing.CalculateCost("other", "gpt-4o", 1_000_000, 0));
+
+            database.UpsertPricing(other);
+            pricing.PriceRecordedCalls();
+
+            Assert.Equal(7.0, database.GetCallById(call.Id)!.Cost!.Value, 6);
+            Assert.Equal(2.5, pricing.CalculateCost(Provider.OpenAI.Id, "gpt-4o", 1_000_000, 0)!.Value, 6);
+
+            database.DeletePricing("other", "gpt-4o");
+
+            Assert.Null(database.GetPricing("other", "gpt-4o"));
+            Assert.Equal(2.5, database.GetPricing(Provider.OpenAI.Id, "gpt-4o")!.InputPrice);
+        }
+
+        [Fact]
+        public void Only_OpenAI_has_installed_prices()
+        {
+            Assert.False(new ModelPricingData { ProviderId = "other", ApiModelId = "gpt-4o" }.HasInstalledPrice);
+        }
+
+        [Fact]
         public void An_update_adds_new_models_and_leaves_the_users_changes()
         {
             using var file = new TemporaryDatabase();
             var database = file.Open();
             database.UpsertPricing(Price("gpt-4o", 99, 99));
-            database.DeletePricing("gpt-4.1");
-            database.DeletePricing("gpt-5.5");
+            database.DeletePricing(Provider.OpenAI.Id, "gpt-4.1");
+            database.DeletePricing(Provider.OpenAI.Id, "gpt-5.5");
             file.Execute("UPDATE ModelPricing SET InputPrice = 77 WHERE ApiModelId = 'gpt-5'");
             database.SetDefaultPricingVersion(DefaultPricing.FirstVersion);
             Assert.True(database.HasDefaultPricingUpdatesAvailable());
@@ -151,10 +182,10 @@ namespace TradosAIMonitor.Tests
             database.ApplyDefaultPricingUpdates();
 
             Assert.False(database.HasDefaultPricingUpdatesAvailable());
-            Assert.Equal(5.00, database.GetPricing("gpt-5.5")!.InputPrice);
-            Assert.Equal(1.25, database.GetPricing("gpt-5")!.InputPrice);
-            Assert.Equal(99, database.GetPricing("gpt-4o")!.InputPrice);
-            Assert.Null(database.GetPricing("gpt-4.1"));
+            Assert.Equal(5.00, database.GetPricing(Provider.OpenAI.Id, "gpt-5.5")!.InputPrice);
+            Assert.Equal(1.25, database.GetPricing(Provider.OpenAI.Id, "gpt-5")!.InputPrice);
+            Assert.Equal(99, database.GetPricing(Provider.OpenAI.Id, "gpt-4o")!.InputPrice);
+            Assert.Null(database.GetPricing(Provider.OpenAI.Id, "gpt-4.1"));
         }
     }
 }
