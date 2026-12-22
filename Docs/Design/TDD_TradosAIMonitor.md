@@ -256,7 +256,7 @@ OnBeforeTunnelConnect():
 1. `OnRequest()` - Captures request body, stores in `e.UserData`
 2. `OnResponse()` - Retrieves request from `e.UserData`, captures response
 3. Filters for `/chat/completions` endpoint
-4. `ProcessOpenAICall()` - Parses JSON, extracts tokens, calculates cost
+4. `ProcessOpenAICall()` - Reads the call with `ChatCompletion.Read`, calculates cost
 5. `DatabaseManager.LogApiCall()` - Persists to SQLite
 6. `ApiCallLogged` event - Updates UI
 
@@ -275,6 +275,8 @@ OnBeforeTunnelConnect():
   }
 }
 ```
+
+**Streamed Responses:** The usage is read from the last part that has it. OpenAI sends it only when the request sets `stream_options.include_usage`. Without it the call is not recorded, and the log names the model, because it would show as costing nothing.
 
 **Proxy Lifecycle:**
 - `Start()` - Takes snapshot → Configures proxy → Sets Windows proxy → Waits 2s for propagation
