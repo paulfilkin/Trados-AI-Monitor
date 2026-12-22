@@ -151,6 +151,7 @@ TradosAIMonitor/
 │   ├── KeyProtection.cs            # Encrypts the API keys
 │   ├── LogonCleanup.cs             # Registers ProxyCleanup for the next logon
 │   ├── Logmanager.cs               # NLog wrapper
+│   ├── LogText.cs                  # Takes the user's own details out of text for the log
 │   ├── MessageText.cs              # Character sets and JSON formatting
 │   ├── CallExplainer.cs            # Asks the chosen AI to explain a call
 │   ├── ExplainPrompt.cs            # The prompt of Explain, and filling it in
@@ -760,10 +761,9 @@ OnBeforeTunnelConnect:
 **Location:** `%APPDATA%\TradosAIMonitor\logs\`
 
 **Files:**
-- `TradosAIMonitor-{shortdate}.log` (current day)
-- `archive/TradosAIMonitor-{shortdate}.{#}.log` (rolled)
+- `TradosAIMonitor-{shortdate}.log`, one for each day
 
-**Rotation:** Daily, keeps 7 days
+**Rotation:** Daily. Logs older than 7 days are deleted when the application writes to the log (`maxArchiveDays`)
 
 **Log Levels:**
 - Info - Normal operations
@@ -772,6 +772,11 @@ OnBeforeTunnelConnect:
 - Fatal - Critical startup failures
 
 **What stays out of the log:** No text from a request, a response, an explanation or a reference is written, because users send their logs when they ask for support.
+
+**The User's Own Details:** Users send their logs when they ask for support, so these are left out as well.
+- Only requests to an AI provider are logged. The proxy also sees the unencrypted requests of other programs, and their addresses are not written
+- Of the proxy settings the log says only whether a server, exceptions and a configuration script are set (`LogText.Of`). Their addresses can name a company's own servers
+- `LogManager` replaces the user's folder in every message and exception (`LogText.WithoutUserName`), because its name is usually the user's
 
 **API key:** The log says only whether a key is entered. No part of the key and not its length is written, because users send their logs when they ask for support.
 
@@ -1007,7 +1012,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 ```
 
 **Targets:**
-- File: Daily rotation, 7-day retention
+- File: One for each day, deleted after 7 days
 - Console: Debug output (development only)
 
 **Rules:**

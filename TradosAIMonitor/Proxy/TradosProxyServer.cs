@@ -86,7 +86,7 @@ namespace TradosAIMonitor.Proxy
             // Get bypass list from settings
             var settings = _dbManager.GetAppSettings();
             var bypassList = settings.ProxyBypassList;
-            LogManager.Info($"Using proxy bypass list: {bypassList}");
+            LogManager.Info($"Proxy bypass list: {LogText.IsSet(bypassList)}");
 
             // Registered first, so a power cut at any point after this is covered
             LogonCleanup.Register();
@@ -202,8 +202,6 @@ namespace TradosAIMonitor.Proxy
         // Throws if the settings cannot be written, so that Start never reports success without them
         private static void SetSystemProxy(int port, string bypassList)
         {
-            LogManager.Info($"SetSystemProxy called with bypass list: {bypassList}");
-
             // Set Internet Settings (for IE/Edge/some apps)
             using var key = Registry.CurrentUser.OpenSubKey(
                 @"Software\Microsoft\Windows\CurrentVersion\Internet Settings",
@@ -216,7 +214,7 @@ namespace TradosAIMonitor.Proxy
             if (!string.IsNullOrWhiteSpace(bypassList))
             {
                 key.SetValue("ProxyOverride", bypassList);
-                LogManager.Info($"ProxyOverride set to: {bypassList}");
+                LogManager.Info("ProxyOverride set to the bypass list");
             }
 
             LogManager.Info("Internet Settings proxy set");
@@ -243,13 +241,11 @@ namespace TradosAIMonitor.Proxy
         {
             try
             {
-                LogManager.Info($"OnRequest ANY: {e.HttpClient.Request.RequestUri.Host} {e.HttpClient.Request.RequestUri.AbsolutePath}");
-
-                // Only intercept calls to a provider
+                // Only intercept calls to a provider. Other addresses are the user's own business and stay out of the log
                 if (Provider.ForHost(e.HttpClient.Request.RequestUri.Host) is not { } provider)
                     return;
 
-                LogManager.Info($"OnRequest: request to {provider.Name}");
+                LogManager.Info($"OnRequest: request to {provider.Name} {e.HttpClient.Request.RequestUri.AbsolutePath}");
 
                 // Read and store request body for later processing
                 if (e.HttpClient.Request.HasBody)
