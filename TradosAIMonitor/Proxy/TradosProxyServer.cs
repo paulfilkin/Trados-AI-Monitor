@@ -5,7 +5,6 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System.Text.Json;
 using System.Threading.Tasks;
 using Titanium.Web.Proxy;
 using Titanium.Web.Proxy.EventArguments;
@@ -297,72 +296,31 @@ namespace TradosAIMonitor.Proxy
             {
                 LogManager.Info("ProcessOpenAICall started");
 
-                // Parse request
-                var requestDoc = JsonDocument.Parse(requestJson);
-                var requestRoot = requestDoc.RootElement;
+                var call = ChatCompletion.Read(requestJson, responseJson);
 
-                string model = requestRoot.GetProperty("model").GetString() ?? "unknown";
+                LogManager.Info($"Model: {call.Model}");
 
-                LogManager.Info($"Model: {model}");
-
-                // Get a summary of the request (first message content)
-                string requestSummary = "N/A";
-                if (requestRoot.TryGetProperty("messages", out var messages) &&
-                    messages.GetArrayLength() > 0)
+                if (call.Usage == null)
                 {
-                    var firstMessage = messages.EnumerateArray().First();
-                    if (firstMessage.TryGetProperty("content", out var content))
-                    {
-                        string fullContent = content.GetString() ?? "";
-                        requestSummary = fullContent.Length > 100
-                            ? fullContent.Substring(0, 100) + "..."
-                            : fullContent;
-                    }
-                }
-
-                // Parse response
-                var responseDoc = JsonDocument.Parse(responseJson);
-                var responseRoot = responseDoc.RootElement;
-
-                // Extract usage data
-                int promptTokens = 0;
-                int completionTokens = 0;
-                int totalTokens = 0;
-                int cachedTokens = 0;
-
-                if (responseRoot.TryGetProperty("usage", out var usage))
-                {
-                    if (usage.TryGetProperty("prompt_tokens", out var pt))
-                        promptTokens = pt.GetInt32();
-
-                    if (usage.TryGetProperty("completion_tokens", out var ct))
-                        completionTokens = ct.GetInt32();
-
-                    if (usage.TryGetProperty("total_tokens", out var tt))
-                        totalTokens = tt.GetInt32();
-
-                    // Extract cached tokens from prompt_tokens_details
-                    if (usage.TryGetProperty("prompt_tokens_details", out var promptDetails))
-                    {
-                        if (promptDetails.TryGetProperty("cached_tokens", out var cached))
-                            cachedTokens = cached.GetInt32();
-                    }
+                    // Recording it would show it as costing nothing
+                    LogManager.Warn($"A streamed call to '{call.Model}' did not report its usage, so it is not recorded");
+                    return;
                 }
 
                 // Calculate cost (passing cached tokens for proper pricing)
-                double? cost = _pricingManager.CalculateCost(model, promptTokens, completionTokens, cachedTokens);
+                double? cost = _pricingManager.CalculateCost(call.Model, call.Usage.PromptTokens, call.Usage.CompletionTokens, call.Usage.CachedTokens);
 
                 // Create API call data
                 var apiCallData = new ApiCallData
                 {
                     Timestamp = DateTime.Now,
-                    Model = model,
-                    PromptTokens = promptTokens,
-                    CachedTokens = cachedTokens,
-                    CompletionTokens = completionTokens,
-                    TotalTokens = totalTokens,
+                    Model = call.Model,
+                    PromptTokens = call.Usage.PromptTokens,
+                    CachedTokens = call.Usage.CachedTokens,
+                    CompletionTokens = call.Usage.CompletionTokens,
+                    TotalTokens = call.Usage.TotalTokens,
                     Cost = cost,
-                    RequestSummary = requestSummary,
+                    RequestSummary = call.RequestSummary,
                     FullRequest = requestJson,
                     FullResponse = responseJson
                 };
@@ -370,7 +328,7 @@ namespace TradosAIMonitor.Proxy
                 // Log to database
                 await Task.Run(() => _dbManager.LogApiCall(apiCallData));
 
-                LogManager.Info($"Logged to database - Tokens: {totalTokens}, Cost: {(cost.HasValue ? $"${cost:F4}" : "no price")}");
+                LogManager.Info($"Logged to database - Tokens: {call.Usage.TotalTokens}, Cost: {(cost.HasValue ? $"${cost:F4}" : "no price")}");
 
                 // Raise event for UI update
                 ApiCallLogged?.Invoke(this, new ApiCallLoggedEventArgs(apiCallData));
