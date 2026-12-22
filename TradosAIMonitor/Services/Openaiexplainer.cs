@@ -117,7 +117,6 @@ namespace TradosAIMonitor
 
                 var responseJson2 = await response.Content.ReadAsStringAsync();
                 LogManager.Info($"ExplainTokenUsageAsync: Response JSON length: {responseJson2.Length}");
-                LogManager.Info($"ExplainTokenUsageAsync: Response JSON: {responseJson2}");
 
                 var jsonDoc = JsonDocument.Parse(responseJson2);
 

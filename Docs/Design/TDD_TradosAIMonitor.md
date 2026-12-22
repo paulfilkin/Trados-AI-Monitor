@@ -625,6 +625,8 @@ OnBeforeTunnelConnect:
 - Error - Exceptions
 - Fatal - Critical startup failures
 
+**What stays out of the log:** No text from a request, a response, an explanation or a reference is written, because users send their logs when they ask for support.
+
 **Layout:**
 ```
 2025-11-18 14:23:45.1234|INFO|TradosAIMonitor.App|Application starting

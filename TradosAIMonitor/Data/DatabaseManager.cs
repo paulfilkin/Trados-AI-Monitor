@@ -733,8 +733,6 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     Reference2 = reader.IsDBNull(12) ? "" : reader.GetString(12)
                 };
 
-                LogManager.Info($"GetAllCalls: Id={call.Id}, Ref1='{call.Reference1}', Ref2='{call.Reference2}'");
-
                 calls.Add(call);
             }
 
@@ -818,7 +816,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
         public void UpdateReference(long id, string reference1, string reference2)
         {
-            LogManager.Info($"UpdateReference: Id={id}, Ref1='{reference1}', Ref2='{reference2}'");
+            LogManager.Info($"UpdateReference: Id={id}");
 
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
