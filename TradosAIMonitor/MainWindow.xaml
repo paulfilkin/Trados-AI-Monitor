@@ -286,7 +286,7 @@
                             <TextBlock Text="{x:Static res:Strings.Main_Address}"
                                      FontSize="12"
                                      Foreground="{StaticResource TextSecondaryBrush}"/>
-                            <TextBlock x:Name="ProxyAddressText"
+                            <TextBlock x:Name="ProxyAddressText" Style="{StaticResource LeftToRightText}"
                                      Text="{x:Static res:Strings.Main_AddressValue}"
                                      FontSize="12"
                                      FontWeight="SemiBold"
@@ -331,22 +331,22 @@
                     <StackPanel Grid.Column="0" Orientation="Horizontal">
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="{x:Static res:Strings.Main_TotalCalls}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
-                            <TextBlock x:Name="TotalCallsText" Text="0" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                            <TextBlock x:Name="TotalCallsText" Style="{StaticResource LeftToRightText}" Text="0" FontSize="18" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
                         </StackPanel>
 
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="{x:Static res:Strings.Main_TotalTokens}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
-                            <TextBlock x:Name="TotalTokensText" Text="0" FontSize="18" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
+                            <TextBlock x:Name="TotalTokensText" Style="{StaticResource LeftToRightText}" Text="0" FontSize="18" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
                         </StackPanel>
 
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Text="{x:Static res:Strings.Main_TotalCost}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
-                            <TextBlock x:Name="TotalCostText" Text="$0.00" FontSize="18" FontWeight="Bold" Foreground="{StaticResource WarningBrush}"/>
+                            <TextBlock x:Name="TotalCostText" Style="{StaticResource LeftToRightText}" Text="$0.00" FontSize="18" FontWeight="Bold" Foreground="{StaticResource WarningBrush}"/>
                         </StackPanel>
 
                         <StackPanel>
                             <TextBlock Text="{x:Static res:Strings.Main_AvgPerCall}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
-                            <TextBlock x:Name="AvgCostText" Text="$0.00" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="AvgCostText" Style="{StaticResource LeftToRightText}" Text="$0.00" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
                         </StackPanel>
                     </StackPanel>
 
@@ -498,17 +498,17 @@
                                     <DataGridTextColumn Header="Ref 2" 
                                                       Binding="{Binding Reference2, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" 
                                                       Width="80"/>
-                                    <DataGridTextColumn Header="Date/Time" 
+                                    <DataGridTextColumn Header="Date/Time" ElementStyle="{StaticResource LeftToRightCell}" 
                                                       Binding="{Binding Timestamp, StringFormat='dd/MM/yyyy HH:mm:ss'}" 
                                                       Width="130"
                                                       SortMemberPath="Timestamp"/>
-                                    <DataGridTextColumn Header="Model" 
+                                    <DataGridTextColumn Header="Model" ElementStyle="{StaticResource LeftToRightCell}" 
                                                       Binding="{Binding Model}" 
                                                       Width="90"/>
-                                    <DataGridTextColumn Header="Tokens" 
+                                    <DataGridTextColumn Header="Tokens" ElementStyle="{StaticResource LeftToRightCell}" 
                                                       Binding="{Binding TotalTokens}" 
                                                       Width="60"/>
-                                    <DataGridTextColumn Header="Cost" 
+                                    <DataGridTextColumn Header="Cost" ElementStyle="{StaticResource LeftToRightCell}" 
                                                       Binding="{Binding Cost, StringFormat='$0.0000', TargetNullValue={x:Static res:Strings.Main_NoPrice}}" 
                                                       Width="Auto"
                                                       MinWidth="70"/>
@@ -605,7 +605,7 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Main_Time}" FontSize="11" FontWeight="SemiBold" Margin="0,0,6,0"/>
-                                            <TextBlock Grid.Column="1" x:Name="DetailTimeText" Text="-" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="1" x:Name="DetailTimeText" Style="{StaticResource LeftToRightText}" Text="-" FontSize="11" TextTrimming="CharacterEllipsis"/>
                                         </Grid>
 
                                         <Grid Margin="0,0,0,4">
@@ -614,7 +614,7 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Main_Model}" FontSize="11" FontWeight="SemiBold" Margin="0,0,6,0"/>
-                                            <TextBlock Grid.Column="1" x:Name="DetailModelText" Text="-" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="1" x:Name="DetailModelText" Style="{StaticResource LeftToRightText}" Text="-" FontSize="11" TextTrimming="CharacterEllipsis"/>
                                         </Grid>
 
                                         <Grid>
@@ -623,7 +623,7 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Main_Prompt}" FontSize="11" FontWeight="SemiBold" Margin="0,0,6,0"/>
-                                            <TextBlock Grid.Column="1" x:Name="DetailPromptTokensText" Text="-" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="1" x:Name="DetailPromptTokensText" Style="{StaticResource LeftToRightText}" Text="-" FontSize="11" TextTrimming="CharacterEllipsis"/>
                                         </Grid>
 
                                         <Grid Margin="0,0,0,4">
@@ -632,7 +632,7 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Main_Cached}" FontSize="11" FontWeight="SemiBold" Margin="0,0,6,0"/>
-                                            <TextBlock Grid.Column="1" x:Name="DetailCachedTokensText" Text="-" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="1" x:Name="DetailCachedTokensText" Style="{StaticResource LeftToRightText}" Text="-" FontSize="11" TextTrimming="CharacterEllipsis"/>
                                         </Grid>
                                     </StackPanel>
 
@@ -644,7 +644,7 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Main_Completion}" FontSize="11" FontWeight="SemiBold" Margin="0,0,6,0"/>
-                                            <TextBlock Grid.Column="1" x:Name="DetailCompletionTokensText" Text="-" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="1" x:Name="DetailCompletionTokensText" Style="{StaticResource LeftToRightText}" Text="-" FontSize="11" TextTrimming="CharacterEllipsis"/>
                                         </Grid>
 
                                         <Grid Margin="0,0,0,4">
@@ -653,7 +653,7 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Main_Total}" FontSize="11" FontWeight="SemiBold" Margin="0,0,6,0"/>
-                                            <TextBlock Grid.Column="1" x:Name="DetailTotalTokensText" Text="-" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="1" x:Name="DetailTotalTokensText" Style="{StaticResource LeftToRightText}" Text="-" FontSize="11" TextTrimming="CharacterEllipsis"/>
                                         </Grid>
 
                                         <Grid>
@@ -662,7 +662,7 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Main_Cost}" FontSize="11" FontWeight="SemiBold" Margin="0,0,6,0"/>
-                                            <TextBlock Grid.Column="1" x:Name="DetailCostText" Text="-" FontSize="11" Foreground="{StaticResource WarningBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="1" x:Name="DetailCostText" Style="{StaticResource LeftToRightText}" Text="-" FontSize="11" Foreground="{StaticResource WarningBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                         </Grid>
                                     </StackPanel>
                                 </Grid>
@@ -707,6 +707,7 @@
                                           CornerRadius="4">
                                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                                             <TextBox x:Name="RequestTextBox"
+                                                   FlowDirection="LeftToRight"
                                                    TextWrapping="Wrap"
                                                    IsReadOnly="True"
                                                    VerticalScrollBarVisibility="Disabled"
@@ -751,6 +752,7 @@
                                           CornerRadius="4">
                                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                                             <TextBox x:Name="ResponseTextBox"
+                                                   FlowDirection="LeftToRight"
                                                    TextWrapping="Wrap"
                                                    IsReadOnly="True"
                                                    VerticalScrollBarVisibility="Disabled"

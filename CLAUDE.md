@@ -38,7 +38,7 @@ dotnet build "TradosAIMonitor.sln" -warnaserror
 dotnet test "TradosAIMonitor.sln"
 ```
 
-- The tests cover the watchdog's decisions, the main window's size and position, recognising a leftover WinHTTP proxy, the address the proxy listens on, reading the text of a call, repairing calls stored with the wrong characters, prices and the calls that have none, and reading a fetched price list.  Nothing else has tests yet.
+- The tests cover the watchdog's decisions, the main window's size and position, recognising a leftover WinHTTP proxy, the address the proxy listens on, reading the text of a call, repairing calls stored with the wrong characters, prices and the calls that have none, reading a fetched price list, and the direction of each language.  Nothing else has tests yet.
 - The application's project references `Watchdog` and `ProxyCleanup`, so a build or a publish puts both beside it.
 - A single-file publish needs each helper published into the same folder afterwards.  `.github/workflows/release.yml` has the commands.
 - The version is in `TradosAIMonitor/TradosAIMonitor.csproj` and `TradosAIMonitor/TradosAIMonitor.iss`.
@@ -49,6 +49,7 @@ dotnet test "TradosAIMonitor.sln"
 
 ## Things that will catch you out
 
+- A new window sets `FlowDirection = LanguageManager.FlowDirection` in its constructor, and a message uses `LocalMessageBox.Show`.  Without them Arabic and Hebrew are laid out left to right.
 - Starting the application takes a proxy snapshot, and exiting writes it back to the registry.  Start in the window sets the Windows proxy to `127.0.0.1:8888`, which needs no elevation.
 - The WinHTTP proxy is a separate setting that Trados Studio's calls do not use.  The application never sets it, and clears it at startup only when an earlier version left it at `127.0.0.1:8888`.
 - The application's data is in `%APPDATA%\TradosAIMonitor`, shared by a development build and an installed copy.

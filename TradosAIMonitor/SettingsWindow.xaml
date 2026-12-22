@@ -166,7 +166,7 @@
                                LineHeight="20">
                         <Run Text="{x:Static res:Strings.Settings_OpenAIDescription}"/><LineBreak/>
                         <LineBreak/>
-                        <Run Text="{x:Static res:Strings.Settings_PlaceholderInfo}"/><Run FontFamily="Consolas" FontSize="10">{model}, {promptTokens}, {cachedTokens}, {completionTokens}, {totalTokens}</Run><Run Text="{x:Static res:Strings.Settings_PlaceholderList}"/>
+                        <Run Text="{x:Static res:Strings.Settings_PlaceholderInfo}"/><Run FontFamily="Consolas" FontSize="10" FlowDirection="LeftToRight">{model}, {promptTokens}, {cachedTokens}, {completionTokens}, {totalTokens}</Run><Run Text="{x:Static res:Strings.Settings_PlaceholderList}"/>
                     </TextBlock>
                 </StackPanel>
             </Border>
@@ -209,7 +209,7 @@
                                    VerticalAlignment="Center" 
                                    Margin="0,0,8,0"/>
                         <PasswordBox Grid.Column="1"
-                                     x:Name="ApiKeyBox"
+                                     x:Name="ApiKeyBox" FlowDirection="LeftToRight"
                                      Height="28"
                                      Padding="6"
                                      Margin="0,0,16,0"
@@ -238,7 +238,7 @@
                                    VerticalAlignment="Top" 
                                    Margin="0,4,8,0"/>
                         <TextBox Grid.Column="1"
-                                 x:Name="PromptTemplateBox"
+                                 x:Name="PromptTemplateBox" FlowDirection="LeftToRight"
                                  Height="100"
                                  TextWrapping="Wrap"
                                  AcceptsReturn="True"
@@ -267,7 +267,7 @@
                         </StackPanel>
 
                         <TextBox Grid.Row="1"
-                            x:Name="ProxyBypassBox"
+                            x:Name="ProxyBypassBox" FlowDirection="LeftToRight"
                             Height="50"
                             TextWrapping="Wrap"
                             AcceptsReturn="False"
@@ -288,7 +288,7 @@
                   BeginningEdit="PricingGrid_BeginningEdit">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="{x:Static res:Strings.Settings_ApiModelIdColumn}" 
-                        Binding="{Binding ApiModelId}" 
+                        Binding="{Binding ApiModelId}" ElementStyle="{StaticResource LeftToRightCell}" 
                         Width="190"/>
 
                 <DataGridTemplateColumn Header="{x:Static res:Strings.Settings_DisplayNameColumn}" Width="160">
@@ -302,7 +302,7 @@
                                         <Binding Path="IsUserModified"/>
                                     </MultiBinding>
                                 </Border.BorderBrush>
-                                <TextBlock Text="{Binding ModelName}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding ModelName}" Style="{StaticResource LeftToRightText}" VerticalAlignment="Center"/>
                             </Border>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
@@ -398,7 +398,7 @@
                 </DataGridTemplateColumn>
 
                 <DataGridTextColumn Header="{x:Static res:Strings.Settings_LastCheckedColumn}" 
-                        Binding="{Binding LastChecked, StringFormat=yyyy-MM-dd}" 
+                        Binding="{Binding LastChecked, StringFormat=yyyy-MM-dd}" ElementStyle="{StaticResource LeftToRightCell}" 
                         Width="120"
                         IsReadOnly="True"/>
 

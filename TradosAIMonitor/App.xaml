@@ -122,5 +122,17 @@
             <Setter Property="Margin" Value="0,4,0,0"/>
         </Style>
 
+        <!-- Text that reads left to right in every language, such as model names and prices.
+             The alignment follows the window, so the text stays beside its label. -->
+        <Style x:Key="LeftToRightText" TargetType="TextBlock">
+            <Setter Property="FlowDirection" Value="LeftToRight"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+
+        <Style x:Key="LeftToRightCell" TargetType="TextBlock" BasedOn="{x:Static DataGridTextColumn.DefaultElementStyle}">
+            <Setter Property="FlowDirection" Value="LeftToRight"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+
     </Application.Resources>
 </Application>

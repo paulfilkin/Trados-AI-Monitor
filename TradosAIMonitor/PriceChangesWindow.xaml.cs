@@ -19,6 +19,7 @@ namespace TradosAIMonitor
         public PriceChangesWindow(List<PriceChange> changes)
         {
             InitializeComponent();
+            FlowDirection = LanguageManager.FlowDirection;
 
             _changes = changes;
             IntroText.Text = string.Format(Strings.Prices_Intro, PriceList.SourceName);

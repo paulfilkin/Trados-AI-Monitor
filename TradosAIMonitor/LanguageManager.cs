@@ -64,6 +64,13 @@ namespace TradosAIMonitor
         }
 
         /// <summary>
+        /// The direction the windows are laid out in. WPF does not take it from the language, so each window sets it.
+        /// </summary>
+        public static FlowDirection FlowDirection => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft
+            ? FlowDirection.RightToLeft
+            : FlowDirection.LeftToRight;
+
+        /// <summary>
         /// Save language preference to AppData
         /// </summary>
         private static void SaveLanguage(string languageCode)

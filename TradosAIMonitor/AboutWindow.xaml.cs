@@ -12,6 +12,7 @@ namespace TradosAIMonitor
         public AboutWindow()
         {
             InitializeComponent();
+            FlowDirection = LanguageManager.FlowDirection;
             LoadAboutInfo();
         }
 
@@ -42,7 +43,7 @@ namespace TradosAIMonitor
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                LocalMessageBox.Show(
                     string.Format(Strings.About_BrowserError, ex.Message),
                     Strings.About_Error,
                     MessageBoxButton.OK,

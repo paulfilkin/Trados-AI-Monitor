@@ -27,6 +27,7 @@ namespace TradosAIMonitor
         public SettingsWindow(DatabaseManager dbManager)
         {
             InitializeComponent();
+            FlowDirection = LanguageManager.FlowDirection;
 
             // Ensure window appears on a visible screen
             Loaded += SettingsWindow_Loaded;
@@ -68,7 +69,8 @@ namespace TradosAIMonitor
                     WindowStartupLocation = WindowStartupLocation.CenterOwner,
                     Owner = this,
                     ResizeMode = ResizeMode.NoResize,
-                    ShowInTaskbar = false
+                    ShowInTaskbar = false,
+                    FlowDirection = LanguageManager.FlowDirection
                 };
 
                 var grid = new Grid { Margin = new Thickness(20) };
@@ -291,7 +293,7 @@ namespace TradosAIMonitor
         {
             if (PricingGrid.SelectedItem is ModelPricingData selectedModel)
             {
-                var result = MessageBox.Show(
+                var result = LocalMessageBox.Show(
                     string.Format(Strings.Settings_DeleteConfirm, selectedModel.ModelName),
                     Strings.Settings_DeleteTitle,
                     MessageBoxButton.YesNo,
@@ -305,7 +307,7 @@ namespace TradosAIMonitor
             }
             else
             {
-                MessageBox.Show(
+                LocalMessageBox.Show(
                     Strings.Settings_NoSelection,
                     Strings.Settings_NoSelectionTitle,
                     MessageBoxButton.OK,
@@ -330,7 +332,7 @@ namespace TradosAIMonitor
 
                 if (changes.Count == 0)
                 {
-                    MessageBox.Show(Strings.Settings_PricesUpToDate, Strings.Prices_Title, MessageBoxButton.OK, MessageBoxImage.Information);
+                    LocalMessageBox.Show(Strings.Settings_PricesUpToDate, Strings.Prices_Title, MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
 
@@ -347,7 +349,7 @@ namespace TradosAIMonitor
                 LogManager.Error(ex, "Fetching prices failed");
                 if (IsLoaded)
                 {
-                    MessageBox.Show(
+                    LocalMessageBox.Show(
                         string.Format(Strings.Settings_FetchPricesError, ex is InvalidDataException ? Strings.Settings_PriceListUnreadable : ex.Message),
                         Strings.Common_Error,
                         MessageBoxButton.OK,
@@ -362,7 +364,7 @@ namespace TradosAIMonitor
 
         private void ResetToDefaults_Click(object sender, RoutedEventArgs e)
         {
-            var result = MessageBox.Show(
+            var result = LocalMessageBox.Show(
                 Strings.Settings_ResetConfirm,
                 Strings.Settings_ResetConfirmTitle,
                 MessageBoxButton.YesNo,
@@ -374,7 +376,7 @@ namespace TradosAIMonitor
                 LoadPricingData();
                 LoadAppSettings(); // Refresh model dropdown
 
-                MessageBox.Show(
+                LocalMessageBox.Show(
                     Strings.Settings_ResetComplete,
                     Strings.Settings_ResetCompleteTitle,
                     MessageBoxButton.OK,
@@ -505,7 +507,7 @@ namespace TradosAIMonitor
             if (inUse)
             {
                 // After the edit has ended: a message box in the middle of it takes the focus and ends it twice
-                Dispatcher.BeginInvoke(new Action(() => MessageBox.Show(
+                Dispatcher.BeginInvoke(new Action(() => LocalMessageBox.Show(
                     string.Format(Strings.Settings_ModelIdInUse, newId),
                     Strings.Common_Error,
                     MessageBoxButton.OK,

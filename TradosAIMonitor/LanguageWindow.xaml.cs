@@ -11,6 +11,7 @@ namespace TradosAIMonitor
         public LanguageWindow()
         {
             InitializeComponent();
+            FlowDirection = LanguageManager.FlowDirection;
         }
 
         private void SelectLanguage_Click(object sender, RoutedEventArgs e)
@@ -22,14 +23,14 @@ namespace TradosAIMonitor
                 LanguageChanged = true;
 
                 // Show confirmation
-                MessageBox.Show(
+                LocalMessageBox.Show(
                     Strings.Language_Changed,
                     Strings.Language_Success,
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
 
                 // Notify user they need to restart
-                var result = MessageBox.Show(
+                var result = LocalMessageBox.Show(
                     Strings.Language_RestartPrompt,
                     Strings.Language_RestartTitle,
                     MessageBoxButton.YesNo,
