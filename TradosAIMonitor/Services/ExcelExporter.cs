@@ -32,11 +32,12 @@ namespace TradosAIMonitor.Services
                 worksheet.Cell(1, 10).Value = Strings.Export_CacheWriteTokens;
                 worksheet.Cell(1, 11).Value = Strings.Export_ServiceTier;
                 worksheet.Cell(1, 12).Value = Strings.Export_Explanation;
-                worksheet.Cell(1, 13).Value = Strings.Main_Request;
-                worksheet.Cell(1, 14).Value = Strings.Main_Response;
+                worksheet.Cell(1, 13).Value = Strings.Export_Reason;
+                worksheet.Cell(1, 14).Value = Strings.Main_Request;
+                worksheet.Cell(1, 15).Value = Strings.Main_Response;
 
                 // Format header row
-                var headerRange = worksheet.Range(1, 1, 1, 14);
+                var headerRange = worksheet.Range(1, 1, 1, 15);
                 headerRange.Style.Font.Bold = true;
                 headerRange.Style.Fill.BackgroundColor = XLColor.FromArgb(79, 129, 189);
                 headerRange.Style.Font.FontColor = XLColor.White;
@@ -54,14 +55,15 @@ namespace TradosAIMonitor.Services
                     worksheet.Cell(row, 6).Value = call.CompletionTokens;
                     worksheet.Cell(row, 7).Value = call.TotalTokens;
                     // Text is left out when Excel adds the column up
-                    worksheet.Cell(row, 8).Value = call.Cost.HasValue ? call.Cost.Value : Strings.Main_NoPrice;
+                    worksheet.Cell(row, 8).Value = call.IsRefused ? call.RefusedText : call.Cost.HasValue ? call.Cost.Value : Strings.Main_NoPrice;
                     worksheet.Cell(row, 8).Style.NumberFormat.Format = "$0.0000";
                     worksheet.Cell(row, 9).Value = call.CachedTokens;
                     worksheet.Cell(row, 10).Value = call.CacheWriteTokens;
                     worksheet.Cell(row, 11).Value = call.ServiceTier == null ? "" : TierText.Name(call.ServiceTier);
                     worksheet.Cell(row, 12).Value = call.IsExplanation ? Strings.Common_Yes : "";
-                    worksheet.Cell(row, 13).Value = FitCell(call.FullRequest ?? "");
-                    worksheet.Cell(row, 14).Value = FitCell(call.FullResponse ?? "");
+                    worksheet.Cell(row, 13).Value = call.IsRefused ? FitCell(Refusal.ReasonIn(call.FullResponse) ?? "") : "";
+                    worksheet.Cell(row, 14).Value = FitCell(call.FullRequest ?? "");
+                    worksheet.Cell(row, 15).Value = FitCell(call.FullResponse ?? "");
                     row++;
                 }
 
@@ -71,16 +73,18 @@ namespace TradosAIMonitor.Services
                     worksheet.Column(col).AdjustToContents();
                 }
 
-                // Set fixed width for request/response columns
+                // Set fixed width for reason/request/response columns
                 worksheet.Column(13).Width = 50;
                 worksheet.Column(14).Width = 50;
+                worksheet.Column(15).Width = 50;
 
-                // Enable text wrapping for request/response
+                // Enable text wrapping for reason/request/response
                 worksheet.Column(13).Style.Alignment.WrapText = true;
                 worksheet.Column(14).Style.Alignment.WrapText = true;
+                worksheet.Column(15).Style.Alignment.WrapText = true;
 
                 // Set vertical alignment to top for ALL cells (including header)
-                var allCells = worksheet.Range(1, 1, row - 1, 14);
+                var allCells = worksheet.Range(1, 1, row - 1, 15);
                 allCells.Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
 
                 // Freeze header row

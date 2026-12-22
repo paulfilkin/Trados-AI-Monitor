@@ -681,6 +681,25 @@ netsh winhttp reset proxy</value>
   <data name="Export_Explanation" xml:space="preserve">
     <value>شرح</value>
   </data>
+  <data name="Main_Refused" xml:space="preserve">
+    <value>مرفوض</value>
+  </data>
+  <data name="Main_RefusedStatus" xml:space="preserve">
+    <value>مرفوض ({0})&#x200F;</value>
+    <comment>The mark at the end keeps the brackets in place in a cell that runs left to right</comment>
+  </data>
+  <data name="Main_RefusedCalls" xml:space="preserve">
+    <value>الاستدعاءات المرفوضة: {0}. لم تكلّف شيئًا وهي غير مدرجة في المتوسط.</value>
+  </data>
+  <data name="Main_RefusedNotExplained" xml:space="preserve">
+    <value>رفض مزوّد الذكاء الاصطناعي هذا الاستدعاء. لم يستخدم أي رموز، لذا لا يوجد ما يمكن شرحه. تعرض تفاصيل الاستدعاء السبب.</value>
+  </data>
+  <data name="Main_Reason" xml:space="preserve">
+    <value>السبب:</value>
+  </data>
+  <data name="Export_Reason" xml:space="preserve">
+    <value>السبب</value>
+  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>نعم</value>
   </data>

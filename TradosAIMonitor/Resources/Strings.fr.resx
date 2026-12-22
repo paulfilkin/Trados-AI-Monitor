@@ -683,6 +683,24 @@ Vos paramètres de proxy seront rétablis à la fermeture de l’application.</v
   <data name="Export_Explanation" xml:space="preserve">
     <value>Explication</value>
   </data>
+  <data name="Main_Refused" xml:space="preserve">
+    <value>Refusé</value>
+  </data>
+  <data name="Main_RefusedStatus" xml:space="preserve">
+    <value>Refusé ({0})</value>
+  </data>
+  <data name="Main_RefusedCalls" xml:space="preserve">
+    <value>Appels refusés : {0}. Ils ne coûtent rien et ne sont pas inclus dans la moyenne.</value>
+  </data>
+  <data name="Main_RefusedNotExplained" xml:space="preserve">
+    <value>Le fournisseur d’IA a refusé cet appel. Il n’a utilisé aucun jeton, il n’y a donc rien à expliquer. Les détails de l’appel indiquent la raison.</value>
+  </data>
+  <data name="Main_Reason" xml:space="preserve">
+    <value>Raison :</value>
+  </data>
+  <data name="Export_Reason" xml:space="preserve">
+    <value>Raison</value>
+  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Oui</value>
   </data>

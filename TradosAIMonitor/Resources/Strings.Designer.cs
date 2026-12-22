@@ -1668,6 +1668,60 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Refused.
+        /// </summary>
+        public static string Main_Refused {
+            get {
+                return ResourceManager.GetString("Main_Refused", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Refused ({0}).
+        /// </summary>
+        public static string Main_RefusedStatus {
+            get {
+                return ResourceManager.GetString("Main_RefusedStatus", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Refused calls: {0}. They cost nothing and are not in the average..
+        /// </summary>
+        public static string Main_RefusedCalls {
+            get {
+                return ResourceManager.GetString("Main_RefusedCalls", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The AI provider refused this call. It used no tokens, so there is nothing to explain. The call details show the reason..
+        /// </summary>
+        public static string Main_RefusedNotExplained {
+            get {
+                return ResourceManager.GetString("Main_RefusedNotExplained", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reason:.
+        /// </summary>
+        public static string Main_Reason {
+            get {
+                return ResourceManager.GetString("Main_Reason", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reason.
+        /// </summary>
+        public static string Export_Reason {
+            get {
+                return ResourceManager.GetString("Export_Reason", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Yes.
         /// </summary>
         public static string Common_Yes {

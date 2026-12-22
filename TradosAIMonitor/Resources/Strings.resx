@@ -680,6 +680,24 @@ Your proxy settings will be restored when the application closes.</value>
   <data name="Export_Explanation" xml:space="preserve">
     <value>Explanation</value>
   </data>
+  <data name="Main_Refused" xml:space="preserve">
+    <value>Refused</value>
+  </data>
+  <data name="Main_RefusedStatus" xml:space="preserve">
+    <value>Refused ({0})</value>
+  </data>
+  <data name="Main_RefusedCalls" xml:space="preserve">
+    <value>Refused calls: {0}. They cost nothing and are not in the average.</value>
+  </data>
+  <data name="Main_RefusedNotExplained" xml:space="preserve">
+    <value>The AI provider refused this call. It used no tokens, so there is nothing to explain. The call details show the reason.</value>
+  </data>
+  <data name="Main_Reason" xml:space="preserve">
+    <value>Reason:</value>
+  </data>
+  <data name="Export_Reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Yes</value>
   </data>

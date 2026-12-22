@@ -683,6 +683,24 @@ netsh winhttp reset proxy</value>
   <data name="Export_Explanation" xml:space="preserve">
     <value>解释</value>
   </data>
+  <data name="Main_Refused" xml:space="preserve">
+    <value>已拒绝</value>
+  </data>
+  <data name="Main_RefusedStatus" xml:space="preserve">
+    <value>已拒绝 ({0})</value>
+  </data>
+  <data name="Main_RefusedCalls" xml:space="preserve">
+    <value>被拒绝的调用：{0}。这些调用不产生成本，也未计入平均值。</value>
+  </data>
+  <data name="Main_RefusedNotExplained" xml:space="preserve">
+    <value>AI 提供商拒绝了此调用。它未使用任何令牌，因此没有可解释的内容。原因显示在调用详情中。</value>
+  </data>
+  <data name="Main_Reason" xml:space="preserve">
+    <value>原因：</value>
+  </data>
+  <data name="Export_Reason" xml:space="preserve">
+    <value>原因</value>
+  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>是</value>
   </data>

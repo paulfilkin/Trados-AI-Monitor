@@ -683,6 +683,24 @@ netsh winhttp reset proxy</value>
   <data name="Export_Explanation" xml:space="preserve">
     <value>説明</value>
   </data>
+  <data name="Main_Refused" xml:space="preserve">
+    <value>拒否</value>
+  </data>
+  <data name="Main_RefusedStatus" xml:space="preserve">
+    <value>拒否 ({0})</value>
+  </data>
+  <data name="Main_RefusedCalls" xml:space="preserve">
+    <value>拒否された呼び出し: {0}。コストは発生せず、平均には含まれていません。</value>
+  </data>
+  <data name="Main_RefusedNotExplained" xml:space="preserve">
+    <value>AI プロバイダーがこの呼び出しを拒否しました。トークンは使用されていないため、説明する内容はありません。理由は呼び出しの詳細に表示されます。</value>
+  </data>
+  <data name="Main_Reason" xml:space="preserve">
+    <value>理由:</value>
+  </data>
+  <data name="Export_Reason" xml:space="preserve">
+    <value>理由</value>
+  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>はい</value>
   </data>

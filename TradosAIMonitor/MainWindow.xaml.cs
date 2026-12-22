@@ -261,13 +261,13 @@ namespace TradosAIMonitor
 
         private void UpdateStatistics()
         {
-            var (totalCalls, totalTokens, totalCost, callsWithoutPrice) = _dbManager.GetStatistics();
+            var (totalCalls, totalTokens, totalCost, callsWithoutPrice, refusedCalls) = _dbManager.GetStatistics();
 
             TotalCallsText.Text = totalCalls.ToString("N0");
             TotalTokensText.Text = totalTokens.ToString("N0");
 
-            // The total and the average cover only the calls whose cost is known
-            int callsWithCost = totalCalls - callsWithoutPrice;
+            // The total and the average cover only the calls whose cost is known, and a refused call has none
+            int callsWithCost = totalCalls - callsWithoutPrice - refusedCalls;
             bool nothingHasCost = callsWithoutPrice > 0 && callsWithCost == 0;
             TotalCostText.Text = CostText(nothingHasCost ? null : totalCost);
             AvgCostText.Text = CostText(nothingHasCost ? null : callsWithCost > 0 ? totalCost / callsWithCost : 0);
@@ -275,6 +275,9 @@ namespace TradosAIMonitor
             var (explanations, explanationCost) = _dbManager.GetExplanationStatistics();
             ExplanationShareText.Text = string.Format(Strings.Main_ExplanationShare, explanations, CostText(explanationCost));
             ExplanationShareText.Visibility = explanations > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            RefusedCallsText.Text = string.Format(Strings.Main_RefusedCalls, refusedCalls);
+            RefusedCallsText.Visibility = refusedCalls > 0 ? Visibility.Visible : Visibility.Collapsed;
 
             if (callsWithoutPrice > 0)
             {
@@ -439,15 +442,26 @@ namespace TradosAIMonitor
             DetailServiceTierText.Text = callData.ServiceTier == null ? "-" : TierText.Name(callData.ServiceTier);
             DetailCompletionTokensText.Text = string.Format(Strings.Main_TokenCount, callData.CompletionTokens);
             DetailTotalTokensText.Text = string.Format(Strings.Main_TokenCount, callData.TotalTokens);
-            DetailCostText.Text = CostText(callData.Cost);
+            DetailCostText.Text = callData.IsRefused ? callData.RefusedText : CostText(callData.Cost);
+            ShowReason(callData);
 
             // Format and display JSON
             RequestTextBox.Text = FormatJson(callData.FullRequest ?? "");
             ResponseTextBox.Text = FormatJson(callData.FullResponse ?? "");
         }
 
+        private void ShowReason(ApiCallData call)
+        {
+            DetailReasonRow.Visibility = call.IsRefused ? Visibility.Visible : Visibility.Collapsed;
+            var reason = call.IsRefused ? Refusal.ReasonIn(call.FullResponse) : null;
+            // One line, because the default window has little room below it. The tooltip has the whole reason
+            DetailReasonText.Text = reason == null ? "-" : string.Join(" ", reason.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            DetailReasonText.ToolTip = reason;
+        }
+
         private void ClearDetailsPanel()
         {
+            DetailReasonRow.Visibility = Visibility.Collapsed;
             DetailTimeText.Text = "-";
             DetailModelText.Text = "-";
             DetailPromptTokensText.Text = "-";
@@ -514,6 +528,17 @@ namespace TradosAIMonitor
                 }
 
                 var selectedCall = (ApiCallData)ApiCallsDataGrid.SelectedItem;
+
+                // It has no tokens or cost to explain, and the explanation would have to be paid for
+                if (selectedCall.IsRefused)
+                {
+                    LocalMessageBox.Show(
+                        Strings.Main_RefusedNotExplained,
+                        selectedCall.RefusedText,
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                    return;
+                }
 
                 // Get settings
                 var settings = _dbManager.GetAppSettings();

@@ -683,6 +683,24 @@ netsh winhttp reset proxy</value>
   <data name="Export_Explanation" xml:space="preserve">
     <value>설명</value>
   </data>
+  <data name="Main_Refused" xml:space="preserve">
+    <value>거부됨</value>
+  </data>
+  <data name="Main_RefusedStatus" xml:space="preserve">
+    <value>거부됨 ({0})</value>
+  </data>
+  <data name="Main_RefusedCalls" xml:space="preserve">
+    <value>거부된 호출: {0}. 비용이 들지 않으며 평균에 포함되지 않습니다.</value>
+  </data>
+  <data name="Main_RefusedNotExplained" xml:space="preserve">
+    <value>AI 제공업체가 이 호출을 거부했습니다. 토큰을 사용하지 않았으므로 설명할 내용이 없습니다. 이유는 호출 세부 정보에 표시됩니다.</value>
+  </data>
+  <data name="Main_Reason" xml:space="preserve">
+    <value>이유:</value>
+  </data>
+  <data name="Export_Reason" xml:space="preserve">
+    <value>이유</value>
+  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>예</value>
   </data>

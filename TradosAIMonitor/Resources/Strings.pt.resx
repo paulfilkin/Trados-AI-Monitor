@@ -683,6 +683,24 @@ As suas definições de proxy serão repostas quando a aplicação for fechada.<
   <data name="Export_Explanation" xml:space="preserve">
     <value>Explicação</value>
   </data>
+  <data name="Main_Refused" xml:space="preserve">
+    <value>Recusada</value>
+  </data>
+  <data name="Main_RefusedStatus" xml:space="preserve">
+    <value>Recusada ({0})</value>
+  </data>
+  <data name="Main_RefusedCalls" xml:space="preserve">
+    <value>Chamadas recusadas: {0}. Não têm custo e não estão incluídas na média.</value>
+  </data>
+  <data name="Main_RefusedNotExplained" xml:space="preserve">
+    <value>O fornecedor de IA recusou esta chamada. Não utilizou tokens, pelo que não há nada para explicar. Os detalhes da chamada mostram o motivo.</value>
+  </data>
+  <data name="Main_Reason" xml:space="preserve">
+    <value>Motivo:</value>
+  </data>
+  <data name="Export_Reason" xml:space="preserve">
+    <value>Motivo</value>
+  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Sim</value>
   </data>

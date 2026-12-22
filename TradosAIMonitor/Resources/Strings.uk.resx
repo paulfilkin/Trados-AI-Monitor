@@ -683,6 +683,24 @@ netsh winhttp reset proxy</value>
   <data name="Export_Explanation" xml:space="preserve">
     <value>Пояснення</value>
   </data>
+  <data name="Main_Refused" xml:space="preserve">
+    <value>Відхилено</value>
+  </data>
+  <data name="Main_RefusedStatus" xml:space="preserve">
+    <value>Відхилено ({0})</value>
+  </data>
+  <data name="Main_RefusedCalls" xml:space="preserve">
+    <value>Відхилені виклики: {0}. Вони нічого не коштують і не враховані в середньому значенні.</value>
+  </data>
+  <data name="Main_RefusedNotExplained" xml:space="preserve">
+    <value>Постачальник ШІ відхилив цей виклик. Він не використав токенів, тому пояснювати нічого. Причину наведено в деталях виклику.</value>
+  </data>
+  <data name="Main_Reason" xml:space="preserve">
+    <value>Причина:</value>
+  </data>
+  <data name="Export_Reason" xml:space="preserve">
+    <value>Причина</value>
+  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Так</value>
   </data>

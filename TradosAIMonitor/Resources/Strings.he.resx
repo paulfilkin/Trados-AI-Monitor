@@ -683,6 +683,25 @@ netsh winhttp reset proxy</value>
   <data name="Export_Explanation" xml:space="preserve">
     <value>הסבר</value>
   </data>
+  <data name="Main_Refused" xml:space="preserve">
+    <value>נדחתה</value>
+  </data>
+  <data name="Main_RefusedStatus" xml:space="preserve">
+    <value>נדחתה ({0})&#x200F;</value>
+    <comment>The mark at the end keeps the brackets in place in a cell that runs left to right</comment>
+  </data>
+  <data name="Main_RefusedCalls" xml:space="preserve">
+    <value>קריאות שנדחו: {0}. הן אינן עולות דבר ואינן נכללות בממוצע.</value>
+  </data>
+  <data name="Main_RefusedNotExplained" xml:space="preserve">
+    <value>ספק הבינה המלאכותית דחה את הקריאה הזו. היא לא השתמשה בטוקנים, ולכן אין מה להסביר. הסיבה מופיעה בפרטי הקריאה.</value>
+  </data>
+  <data name="Main_Reason" xml:space="preserve">
+    <value>סיבה:</value>
+  </data>
+  <data name="Export_Reason" xml:space="preserve">
+    <value>סיבה</value>
+  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>כן</value>
   </data>

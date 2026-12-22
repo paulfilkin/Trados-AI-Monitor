@@ -28,6 +28,22 @@ namespace TradosAIMonitor.Services
                 ReadUsageOf(responseText, format));
         }
 
+        /// <summary>
+        /// Reads a call that the provider refused. It used nothing, and its response can be empty or a web page, so only the request is read.
+        /// </summary>
+        public static ChatCompletion ReadRefused(string requestText, CallFormat format)
+        {
+            using var request = JsonDocument.Parse(requestText);
+            var root = request.RootElement;
+
+            var model = root.GetProperty("model").GetString() ?? "unknown";
+
+            return new ChatCompletion(
+                format == CallFormat.GoogleChatCompletions ? GeminiModel.Of(model, Enumerable.Empty<string>()) : model,
+                SummaryOf(root),
+                new TokenUsage(0, 0, 0, 0));
+        }
+
         private static TokenUsage? ReadUsageOf(string responseText, CallFormat format)
         {
             if (format == CallFormat.Responses)

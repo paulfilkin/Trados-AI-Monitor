@@ -318,7 +318,16 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
+
+                    <!-- Shown when the provider refused some calls -->
+                    <TextBlock x:Name="RefusedCallsText"
+                             Grid.Row="3"
+                             Grid.ColumnSpan="2"
+                             Style="{StaticResource HelperText}"
+                             Margin="0,10,0,0"
+                             Visibility="Collapsed"/>
 
                     <!-- Shown when Explain has been used -->
                     <TextBlock x:Name="ExplanationShareText"
@@ -521,7 +530,8 @@
                                                       Width="Auto"
                                                       MinWidth="50"/>
                                     <DataGridTextColumn Header="{x:Static res:Strings.Main_CostColumn}" ElementStyle="{StaticResource LeftToRightCell}" 
-                                                      Binding="{Binding Cost, StringFormat='$0.0000', TargetNullValue={x:Static res:Strings.Main_NoPrice}}" 
+                                                      Binding="{Binding CostText, Mode=OneWay}"
+                                                      SortMemberPath="Cost"
                                                       Width="Auto"
                                                       MinWidth="60"/>
                                 </DataGrid.Columns>
@@ -608,6 +618,20 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Why the provider refused the call. The response below has all of it -->
+                                    <Grid x:Name="DetailReasonRow" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,4,0,0" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Main_Reason}" FontSize="11" FontWeight="SemiBold" Margin="0,0,6,0"/>
+                                        <TextBlock Grid.Column="1" x:Name="DetailReasonText" Style="{StaticResource LeftToRightText}" Text="-" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                    </Grid>
 
                                     <!-- Left Column -->
                                     <StackPanel Grid.Column="0" Margin="0,0,8,0">
