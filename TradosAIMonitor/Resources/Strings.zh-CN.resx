@@ -558,4 +558,54 @@ netsh winhttp reset proxy</value>
   <data name="Settings_ModelIdInUse" xml:space="preserve">
     <value>模型 ID“{0}”已在表中。</value>
   </data>
+  <data name="Settings_FetchPrices" xml:space="preserve">
+    <value>获取价格</value>
+  </data>
+  <data name="Settings_FetchPricesTooltip" xml:space="preserve">
+    <value>从 GitHub 上的 {0} 价格列表获取当前价格。不会发送有关您或您的调用的任何信息。</value>
+  </data>
+  <data name="Settings_FetchPricesError" xml:space="preserve">
+    <value>无法获取价格，因此未做任何更改。
+
+{0}</value>
+  </data>
+  <data name="Settings_PriceListUnreadable" xml:space="preserve">
+    <value>无法读取价格列表，或其中包含无法使用的价格。</value>
+  </data>
+  <data name="Settings_PricesUpToDate" xml:space="preserve">
+    <value>表中的价格已是最新。</value>
+  </data>
+  <data name="Settings_SourceColumn" xml:space="preserve">
+    <value>来源</value>
+  </data>
+  <data name="Settings_SourceInstalled" xml:space="preserve">
+    <value>已安装</value>
+  </data>
+  <data name="Settings_SourceUser" xml:space="preserve">
+    <value>由您输入</value>
+  </data>
+  <data name="Prices_Title" xml:space="preserve">
+    <value>价格更改</value>
+  </data>
+  <data name="Prices_Intro" xml:space="preserve">
+    <value>这些价格来自 {0} 价格列表，单位为美元/百万 token：输入 / 缓存输入 / 输出。请勾选要更新的模型。已记录的成本不会改变。</value>
+  </data>
+  <data name="Prices_CurrentColumn" xml:space="preserve">
+    <value>当前</value>
+  </data>
+  <data name="Prices_NewColumn" xml:space="preserve">
+    <value>新</value>
+  </data>
+  <data name="Prices_NoteColumn" xml:space="preserve">
+    <value>备注</value>
+  </data>
+  <data name="Prices_NoteNew" xml:space="preserve">
+    <value>新模型</value>
+  </data>
+  <data name="Prices_NoteEdited" xml:space="preserve">
+    <value>由您编辑</value>
+  </data>
+  <data name="Prices_Apply" xml:space="preserve">
+    <value>更新</value>
+  </data>
 </root>

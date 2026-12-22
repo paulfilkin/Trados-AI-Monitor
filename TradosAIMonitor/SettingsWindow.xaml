@@ -4,7 +4,7 @@
         xmlns:res="clr-namespace:TradosAIMonitor.Resources"
         xmlns:local="clr-namespace:TradosAIMonitor"
         Title="{x:Static res:Strings.Settings_Title}" 
-        Height="820" Width="1100"
+        Height="820" Width="1280"
         MinWidth="1000"
         WindowStartupLocation="CenterScreen"
         Background="#F5F5F5">
@@ -13,6 +13,7 @@
         <!-- Converter for nullable double that allows empty strings -->
         <local:NullableDoubleConverter x:Key="NullableDoubleConverter"/>
         <local:CellModifiedConverter x:Key="CellModifiedConverter"/>
+        <local:PriceSourceConverter x:Key="PriceSourceConverter"/>
 
         <Style TargetType="DataGrid">
             <Setter Property="Background" Value="White"/>
@@ -288,9 +289,9 @@
             <DataGrid.Columns>
                 <DataGridTextColumn Header="{x:Static res:Strings.Settings_ApiModelIdColumn}" 
                         Binding="{Binding ApiModelId}" 
-                        Width="140"/>
+                        Width="190"/>
 
-                <DataGridTemplateColumn Header="{x:Static res:Strings.Settings_DisplayNameColumn}" Width="140">
+                <DataGridTemplateColumn Header="{x:Static res:Strings.Settings_DisplayNameColumn}" Width="160">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <Border Padding="4,2" BorderThickness="1" Margin="1">
@@ -298,6 +299,7 @@
                                     <MultiBinding Converter="{StaticResource CellModifiedConverter}" ConverterParameter="ModelName">
                                         <Binding Path="ModelName"/>
                                         <Binding Path="ApiModelId"/>
+                                        <Binding Path="IsUserModified"/>
                                     </MultiBinding>
                                 </Border.BorderBrush>
                                 <TextBlock Text="{Binding ModelName}" VerticalAlignment="Center"/>
@@ -320,6 +322,7 @@
                                     <MultiBinding Converter="{StaticResource CellModifiedConverter}" ConverterParameter="InputPrice">
                                         <Binding Path="InputPrice"/>
                                         <Binding Path="ApiModelId"/>
+                                        <Binding Path="IsUserModified"/>
                                     </MultiBinding>
                                 </Border.BorderBrush>
                                 <TextBlock Text="{Binding InputPrice, StringFormat=F3}" VerticalAlignment="Center"/>
@@ -342,6 +345,7 @@
                                     <MultiBinding Converter="{StaticResource CellModifiedConverter}" ConverterParameter="CachedInputPrice">
                                         <Binding Path="CachedInputPrice"/>
                                         <Binding Path="ApiModelId"/>
+                                        <Binding Path="IsUserModified"/>
                                     </MultiBinding>
                                 </Border.BorderBrush>
                                 <TextBlock VerticalAlignment="Center">
@@ -378,6 +382,7 @@
                                     <MultiBinding Converter="{StaticResource CellModifiedConverter}" ConverterParameter="OutputPrice">
                                         <Binding Path="OutputPrice"/>
                                         <Binding Path="ApiModelId"/>
+                                        <Binding Path="IsUserModified"/>
                                     </MultiBinding>
                                 </Border.BorderBrush>
                                 <TextBlock Text="{Binding OutputPrice, StringFormat=F3}" VerticalAlignment="Center"/>
@@ -394,6 +399,11 @@
 
                 <DataGridTextColumn Header="{x:Static res:Strings.Settings_LastCheckedColumn}" 
                         Binding="{Binding LastChecked, StringFormat=yyyy-MM-dd}" 
+                        Width="120"
+                        IsReadOnly="True"/>
+
+                <DataGridTextColumn Header="{x:Static res:Strings.Settings_SourceColumn}"
+                        Binding="{Binding Converter={StaticResource PriceSourceConverter}, Mode=OneWay}"
                         Width="120"
                         IsReadOnly="True"/>
 
@@ -439,6 +449,9 @@
             <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left">
                 <Button Content="{x:Static res:Strings.Settings_AddNewModel}" Click="AddModel_Click"/>
                 <Button Content="{x:Static res:Strings.Settings_DeleteSelected}" Click="DeleteModel_Click"/>
+                <Button x:Name="FetchPricesButton"
+                        Content="{x:Static res:Strings.Settings_FetchPrices}"
+                        Click="FetchPrices_Click"/>
                 <Button Content="{x:Static res:Strings.Settings_ResetToDefaults}" 
                         Click="ResetToDefaults_Click" 
                         Style="{StaticResource WarningButtonStyle}"/>

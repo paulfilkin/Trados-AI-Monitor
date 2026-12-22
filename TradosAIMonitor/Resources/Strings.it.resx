@@ -558,4 +558,54 @@ netsh winhttp reset proxy</value>
   <data name="Settings_ModelIdInUse" xml:space="preserve">
     <value>L'ID modello "{0}" è già presente nella tabella.</value>
   </data>
+  <data name="Settings_FetchPrices" xml:space="preserve">
+    <value>Recupera prezzi</value>
+  </data>
+  <data name="Settings_FetchPricesTooltip" xml:space="preserve">
+    <value>Recupera i prezzi attuali dal listino {0} su GitHub. Non viene inviato alcun dato sull'utente o sulle chiamate.</value>
+  </data>
+  <data name="Settings_FetchPricesError" xml:space="preserve">
+    <value>Non è stato possibile recuperare i prezzi, quindi non è stato modificato nulla.
+
+{0}</value>
+  </data>
+  <data name="Settings_PriceListUnreadable" xml:space="preserve">
+    <value>Il listino non può essere letto o contiene un prezzo non utilizzabile.</value>
+  </data>
+  <data name="Settings_PricesUpToDate" xml:space="preserve">
+    <value>I prezzi nella tabella sono aggiornati.</value>
+  </data>
+  <data name="Settings_SourceColumn" xml:space="preserve">
+    <value>Origine</value>
+  </data>
+  <data name="Settings_SourceInstalled" xml:space="preserve">
+    <value>Installato</value>
+  </data>
+  <data name="Settings_SourceUser" xml:space="preserve">
+    <value>Inserito dall'utente</value>
+  </data>
+  <data name="Prices_Title" xml:space="preserve">
+    <value>Modifiche ai prezzi</value>
+  </data>
+  <data name="Prices_Intro" xml:space="preserve">
+    <value>Questi prezzi provengono dal listino {0}. Sono in dollari USA per milione di token: input / input in cache / output. Selezionare i modelli da aggiornare. I costi già registrati non cambiano.</value>
+  </data>
+  <data name="Prices_CurrentColumn" xml:space="preserve">
+    <value>Attuale</value>
+  </data>
+  <data name="Prices_NewColumn" xml:space="preserve">
+    <value>Nuovo</value>
+  </data>
+  <data name="Prices_NoteColumn" xml:space="preserve">
+    <value>Nota</value>
+  </data>
+  <data name="Prices_NoteNew" xml:space="preserve">
+    <value>Nuovo modello</value>
+  </data>
+  <data name="Prices_NoteEdited" xml:space="preserve">
+    <value>Modificato dall'utente</value>
+  </data>
+  <data name="Prices_Apply" xml:space="preserve">
+    <value>Aggiorna</value>
+  </data>
 </root>

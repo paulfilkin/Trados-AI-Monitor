@@ -558,4 +558,54 @@ netsh winhttp reset proxy</value>
   <data name="Settings_ModelIdInUse" xml:space="preserve">
     <value>Ідентифікатор моделі «{0}» уже є в таблиці.</value>
   </data>
+  <data name="Settings_FetchPrices" xml:space="preserve">
+    <value>Отримати ціни</value>
+  </data>
+  <data name="Settings_FetchPricesTooltip" xml:space="preserve">
+    <value>Отримує поточні ціни з прайс-листа {0} на GitHub. Жодні дані про вас або ваші виклики не надсилаються.</value>
+  </data>
+  <data name="Settings_FetchPricesError" xml:space="preserve">
+    <value>Не вдалося отримати ціни, тому нічого не змінено.
+
+{0}</value>
+  </data>
+  <data name="Settings_PriceListUnreadable" xml:space="preserve">
+    <value>Прайс-лист не вдалося прочитати, або він містить непридатну ціну.</value>
+  </data>
+  <data name="Settings_PricesUpToDate" xml:space="preserve">
+    <value>Ціни в таблиці актуальні.</value>
+  </data>
+  <data name="Settings_SourceColumn" xml:space="preserve">
+    <value>Джерело</value>
+  </data>
+  <data name="Settings_SourceInstalled" xml:space="preserve">
+    <value>Встановлено</value>
+  </data>
+  <data name="Settings_SourceUser" xml:space="preserve">
+    <value>Введено вами</value>
+  </data>
+  <data name="Prices_Title" xml:space="preserve">
+    <value>Зміни цін</value>
+  </data>
+  <data name="Prices_Intro" xml:space="preserve">
+    <value>Ці ціни взято з прайс-листа {0}. Вони вказані в доларах США за мільйон токенів: вхідні / кешовані вхідні / вихідні. Позначте моделі, які потрібно оновити. Уже записані витрати не змінюються.</value>
+  </data>
+  <data name="Prices_CurrentColumn" xml:space="preserve">
+    <value>Поточна</value>
+  </data>
+  <data name="Prices_NewColumn" xml:space="preserve">
+    <value>Нова</value>
+  </data>
+  <data name="Prices_NoteColumn" xml:space="preserve">
+    <value>Примітка</value>
+  </data>
+  <data name="Prices_NoteNew" xml:space="preserve">
+    <value>Нова модель</value>
+  </data>
+  <data name="Prices_NoteEdited" xml:space="preserve">
+    <value>Змінено вами</value>
+  </data>
+  <data name="Prices_Apply" xml:space="preserve">
+    <value>Оновити</value>
+  </data>
 </root>

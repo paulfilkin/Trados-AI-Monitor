@@ -555,4 +555,54 @@ netsh winhttp reset proxy</value>
   <data name="Settings_ModelIdInUse" xml:space="preserve">
     <value>The model ID '{0}' is already in the table.</value>
   </data>
+  <data name="Settings_FetchPrices" xml:space="preserve">
+    <value>Fetch Prices</value>
+  </data>
+  <data name="Settings_FetchPricesTooltip" xml:space="preserve">
+    <value>Fetches current prices from the {0} price list on GitHub. Nothing about you or your calls is sent.</value>
+  </data>
+  <data name="Settings_FetchPricesError" xml:space="preserve">
+    <value>The prices could not be fetched, so nothing has been changed.
+
+{0}</value>
+  </data>
+  <data name="Settings_PriceListUnreadable" xml:space="preserve">
+    <value>The price list could not be read, or has a price that cannot be used.</value>
+  </data>
+  <data name="Settings_PricesUpToDate" xml:space="preserve">
+    <value>The prices in the table are up to date.</value>
+  </data>
+  <data name="Settings_SourceColumn" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Settings_SourceInstalled" xml:space="preserve">
+    <value>Installed</value>
+  </data>
+  <data name="Settings_SourceUser" xml:space="preserve">
+    <value>Entered by you</value>
+  </data>
+  <data name="Prices_Title" xml:space="preserve">
+    <value>Price Changes</value>
+  </data>
+  <data name="Prices_Intro" xml:space="preserve">
+    <value>These prices are from the {0} price list. They are in US dollars per million tokens: input / cached input / output. Tick the models to update. Costs already recorded do not change.</value>
+  </data>
+  <data name="Prices_CurrentColumn" xml:space="preserve">
+    <value>Current</value>
+  </data>
+  <data name="Prices_NewColumn" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Prices_NoteColumn" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Prices_NoteNew" xml:space="preserve">
+    <value>New model</value>
+  </data>
+  <data name="Prices_NoteEdited" xml:space="preserve">
+    <value>Edited by you</value>
+  </data>
+  <data name="Prices_Apply" xml:space="preserve">
+    <value>Update</value>
+  </data>
 </root>

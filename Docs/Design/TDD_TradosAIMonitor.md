@@ -315,7 +315,9 @@ CREATE TABLE ModelPricing (
     InputPrice REAL NOT NULL,           -- Per million tokens
     CachedInputPrice REAL,              -- Per million tokens (50% discount)
     OutputPrice REAL NOT NULL,          -- Per million tokens
-    LastChecked TEXT NOT NULL
+    LastChecked TEXT NOT NULL,
+    IsUserModified INTEGER DEFAULT 0,
+    Source TEXT                         -- The public list a fetched price came from
 );
 
 CREATE TABLE AppSettings (
@@ -331,6 +333,15 @@ CREATE TABLE AppSettings (
 **Default Pricing:** `DefaultPricing.cs` holds the prices the application is installed with, and their version. When a newer version has more or different prices, Settings offers to update the table. Models new since the user's version are added, prices the user has edited are kept, and models the user has deleted stay deleted.
 
 **Finding a Price:** `GetPricing()` looks for the exact model name, then for the name without a trailing date (`gpt-5.5-2026-04-23`, then `gpt-5.5`). A model with both prices at zero counts as having no price, because a new row in Settings starts at zero.
+
+**Fetching Prices:** "Fetch Prices" in Settings downloads the LiteLLM price list from GitHub (`PriceList.cs`), and only when it is clicked. The request carries nothing about the user.
+- Only OpenAI models in chat mode are read, because only chat completions are recorded. Models with audio prices are left out, and so is a dated name that costs the same as the name without the date
+- If one of those prices cannot be used, nothing is changed. The list has to hold numbers from 0 to 10,000 dollars per million tokens
+- `PriceChangesWindow` shows the models that are new or have a different price. Prices the user has edited start unticked. Nothing is saved until the user clicks Update, and then all of it is saved or none
+- `ModelPricing.Source` holds "LiteLLM" for a fetched price. It is empty for an installed price and for one the user entered, which `IsUserModified` tells apart
+- An update of the installed prices leaves a price alone if it was fetched after they were checked
+
+The calculation uses the standard rate for short inputs. Higher rates for long inputs, charges for writing to the cache, and service tiers are not covered.
 
 **Calls Without a Price:** The cost is null in the application and `PriceMissing` is 1 in the database, where `Cost` holds 0. The list, the details and the Excel export show "No price", and the total and the average leave the call out. `PricingManager.PriceRecordedCalls()` gives these calls a cost once their model has a price. It runs at startup and when Settings closes. A call that already has a cost is never changed.
 
@@ -793,6 +804,11 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 - Endpoint: `https://api.openai.com/v1/chat/completions`
 - Used for "Explain" feature
 - Requires user-provided API key
+- Not required for core functionality
+
+**LiteLLM Price List:**
+- Address: `https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json` (MIT licence)
+- Downloaded only when the user clicks "Fetch Prices" in Settings
 - Not required for core functionality
 
 ---
