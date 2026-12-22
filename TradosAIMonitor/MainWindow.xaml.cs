@@ -66,7 +66,7 @@ namespace TradosAIMonitor
                 StatsCard.Visibility = Visibility.Collapsed;
 
                 // Update button to show collapse icon
-                ExpandButton.ToolTip = "Exit full screen";
+                ExpandButton.ToolTip = Strings.Main_CollapseTooltip;
                 ExpandButton.Content = new TextBlock
                 {
                     Text = "✕",
@@ -81,7 +81,7 @@ namespace TradosAIMonitor
                 StatsCard.Visibility = Visibility.Visible;
 
                 // Update button to show expand icon
-                ExpandButton.ToolTip = "Expand to full screen";
+                ExpandButton.ToolTip = Strings.Main_ExpandTooltip;
                 ExpandButton.Content = new TextBlock
                 {
                     Text = "⛶",
@@ -427,10 +427,10 @@ namespace TradosAIMonitor
             // Update metadata
             DetailTimeText.Text = callData.Timestamp.ToString("yyyy-MM-dd HH:mm:ss");
             DetailModelText.Text = callData.Model;
-            DetailPromptTokensText.Text = $"{callData.PromptTokens:N0} tokens";
-            DetailCachedTokensText.Text = $"{callData.CachedTokens:N0} tokens";
-            DetailCompletionTokensText.Text = $"{callData.CompletionTokens:N0} tokens";
-            DetailTotalTokensText.Text = $"{callData.TotalTokens:N0} tokens";
+            DetailPromptTokensText.Text = string.Format(Strings.Main_TokenCount, callData.PromptTokens);
+            DetailCachedTokensText.Text = string.Format(Strings.Main_TokenCount, callData.CachedTokens);
+            DetailCompletionTokensText.Text = string.Format(Strings.Main_TokenCount, callData.CompletionTokens);
+            DetailTotalTokensText.Text = string.Format(Strings.Main_TokenCount, callData.TotalTokens);
             DetailCostText.Text = CostText(callData.Cost);
 
             // Format and display JSON
@@ -461,15 +461,15 @@ namespace TradosAIMonitor
 
         private void CopyRequestButton_Click(object sender, RoutedEventArgs e)
         {
-            CopyToClipboard(RequestTextBox.Text, "Request");
+            CopyToClipboard(RequestTextBox.Text);
         }
 
         private void CopyResponseButton_Click(object sender, RoutedEventArgs e)
         {
-            CopyToClipboard(ResponseTextBox.Text, "Response");
+            CopyToClipboard(ResponseTextBox.Text);
         }
 
-        private void CopyToClipboard(string text, string dataType)
+        private void CopyToClipboard(string text)
         {
             try
             {
@@ -481,8 +481,8 @@ namespace TradosAIMonitor
             catch (Exception ex)
             {
                 LocalMessageBox.Show(
-                    $"Failed to copy {dataType}:\n\n{ex.Message}",
-                    "Copy Error",
+                    string.Format(Strings.Main_CopyError, ex.Message),
+                    Strings.Common_Error,
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
@@ -554,7 +554,7 @@ namespace TradosAIMonitor
                 }
 
                 // Create and configure window
-                var loadingWindow = new ExplanationWindow("Generating explanation...\n\nThis may take a few moments.");
+                var loadingWindow = new ExplanationWindow(Strings.Explanation_Generating);
                 loadingWindow.Owner = this;
 
                 // Start API call when window is loaded
@@ -589,7 +589,12 @@ namespace TradosAIMonitor
                         if (result.TotalTokens > 0)
                         {
                             loadingWindow.CostSummaryTextBlock.Text =
-                                $"Explanation used {result.TotalTokens:N0} tokens ({result.PromptTokens:N0} input + {result.CompletionTokens:N0} output) • Cost: {(result.Cost.HasValue ? $"${result.Cost:F5}" : Strings.Main_NoPrice)}";
+                                string.Format(
+                                    Strings.Explanation_Usage,
+                                    result.TotalTokens,
+                                    result.PromptTokens,
+                                    result.CompletionTokens,
+                                    result.Cost.HasValue ? $"${result.Cost:F5}" : Strings.Main_NoPrice);
                         }
 
                         // Force the ScrollViewer to update
@@ -604,8 +609,8 @@ namespace TradosAIMonitor
                     }
                     catch (Exception apiEx)
                     {
-                        LogManager.Info($"MainWindow API Error: {apiEx.Message}");
-                        loadingWindow.ExplanationTextBox.Text = $"Error calling OpenAI API:\n\n{apiEx.Message}\n\nStack trace:\n{apiEx.StackTrace}";
+                        LogManager.Error(apiEx, "MainWindow: Explain failed");
+                        loadingWindow.ExplanationTextBox.Text = string.Format(Strings.Explanation_Error, apiEx.Message);
                     }
                 };
 
@@ -617,8 +622,8 @@ namespace TradosAIMonitor
             catch (Exception ex)
             {
                 LocalMessageBox.Show(
-                    $"Error generating explanation:\n\n{ex.Message}",
-                    "Error",
+                    string.Format(Strings.Explanation_Error, ex.Message),
+                    Strings.Common_Error,
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
@@ -644,19 +649,6 @@ namespace TradosAIMonitor
             // Refresh data after settings change in case costs need recalculating
             LoadRecentCalls();
             UpdateStatistics();
-        }
-
-        private void ChangeLanguage_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is MenuItem menuItem && menuItem.Tag is string languageCode)
-            {
-                LanguageManager.SetLanguage(languageCode);
-                LocalMessageBox.Show(
-                    "Language changed. Please restart the application for all changes to take effect.",
-                    "Language Changed",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-            }
         }
 
         private void LanguageMenuItem_Click(object sender, RoutedEventArgs e)
@@ -734,7 +726,7 @@ namespace TradosAIMonitor
             {
                 var saveDialog = new Microsoft.Win32.SaveFileDialog
                 {
-                    Filter = "Excel files (*.xlsx)|*.xlsx|All files (*.*)|*.*",
+                    Filter = $"{Strings.Export_ExcelFiles} (*.xlsx)|*.xlsx|{Strings.Export_AllFiles} (*.*)|*.*",
                     FileName = $"TradosAI_Export_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx",
                     DefaultExt = ".xlsx"
                 };
@@ -747,8 +739,8 @@ namespace TradosAIMonitor
                     ExcelExporter.Export(allCalls, saveDialog.FileName);
 
                     LocalMessageBox.Show(
-                        $"Exported {allCalls.Count} calls to:\n{saveDialog.FileName}",
-                        "Export Complete",
+                        string.Format(Strings.Export_Complete, allCalls.Count, saveDialog.FileName),
+                        Strings.Export_CompleteTitle,
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
                 }
@@ -756,8 +748,8 @@ namespace TradosAIMonitor
             catch (Exception ex)
             {
                 LocalMessageBox.Show(
-                    $"Export failed:\n\n{ex.Message}",
-                    "Export Error",
+                    string.Format(Strings.Export_Error, ex.Message),
+                    Strings.Common_Error,
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
@@ -766,8 +758,8 @@ namespace TradosAIMonitor
         private void ResetButton_Click(object sender, RoutedEventArgs e)
         {
             var result = LocalMessageBox.Show(
-                "Are you sure? This will permanently delete all call history and statistics.",
-                "Reset Confirmation",
+                Strings.Main_ResetConfirm,
+                Strings.Main_ResetConfirmTitle,
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
 
@@ -782,8 +774,8 @@ namespace TradosAIMonitor
                 ClearDetailsPanel();
 
                 LocalMessageBox.Show(
-                    "All data has been reset.",
-                    "Reset Complete",
+                    Strings.Main_ResetComplete,
+                    Strings.Settings_ResetCompleteTitle,
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             }

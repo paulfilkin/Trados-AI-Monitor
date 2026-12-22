@@ -611,4 +611,143 @@ netsh winhttp reset proxy</value>
   <data name="Export_TextCut" xml:space="preserve">
     <value>[נחתך כאן. תא ב-Excel מכיל עד {0} תווים.]</value>
   </data>
+  <data name="Main_Ref1Column" xml:space="preserve">
+    <value>הפניה 1</value>
+  </data>
+  <data name="Main_Ref2Column" xml:space="preserve">
+    <value>הפניה 2</value>
+  </data>
+  <data name="Main_DateTimeColumn" xml:space="preserve">
+    <value>תאריך/שעה</value>
+  </data>
+  <data name="Main_ModelColumn" xml:space="preserve">
+    <value>מודל</value>
+  </data>
+  <data name="Main_TokensColumn" xml:space="preserve">
+    <value>טוקנים</value>
+  </data>
+  <data name="Main_CostColumn" xml:space="preserve">
+    <value>עלות</value>
+  </data>
+  <data name="Main_TokenCount" xml:space="preserve">
+    <value>{0:N0} טוקנים</value>
+  </data>
+  <data name="Main_ExpandTooltip" xml:space="preserve">
+    <value>הרחבה למסך מלא</value>
+  </data>
+  <data name="Main_CollapseTooltip" xml:space="preserve">
+    <value>יציאה ממסך מלא</value>
+  </data>
+  <data name="Main_ExplainTooltip" xml:space="preserve">
+    <value>הסבר על השימוש בטוקנים ועל העלות של קריאה זו באמצעות OpenAI</value>
+  </data>
+  <data name="Main_CopyError" xml:space="preserve">
+    <value>לא ניתן היה להעתיק את הטקסט:
+
+{0}</value>
+  </data>
+  <data name="Main_ResetConfirm" xml:space="preserve">
+    <value>להמשיך? פעולה זו תמחק לצמיתות את כל היסטוריית הקריאות והסטטיסטיקה.</value>
+  </data>
+  <data name="Main_ResetConfirmTitle" xml:space="preserve">
+    <value>אישור איפוס</value>
+  </data>
+  <data name="Main_ResetComplete" xml:space="preserve">
+    <value>כל הנתונים אופסו.</value>
+  </data>
+  <data name="Explanation_Generating" xml:space="preserve">
+    <value>יוצר הסבר...
+
+הפעולה עשויה להימשך כמה רגעים.</value>
+  </data>
+  <data name="Explanation_Usage" xml:space="preserve">
+    <value>טוקנים ששימשו להסבר זה: {0:N0} (קלט {1:N0}, פלט {2:N0}) • עלות: {3}</value>
+  </data>
+  <data name="Explanation_Error" xml:space="preserve">
+    <value>לא ניתן היה ליצור את ההסבר:
+
+{0}</value>
+  </data>
+  <data name="Explanation_ApiError" xml:space="preserve">
+    <value>OpenAI החזיר שגיאה ({0}):
+
+{1}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>OpenAI לא החזיר הסבר.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>לא ניתן היה לקרוא את התגובה של OpenAI:
+
+{0}</value>
+  </data>
+  <data name="Explanation_Timeout" xml:space="preserve">
+    <value>OpenAI לא הגיב בזמן:
+
+{0}</value>
+  </data>
+  <data name="Explanation_NetworkError" xml:space="preserve">
+    <value>לא ניתן היה להתחבר ל-OpenAI:
+
+{0}</value>
+  </data>
+  <data name="Export_ExcelFiles" xml:space="preserve">
+    <value>קובצי Excel</value>
+  </data>
+  <data name="Export_AllFiles" xml:space="preserve">
+    <value>כל הקבצים</value>
+  </data>
+  <data name="Export_Complete" xml:space="preserve">
+    <value>קריאות שיוצאו: {0}
+
+{1}</value>
+  </data>
+  <data name="Export_CompleteTitle" xml:space="preserve">
+    <value>הייצוא הושלם</value>
+  </data>
+  <data name="Export_Error" xml:space="preserve">
+    <value>הייצוא נכשל:
+
+{0}</value>
+  </data>
+  <data name="Export_SheetName" xml:space="preserve">
+    <value>קריאות API</value>
+  </data>
+  <data name="Export_Ref1" xml:space="preserve">
+    <value>הפניה 1</value>
+  </data>
+  <data name="Export_Ref2" xml:space="preserve">
+    <value>הפניה 2</value>
+  </data>
+  <data name="Export_PromptTokens" xml:space="preserve">
+    <value>טוקנים של הבקשה (Prompt)</value>
+  </data>
+  <data name="Export_CompletionTokens" xml:space="preserve">
+    <value>טוקנים של ההשלמה (Completion)</value>
+  </data>
+  <data name="App_CriticalError" xml:space="preserve">
+    <value>אירעה שגיאה קריטית, והיישום ייסגר כעת:
+
+{0}
+
+הגדרות הפרוקסי שלך ישוחזרו אוטומטית.</value>
+  </data>
+  <data name="App_CriticalErrorTitle" xml:space="preserve">
+    <value>שגיאה קריטית</value>
+  </data>
+  <data name="App_Error" xml:space="preserve">
+    <value>אירעה שגיאה:
+
+{0}
+
+הגדרות הפרוקסי שלך ישוחזרו כשהיישום ייסגר.</value>
+  </data>
+  <data name="App_StartError" xml:space="preserve">
+    <value>לא ניתן היה לפתוח את החלון הראשי:
+
+{0}</value>
+  </data>
+  <data name="App_StartErrorTitle" xml:space="preserve">
+    <value>שגיאת הפעלה</value>
+  </data>
 </root>

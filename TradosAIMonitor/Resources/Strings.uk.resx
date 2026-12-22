@@ -611,4 +611,143 @@ netsh winhttp reset proxy</value>
   <data name="Export_TextCut" xml:space="preserve">
     <value>[Обрізано тут. Клітинка Excel вміщує до {0} символів.]</value>
   </data>
+  <data name="Main_Ref1Column" xml:space="preserve">
+    <value>Посил. 1</value>
+  </data>
+  <data name="Main_Ref2Column" xml:space="preserve">
+    <value>Посил. 2</value>
+  </data>
+  <data name="Main_DateTimeColumn" xml:space="preserve">
+    <value>Дата/час</value>
+  </data>
+  <data name="Main_ModelColumn" xml:space="preserve">
+    <value>Модель</value>
+  </data>
+  <data name="Main_TokensColumn" xml:space="preserve">
+    <value>Токени</value>
+  </data>
+  <data name="Main_CostColumn" xml:space="preserve">
+    <value>Вартість</value>
+  </data>
+  <data name="Main_TokenCount" xml:space="preserve">
+    <value>{0:N0} токенів</value>
+  </data>
+  <data name="Main_ExpandTooltip" xml:space="preserve">
+    <value>Розгорнути на весь екран</value>
+  </data>
+  <data name="Main_CollapseTooltip" xml:space="preserve">
+    <value>Вийти з повноекранного режиму</value>
+  </data>
+  <data name="Main_ExplainTooltip" xml:space="preserve">
+    <value>Пояснити використання токенів і вартість цього виклику за допомогою OpenAI</value>
+  </data>
+  <data name="Main_CopyError" xml:space="preserve">
+    <value>Не вдалося скопіювати текст:
+
+{0}</value>
+  </data>
+  <data name="Main_ResetConfirm" xml:space="preserve">
+    <value>Ви впевнені? Усю історію викликів і статистику буде остаточно видалено.</value>
+  </data>
+  <data name="Main_ResetConfirmTitle" xml:space="preserve">
+    <value>Підтвердження скидання</value>
+  </data>
+  <data name="Main_ResetComplete" xml:space="preserve">
+    <value>Усі дані скинуто.</value>
+  </data>
+  <data name="Explanation_Generating" xml:space="preserve">
+    <value>Створення пояснення...
+
+Це може тривати кілька хвилин.</value>
+  </data>
+  <data name="Explanation_Usage" xml:space="preserve">
+    <value>Токени, використані для цього пояснення: {0:N0} (вхідні {1:N0}, вихідні {2:N0}) • Вартість: {3}</value>
+  </data>
+  <data name="Explanation_Error" xml:space="preserve">
+    <value>Не вдалося створити пояснення:
+
+{0}</value>
+  </data>
+  <data name="Explanation_ApiError" xml:space="preserve">
+    <value>OpenAI повернув помилку ({0}):
+
+{1}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>OpenAI не повернув пояснення.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>Не вдалося прочитати відповідь OpenAI:
+
+{0}</value>
+  </data>
+  <data name="Explanation_Timeout" xml:space="preserve">
+    <value>OpenAI не відповів вчасно:
+
+{0}</value>
+  </data>
+  <data name="Explanation_NetworkError" xml:space="preserve">
+    <value>Не вдалося зв’язатися з OpenAI:
+
+{0}</value>
+  </data>
+  <data name="Export_ExcelFiles" xml:space="preserve">
+    <value>Файли Excel</value>
+  </data>
+  <data name="Export_AllFiles" xml:space="preserve">
+    <value>Усі файли</value>
+  </data>
+  <data name="Export_Complete" xml:space="preserve">
+    <value>Експортовано викликів: {0}
+
+{1}</value>
+  </data>
+  <data name="Export_CompleteTitle" xml:space="preserve">
+    <value>Експорт завершено</value>
+  </data>
+  <data name="Export_Error" xml:space="preserve">
+    <value>Не вдалося виконати експорт:
+
+{0}</value>
+  </data>
+  <data name="Export_SheetName" xml:space="preserve">
+    <value>Виклики API</value>
+  </data>
+  <data name="Export_Ref1" xml:space="preserve">
+    <value>Посилання 1</value>
+  </data>
+  <data name="Export_Ref2" xml:space="preserve">
+    <value>Посилання 2</value>
+  </data>
+  <data name="Export_PromptTokens" xml:space="preserve">
+    <value>Токени підказки (Prompt)</value>
+  </data>
+  <data name="Export_CompletionTokens" xml:space="preserve">
+    <value>Токени завершення</value>
+  </data>
+  <data name="App_CriticalError" xml:space="preserve">
+    <value>Сталася критична помилка, і програму буде закрито:
+
+{0}
+
+Налаштування проксі буде відновлено автоматично.</value>
+  </data>
+  <data name="App_CriticalErrorTitle" xml:space="preserve">
+    <value>Критична помилка</value>
+  </data>
+  <data name="App_Error" xml:space="preserve">
+    <value>Сталася помилка:
+
+{0}
+
+Налаштування проксі буде відновлено після закриття програми.</value>
+  </data>
+  <data name="App_StartError" xml:space="preserve">
+    <value>Не вдалося відкрити головне вікно:
+
+{0}</value>
+  </data>
+  <data name="App_StartErrorTitle" xml:space="preserve">
+    <value>Помилка запуску</value>
+  </data>
 </root>

@@ -611,4 +611,143 @@ netsh winhttp reset proxy</value>
   <data name="Export_TextCut" xml:space="preserve">
     <value>[ここで切り捨てられました。Excel のセルに入力できるのは {0} 文字までです。]</value>
   </data>
+  <data name="Main_Ref1Column" xml:space="preserve">
+    <value>参照 1</value>
+  </data>
+  <data name="Main_Ref2Column" xml:space="preserve">
+    <value>参照 2</value>
+  </data>
+  <data name="Main_DateTimeColumn" xml:space="preserve">
+    <value>日時</value>
+  </data>
+  <data name="Main_ModelColumn" xml:space="preserve">
+    <value>モデル</value>
+  </data>
+  <data name="Main_TokensColumn" xml:space="preserve">
+    <value>トークン</value>
+  </data>
+  <data name="Main_CostColumn" xml:space="preserve">
+    <value>コスト</value>
+  </data>
+  <data name="Main_TokenCount" xml:space="preserve">
+    <value>{0:N0} トークン</value>
+  </data>
+  <data name="Main_ExpandTooltip" xml:space="preserve">
+    <value>全画面に拡大</value>
+  </data>
+  <data name="Main_CollapseTooltip" xml:space="preserve">
+    <value>全画面を終了</value>
+  </data>
+  <data name="Main_ExplainTooltip" xml:space="preserve">
+    <value>この呼び出しのトークン使用量とコストを OpenAI で説明します</value>
+  </data>
+  <data name="Main_CopyError" xml:space="preserve">
+    <value>テキストをコピーできませんでした:
+
+{0}</value>
+  </data>
+  <data name="Main_ResetConfirm" xml:space="preserve">
+    <value>よろしいですか？すべての呼び出し履歴と統計が完全に削除されます。</value>
+  </data>
+  <data name="Main_ResetConfirmTitle" xml:space="preserve">
+    <value>リセットの確認</value>
+  </data>
+  <data name="Main_ResetComplete" xml:space="preserve">
+    <value>すべてのデータがリセットされました。</value>
+  </data>
+  <data name="Explanation_Generating" xml:space="preserve">
+    <value>説明を生成しています...
+
+しばらく時間がかかる場合があります。</value>
+  </data>
+  <data name="Explanation_Usage" xml:space="preserve">
+    <value>この説明に使用したトークン: {0:N0} (入力 {1:N0}、出力 {2:N0}) • コスト: {3}</value>
+  </data>
+  <data name="Explanation_Error" xml:space="preserve">
+    <value>説明を生成できませんでした:
+
+{0}</value>
+  </data>
+  <data name="Explanation_ApiError" xml:space="preserve">
+    <value>OpenAI からエラーが返されました ({0}):
+
+{1}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>OpenAI から説明が返されませんでした。</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>OpenAI からの応答を読み取れませんでした:
+
+{0}</value>
+  </data>
+  <data name="Explanation_Timeout" xml:space="preserve">
+    <value>OpenAI から時間内に応答がありませんでした:
+
+{0}</value>
+  </data>
+  <data name="Explanation_NetworkError" xml:space="preserve">
+    <value>OpenAI に接続できませんでした:
+
+{0}</value>
+  </data>
+  <data name="Export_ExcelFiles" xml:space="preserve">
+    <value>Excel ファイル</value>
+  </data>
+  <data name="Export_AllFiles" xml:space="preserve">
+    <value>すべてのファイル</value>
+  </data>
+  <data name="Export_Complete" xml:space="preserve">
+    <value>エクスポートした呼び出し: {0}
+
+{1}</value>
+  </data>
+  <data name="Export_CompleteTitle" xml:space="preserve">
+    <value>エクスポート完了</value>
+  </data>
+  <data name="Export_Error" xml:space="preserve">
+    <value>エクスポートに失敗しました:
+
+{0}</value>
+  </data>
+  <data name="Export_SheetName" xml:space="preserve">
+    <value>API 呼び出し</value>
+  </data>
+  <data name="Export_Ref1" xml:space="preserve">
+    <value>参照 1</value>
+  </data>
+  <data name="Export_Ref2" xml:space="preserve">
+    <value>参照 2</value>
+  </data>
+  <data name="Export_PromptTokens" xml:space="preserve">
+    <value>プロンプトトークン</value>
+  </data>
+  <data name="Export_CompletionTokens" xml:space="preserve">
+    <value>完了トークン</value>
+  </data>
+  <data name="App_CriticalError" xml:space="preserve">
+    <value>重大なエラーが発生したため、アプリケーションを終了します:
+
+{0}
+
+プロキシ設定は自動的に復元されます。</value>
+  </data>
+  <data name="App_CriticalErrorTitle" xml:space="preserve">
+    <value>重大なエラー</value>
+  </data>
+  <data name="App_Error" xml:space="preserve">
+    <value>エラーが発生しました:
+
+{0}
+
+プロキシ設定はアプリケーションの終了時に復元されます。</value>
+  </data>
+  <data name="App_StartError" xml:space="preserve">
+    <value>メインウィンドウを開けませんでした:
+
+{0}</value>
+  </data>
+  <data name="App_StartErrorTitle" xml:space="preserve">
+    <value>起動エラー</value>
+  </data>
 </root>

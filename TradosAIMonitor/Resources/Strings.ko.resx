@@ -611,4 +611,143 @@ netsh winhttp reset proxy</value>
   <data name="Export_TextCut" xml:space="preserve">
     <value>[여기서 잘렸습니다. Excel 셀에는 최대 {0}자까지 들어갑니다.]</value>
   </data>
+  <data name="Main_Ref1Column" xml:space="preserve">
+    <value>참조 1</value>
+  </data>
+  <data name="Main_Ref2Column" xml:space="preserve">
+    <value>참조 2</value>
+  </data>
+  <data name="Main_DateTimeColumn" xml:space="preserve">
+    <value>날짜/시간</value>
+  </data>
+  <data name="Main_ModelColumn" xml:space="preserve">
+    <value>모델</value>
+  </data>
+  <data name="Main_TokensColumn" xml:space="preserve">
+    <value>토큰</value>
+  </data>
+  <data name="Main_CostColumn" xml:space="preserve">
+    <value>비용</value>
+  </data>
+  <data name="Main_TokenCount" xml:space="preserve">
+    <value>{0:N0} 토큰</value>
+  </data>
+  <data name="Main_ExpandTooltip" xml:space="preserve">
+    <value>전체 화면으로 확장</value>
+  </data>
+  <data name="Main_CollapseTooltip" xml:space="preserve">
+    <value>전체 화면 종료</value>
+  </data>
+  <data name="Main_ExplainTooltip" xml:space="preserve">
+    <value>OpenAI를 사용하여 이 호출의 토큰 사용량과 비용을 설명합니다</value>
+  </data>
+  <data name="Main_CopyError" xml:space="preserve">
+    <value>텍스트를 복사하지 못했습니다:
+
+{0}</value>
+  </data>
+  <data name="Main_ResetConfirm" xml:space="preserve">
+    <value>계속하시겠습니까? 모든 호출 기록과 통계가 영구적으로 삭제됩니다.</value>
+  </data>
+  <data name="Main_ResetConfirmTitle" xml:space="preserve">
+    <value>초기화 확인</value>
+  </data>
+  <data name="Main_ResetComplete" xml:space="preserve">
+    <value>모든 데이터가 초기화되었습니다.</value>
+  </data>
+  <data name="Explanation_Generating" xml:space="preserve">
+    <value>설명을 생성하는 중...
+
+잠시 시간이 걸릴 수 있습니다.</value>
+  </data>
+  <data name="Explanation_Usage" xml:space="preserve">
+    <value>이 설명에 사용된 토큰: {0:N0} (입력 {1:N0}, 출력 {2:N0}) • 비용: {3}</value>
+  </data>
+  <data name="Explanation_Error" xml:space="preserve">
+    <value>설명을 생성하지 못했습니다:
+
+{0}</value>
+  </data>
+  <data name="Explanation_ApiError" xml:space="preserve">
+    <value>OpenAI에서 오류를 반환했습니다({0}):
+
+{1}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>OpenAI에서 설명을 반환하지 않았습니다.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>OpenAI의 응답을 읽을 수 없습니다:
+
+{0}</value>
+  </data>
+  <data name="Explanation_Timeout" xml:space="preserve">
+    <value>OpenAI가 제시간에 응답하지 않았습니다:
+
+{0}</value>
+  </data>
+  <data name="Explanation_NetworkError" xml:space="preserve">
+    <value>OpenAI에 연결할 수 없습니다:
+
+{0}</value>
+  </data>
+  <data name="Export_ExcelFiles" xml:space="preserve">
+    <value>Excel 파일</value>
+  </data>
+  <data name="Export_AllFiles" xml:space="preserve">
+    <value>모든 파일</value>
+  </data>
+  <data name="Export_Complete" xml:space="preserve">
+    <value>내보낸 호출: {0}
+
+{1}</value>
+  </data>
+  <data name="Export_CompleteTitle" xml:space="preserve">
+    <value>내보내기 완료</value>
+  </data>
+  <data name="Export_Error" xml:space="preserve">
+    <value>내보내기에 실패했습니다:
+
+{0}</value>
+  </data>
+  <data name="Export_SheetName" xml:space="preserve">
+    <value>API 호출</value>
+  </data>
+  <data name="Export_Ref1" xml:space="preserve">
+    <value>참조 1</value>
+  </data>
+  <data name="Export_Ref2" xml:space="preserve">
+    <value>참조 2</value>
+  </data>
+  <data name="Export_PromptTokens" xml:space="preserve">
+    <value>프롬프트 토큰</value>
+  </data>
+  <data name="Export_CompletionTokens" xml:space="preserve">
+    <value>완료 토큰</value>
+  </data>
+  <data name="App_CriticalError" xml:space="preserve">
+    <value>심각한 오류가 발생하여 애플리케이션을 종료합니다:
+
+{0}
+
+프록시 설정은 자동으로 복원됩니다.</value>
+  </data>
+  <data name="App_CriticalErrorTitle" xml:space="preserve">
+    <value>심각한 오류</value>
+  </data>
+  <data name="App_Error" xml:space="preserve">
+    <value>오류가 발생했습니다:
+
+{0}
+
+프록시 설정은 애플리케이션을 종료할 때 복원됩니다.</value>
+  </data>
+  <data name="App_StartError" xml:space="preserve">
+    <value>기본 창을 열지 못했습니다:
+
+{0}</value>
+  </data>
+  <data name="App_StartErrorTitle" xml:space="preserve">
+    <value>시작 오류</value>
+  </data>
 </root>

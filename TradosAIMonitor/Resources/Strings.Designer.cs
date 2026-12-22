@@ -1504,5 +1504,366 @@ namespace TradosAIMonitor.Resources {
                 return ResourceManager.GetString("Export_TextCut", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ref 1.
+        /// </summary>
+        public static string Main_Ref1Column {
+            get {
+                return ResourceManager.GetString("Main_Ref1Column", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ref 2.
+        /// </summary>
+        public static string Main_Ref2Column {
+            get {
+                return ResourceManager.GetString("Main_Ref2Column", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Date/Time.
+        /// </summary>
+        public static string Main_DateTimeColumn {
+            get {
+                return ResourceManager.GetString("Main_DateTimeColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Model.
+        /// </summary>
+        public static string Main_ModelColumn {
+            get {
+                return ResourceManager.GetString("Main_ModelColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tokens.
+        /// </summary>
+        public static string Main_TokensColumn {
+            get {
+                return ResourceManager.GetString("Main_TokensColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cost.
+        /// </summary>
+        public static string Main_CostColumn {
+            get {
+                return ResourceManager.GetString("Main_CostColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0:N0} tokens.
+        /// </summary>
+        public static string Main_TokenCount {
+            get {
+                return ResourceManager.GetString("Main_TokenCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Expand to full screen.
+        /// </summary>
+        public static string Main_ExpandTooltip {
+            get {
+                return ResourceManager.GetString("Main_ExpandTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Exit full screen.
+        /// </summary>
+        public static string Main_CollapseTooltip {
+            get {
+                return ResourceManager.GetString("Main_CollapseTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Explain the token usage and the cost of this call, using OpenAI.
+        /// </summary>
+        public static string Main_ExplainTooltip {
+            get {
+                return ResourceManager.GetString("Main_ExplainTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The text could not be copied:
+        ///
+        ///{0}.
+        /// </summary>
+        public static string Main_CopyError {
+            get {
+                return ResourceManager.GetString("Main_CopyError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Are you sure? This will permanently delete all call history and statistics..
+        /// </summary>
+        public static string Main_ResetConfirm {
+            get {
+                return ResourceManager.GetString("Main_ResetConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset Confirmation.
+        /// </summary>
+        public static string Main_ResetConfirmTitle {
+            get {
+                return ResourceManager.GetString("Main_ResetConfirmTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All data has been reset..
+        /// </summary>
+        public static string Main_ResetComplete {
+            get {
+                return ResourceManager.GetString("Main_ResetComplete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Generating explanation...
+        ///
+        ///This may take a few moments..
+        /// </summary>
+        public static string Explanation_Generating {
+            get {
+                return ResourceManager.GetString("Explanation_Generating", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tokens used for this explanation: {0:N0} (input {1:N0}, output {2:N0}) • Cost: {3}.
+        /// </summary>
+        public static string Explanation_Usage {
+            get {
+                return ResourceManager.GetString("Explanation_Usage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The explanation could not be generated:
+        ///
+        ///{0}.
+        /// </summary>
+        public static string Explanation_Error {
+            get {
+                return ResourceManager.GetString("Explanation_Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OpenAI returned an error ({0}):
+        ///
+        ///{1}.
+        /// </summary>
+        public static string Explanation_ApiError {
+            get {
+                return ResourceManager.GetString("Explanation_ApiError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OpenAI returned no explanation..
+        /// </summary>
+        public static string Explanation_Empty {
+            get {
+                return ResourceManager.GetString("Explanation_Empty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The response from OpenAI could not be read:
+        ///
+        ///{0}.
+        /// </summary>
+        public static string Explanation_Unreadable {
+            get {
+                return ResourceManager.GetString("Explanation_Unreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OpenAI did not answer in time:
+        ///
+        ///{0}.
+        /// </summary>
+        public static string Explanation_Timeout {
+            get {
+                return ResourceManager.GetString("Explanation_Timeout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to OpenAI could not be reached:
+        ///
+        ///{0}.
+        /// </summary>
+        public static string Explanation_NetworkError {
+            get {
+                return ResourceManager.GetString("Explanation_NetworkError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Excel files.
+        /// </summary>
+        public static string Export_ExcelFiles {
+            get {
+                return ResourceManager.GetString("Export_ExcelFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All files.
+        /// </summary>
+        public static string Export_AllFiles {
+            get {
+                return ResourceManager.GetString("Export_AllFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calls exported: {0}
+        ///
+        ///{1}.
+        /// </summary>
+        public static string Export_Complete {
+            get {
+                return ResourceManager.GetString("Export_Complete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export Complete.
+        /// </summary>
+        public static string Export_CompleteTitle {
+            get {
+                return ResourceManager.GetString("Export_CompleteTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The export failed:
+        ///
+        ///{0}.
+        /// </summary>
+        public static string Export_Error {
+            get {
+                return ResourceManager.GetString("Export_Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to API Calls.
+        /// </summary>
+        public static string Export_SheetName {
+            get {
+                return ResourceManager.GetString("Export_SheetName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reference 1.
+        /// </summary>
+        public static string Export_Ref1 {
+            get {
+                return ResourceManager.GetString("Export_Ref1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reference 2.
+        /// </summary>
+        public static string Export_Ref2 {
+            get {
+                return ResourceManager.GetString("Export_Ref2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prompt Tokens.
+        /// </summary>
+        public static string Export_PromptTokens {
+            get {
+                return ResourceManager.GetString("Export_PromptTokens", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Completion Tokens.
+        /// </summary>
+        public static string Export_CompletionTokens {
+            get {
+                return ResourceManager.GetString("Export_CompletionTokens", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A critical error occurred, and the application will now close:
+        ///
+        ///{0}
+        ///
+        ///Your proxy settings will be restored automatically..
+        /// </summary>
+        public static string App_CriticalError {
+            get {
+                return ResourceManager.GetString("App_CriticalError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Critical Error.
+        /// </summary>
+        public static string App_CriticalErrorTitle {
+            get {
+                return ResourceManager.GetString("App_CriticalErrorTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An error occurred:
+        ///
+        ///{0}
+        ///
+        ///Your proxy settings will be restored when the application closes..
+        /// </summary>
+        public static string App_Error {
+            get {
+                return ResourceManager.GetString("App_Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The main window could not be opened:
+        ///
+        ///{0}.
+        /// </summary>
+        public static string App_StartError {
+            get {
+                return ResourceManager.GetString("App_StartError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Startup Error.
+        /// </summary>
+        public static string App_StartErrorTitle {
+            get {
+                return ResourceManager.GetString("App_StartErrorTitle", resourceCulture);
+            }
+        }
     }
 }

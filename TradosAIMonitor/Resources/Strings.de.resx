@@ -216,9 +216,9 @@ Verwenden Sie Trados Studio wie gewohnt – alle OpenAI-Aufrufe werden erfasst.�
     <value>Trados AI Monitor gestartet</value>
   </data>
   <data name="Main_StartError" xml:space="preserve">
-    <value>„Überwachung konnte nicht gestartet werden:
+    <value>Überwachung konnte nicht gestartet werden:
 
-{0}“</value>
+{0}</value>
   </data>
   <data name="Main_SelectCallPrompt" xml:space="preserve">
     <value>API-Aufruf auswählen, um Details anzuzeigen</value>
@@ -609,5 +609,144 @@ netsh winhttp reset proxy</value>
   </data>
   <data name="Export_TextCut" xml:space="preserve">
     <value>[Hier gekürzt. Eine Excel-Zelle fasst höchstens {0} Zeichen.]</value>
+  </data>
+  <data name="Main_Ref1Column" xml:space="preserve">
+    <value>Ref. 1</value>
+  </data>
+  <data name="Main_Ref2Column" xml:space="preserve">
+    <value>Ref. 2</value>
+  </data>
+  <data name="Main_DateTimeColumn" xml:space="preserve">
+    <value>Datum/Uhrzeit</value>
+  </data>
+  <data name="Main_ModelColumn" xml:space="preserve">
+    <value>Modell</value>
+  </data>
+  <data name="Main_TokensColumn" xml:space="preserve">
+    <value>Tokens</value>
+  </data>
+  <data name="Main_CostColumn" xml:space="preserve">
+    <value>Kosten</value>
+  </data>
+  <data name="Main_TokenCount" xml:space="preserve">
+    <value>{0:N0} Tokens</value>
+  </data>
+  <data name="Main_ExpandTooltip" xml:space="preserve">
+    <value>Auf Vollbild erweitern</value>
+  </data>
+  <data name="Main_CollapseTooltip" xml:space="preserve">
+    <value>Vollbild beenden</value>
+  </data>
+  <data name="Main_ExplainTooltip" xml:space="preserve">
+    <value>Token-Nutzung und Kosten dieses Aufrufs mit OpenAI erklären</value>
+  </data>
+  <data name="Main_CopyError" xml:space="preserve">
+    <value>Der Text konnte nicht kopiert werden:
+
+{0}</value>
+  </data>
+  <data name="Main_ResetConfirm" xml:space="preserve">
+    <value>Sind Sie sicher? Der gesamte Aufrufverlauf und alle Statistiken werden endgültig gelöscht.</value>
+  </data>
+  <data name="Main_ResetConfirmTitle" xml:space="preserve">
+    <value>Zurücksetzen bestätigen</value>
+  </data>
+  <data name="Main_ResetComplete" xml:space="preserve">
+    <value>Alle Daten wurden zurückgesetzt.</value>
+  </data>
+  <data name="Explanation_Generating" xml:space="preserve">
+    <value>Erklärung wird erstellt...
+
+Dies kann einen Moment dauern.</value>
+  </data>
+  <data name="Explanation_Usage" xml:space="preserve">
+    <value>Für diese Erklärung verwendete Tokens: {0:N0} (Eingabe {1:N0}, Ausgabe {2:N0}) • Kosten: {3}</value>
+  </data>
+  <data name="Explanation_Error" xml:space="preserve">
+    <value>Die Erklärung konnte nicht erstellt werden:
+
+{0}</value>
+  </data>
+  <data name="Explanation_ApiError" xml:space="preserve">
+    <value>OpenAI hat einen Fehler zurückgegeben ({0}):
+
+{1}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>OpenAI hat keine Erklärung zurückgegeben.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>Die Antwort von OpenAI konnte nicht gelesen werden:
+
+{0}</value>
+  </data>
+  <data name="Explanation_Timeout" xml:space="preserve">
+    <value>OpenAI hat nicht rechtzeitig geantwortet:
+
+{0}</value>
+  </data>
+  <data name="Explanation_NetworkError" xml:space="preserve">
+    <value>OpenAI ist nicht erreichbar:
+
+{0}</value>
+  </data>
+  <data name="Export_ExcelFiles" xml:space="preserve">
+    <value>Excel-Dateien</value>
+  </data>
+  <data name="Export_AllFiles" xml:space="preserve">
+    <value>Alle Dateien</value>
+  </data>
+  <data name="Export_Complete" xml:space="preserve">
+    <value>Exportierte Aufrufe: {0}
+
+{1}</value>
+  </data>
+  <data name="Export_CompleteTitle" xml:space="preserve">
+    <value>Export abgeschlossen</value>
+  </data>
+  <data name="Export_Error" xml:space="preserve">
+    <value>Der Export ist fehlgeschlagen:
+
+{0}</value>
+  </data>
+  <data name="Export_SheetName" xml:space="preserve">
+    <value>API-Aufrufe</value>
+  </data>
+  <data name="Export_Ref1" xml:space="preserve">
+    <value>Referenz 1</value>
+  </data>
+  <data name="Export_Ref2" xml:space="preserve">
+    <value>Referenz 2</value>
+  </data>
+  <data name="Export_PromptTokens" xml:space="preserve">
+    <value>Prompt-Tokens</value>
+  </data>
+  <data name="Export_CompletionTokens" xml:space="preserve">
+    <value>Abschluss-Tokens</value>
+  </data>
+  <data name="App_CriticalError" xml:space="preserve">
+    <value>Ein kritischer Fehler ist aufgetreten, und die Anwendung wird jetzt geschlossen:
+
+{0}
+
+Ihre Proxy-Einstellungen werden automatisch wiederhergestellt.</value>
+  </data>
+  <data name="App_CriticalErrorTitle" xml:space="preserve">
+    <value>Kritischer Fehler</value>
+  </data>
+  <data name="App_Error" xml:space="preserve">
+    <value>Ein Fehler ist aufgetreten:
+
+{0}
+
+Ihre Proxy-Einstellungen werden wiederhergestellt, wenn die Anwendung geschlossen wird.</value>
+  </data>
+  <data name="App_StartError" xml:space="preserve">
+    <value>Das Hauptfenster konnte nicht geöffnet werden:
+
+{0}</value>
+  </data>
+  <data name="App_StartErrorTitle" xml:space="preserve">
+    <value>Startfehler</value>
   </data>
 </root>

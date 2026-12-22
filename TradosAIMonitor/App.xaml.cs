@@ -199,8 +199,8 @@ namespace TradosAIMonitor
                 if (e.IsTerminating)
                 {
                     LocalMessageBox.Show(
-                        $"A critical error occurred:\n\n{ex?.Message}\n\nThe application will now close.\n\nYour proxy settings will be restored automatically.",
-                        "Critical Error",
+                        string.Format(Strings.App_CriticalError, ex?.Message),
+                        Strings.App_CriticalErrorTitle,
                         MessageBoxButton.OK,
                         MessageBoxImage.Error);
                 }
@@ -212,8 +212,8 @@ namespace TradosAIMonitor
             LogManager.Error(e.Exception, "DISPATCHER EXCEPTION");
 
             LocalMessageBox.Show(
-                $"An error occurred:\n\n{e.Exception.Message}\n\nYour proxy settings will be restored automatically.",
-                "Error",
+                string.Format(Strings.App_Error, e.Exception.Message),
+                Strings.Common_Error,
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
 
@@ -396,7 +396,7 @@ namespace TradosAIMonitor
             catch (Exception ex)
             {
                 LogManager.Fatal(ex, "Failed to start main window");
-                LocalMessageBox.Show($"Error starting main window:\n\n{ex.Message}\n\n{ex.StackTrace}", "Startup Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                LocalMessageBox.Show(string.Format(Strings.App_StartError, ex.Message), Strings.App_StartErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
                 Shutdown();
             }
         }
