@@ -533,4 +533,17 @@
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(以分号分隔；更改在重启后生效)</value>
   </data>
+  <data name="Main_ProxySetError" xml:space="preserve">
+    <value>无法设置 Windows 代理，因此不会记录 AI 调用。</value>
+  </data>
+  <data name="Main_ProxyRestoreError" xml:space="preserve">
+    <value>无法恢复您的 Windows 代理设置。如果无法连接到互联网，请在 Windows 设置的“网络和 Internet”&gt;“代理”中检查。</value>
+  </data>
+  <data name="App_WinHttpClearError" xml:space="preserve">
+    <value>早期版本将 WinHTTP 代理保留为 127.0.0.1:8888，且无法清除。Windows 更新和某些服务可能无法连接。
+
+要清除它，请以管理员身份运行此命令：
+
+netsh winhttp reset proxy</value>
+  </data>
 </root>

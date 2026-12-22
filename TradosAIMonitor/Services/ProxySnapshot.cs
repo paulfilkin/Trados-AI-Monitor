@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.Json;
@@ -9,7 +8,7 @@ namespace TradosAIMonitor.Services
 {
     /// <summary>
     /// Captures and restores Windows system proxy configuration.
-    /// Handles both WinINet (IE/Edge) and WinHTTP settings.
+    /// Handles the WinINet settings, which Trados Studio uses. The WinHTTP proxy is never changed; see WinHttpCleanup.
     /// </summary>
     public class ProxySnapshot
     {
@@ -19,7 +18,6 @@ namespace TradosAIMonitor.Services
             public string ProxyServer { get; set; } = string.Empty;
             public string ProxyOverride { get; set; } = string.Empty;
             public string AutoConfigURL { get; set; } = string.Empty;
-            public string WinHttpProxy { get; set; } = string.Empty;
             public DateTime CapturedAt { get; set; }
         }
 
@@ -59,9 +57,6 @@ namespace TradosAIMonitor.Services
                         state.ProxyEnable = 0;
                     }
                 }
-
-                // Capture WinHTTP settings
-                state.WinHttpProxy = GetWinHttpProxy();
 
                 LogManager.Info($"Proxy snapshot taken: Enable={state.ProxyEnable}, Server={state.ProxyServer}, PAC={state.AutoConfigURL}");
             }
@@ -130,7 +125,7 @@ namespace TradosAIMonitor.Services
         }
 
         /// <summary>
-        /// Restores proxy state to registry and WinHTTP.
+        /// Restores proxy state to registry. Returns false if it could not.
         /// </summary>
         public static bool RestoreState(ProxyState state)
         {
@@ -140,19 +135,16 @@ namespace TradosAIMonitor.Services
 
                 // Restore WinINet settings
                 using var key = Registry.CurrentUser.OpenSubKey(REGISTRY_PATH, true);
-                if (key != null)
+                if (key == null)
                 {
-                    key.SetValue("ProxyEnable", state.ProxyEnable);
-                    key.SetValue("ProxyServer", state.ProxyServer);
-                    key.SetValue("ProxyOverride", state.ProxyOverride);
-                    key.SetValue("AutoConfigURL", state.AutoConfigURL);
+                    LogManager.Error("Error restoring proxy state: the Internet Settings registry key was not found");
+                    return false;
                 }
 
-                // Restore WinHTTP if it was configured
-                if (!string.IsNullOrWhiteSpace(state.WinHttpProxy))
-                {
-                    SetWinHttpProxy(state.WinHttpProxy);
-                }
+                key.SetValue("ProxyEnable", state.ProxyEnable);
+                key.SetValue("ProxyServer", state.ProxyServer);
+                key.SetValue("ProxyOverride", state.ProxyOverride);
+                key.SetValue("AutoConfigURL", state.AutoConfigURL);
 
                 // Notify Windows of changes
                 BroadcastProxyChanges();
@@ -175,111 +167,6 @@ namespace TradosAIMonitor.Services
             InternetSetOption(IntPtr.Zero, INTERNET_OPTION_SETTINGS_CHANGED, IntPtr.Zero, 0);
             InternetSetOption(IntPtr.Zero, INTERNET_OPTION_REFRESH, IntPtr.Zero, 0);
             LogManager.Info("Proxy changes broadcasted");
-        }
-
-        /// <summary>
-        /// Gets current WinHTTP proxy configuration using netsh.
-        /// </summary>
-        private static string GetWinHttpProxy()
-        {
-            try
-            {
-                var psi = new ProcessStartInfo
-                {
-                    FileName = "netsh",
-                    Arguments = "winhttp show proxy",
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    CreateNoWindow = true
-                };
-
-                using var process = Process.Start(psi);
-                if (process != null)
-                {
-                    var output = process.StandardOutput.ReadToEnd();
-                    process.WaitForExit();
-                    return output;
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Info($"Error reading WinHTTP proxy: {ex.Message}");
-            }
-
-            return string.Empty;
-        }
-
-        /// <summary>
-        /// Sets WinHTTP proxy configuration using netsh.
-        /// </summary>
-        private static void SetWinHttpProxy(string proxyConfig)
-        {
-            try
-            {
-                // Parse the config to determine if it's direct or proxy
-                if (proxyConfig.Contains("Direct access (no proxy server)"))
-                {
-                    LogManager.Info("Restoring WinHTTP to direct access");
-                    ExecuteNetsh("winhttp reset proxy");
-                }
-                else if (proxyConfig.Contains("Proxy Server(s)"))
-                {
-                    // Extract proxy address from the captured output
-                    // Format is typically: "Proxy Server(s) :  http=127.0.0.1:8888;https=127.0.0.1:8888"
-                    var lines = proxyConfig.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-                    foreach (var line in lines)
-                    {
-                        if (line.Contains("Proxy Server(s)") && line.Contains(":"))
-                        {
-                            var proxyPart = line.Substring(line.IndexOf(':') + 1).Trim();
-
-                            // Extract just the address (e.g., "127.0.0.1:8888")
-                            string proxyAddress = proxyPart;
-                            if (proxyPart.Contains("="))
-                            {
-                                // If it's "http=127.0.0.1:8888", extract just the address
-                                var parts = proxyPart.Split(';')[0].Split('=');
-                                if (parts.Length > 1)
-                                    proxyAddress = parts[1].Trim();
-                            }
-
-                            LogManager.Info($"Restoring WinHTTP proxy to: {proxyAddress}");
-                            ExecuteNetsh($"winhttp set proxy {proxyAddress}");
-                            return;
-                        }
-                    }
-
-                    // Fallback: reset if we couldn't parse
-                    LogManager.Info("Could not parse proxy config, resetting WinHTTP");
-                    ExecuteNetsh("winhttp reset proxy");
-                }
-                else
-                {
-                    // Import from IE settings as fallback
-                    LogManager.Info("Restoring WinHTTP to import IE settings");
-                    ExecuteNetsh("winhttp import proxy source=ie");
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Info($"Error setting WinHTTP proxy: {ex.Message}");
-            }
-        }
-
-        private static void ExecuteNetsh(string arguments)
-        {
-            var psi = new ProcessStartInfo
-            {
-                FileName = "netsh",
-                Arguments = arguments,
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                CreateNoWindow = true,
-                Verb = "runas"
-            };
-
-            using var process = Process.Start(psi);
-            process?.WaitForExit();
         }
     }
 }

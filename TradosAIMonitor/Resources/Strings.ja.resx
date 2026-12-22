@@ -533,4 +533,17 @@ Trados AI Monitorの起動に失敗:
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(セミコロン区切り；変更は再起動時に適用)</value>
   </data>
+  <data name="Main_ProxySetError" xml:space="preserve">
+    <value>Windows のプロキシを設定できなかったため、AI の呼び出しは記録されません。</value>
+  </data>
+  <data name="Main_ProxyRestoreError" xml:space="preserve">
+    <value>Windows のプロキシ設定を復元できませんでした。インターネットに接続できない場合は、Windows の設定の「ネットワークとインターネット」&gt;「プロキシ」で確認してください。</value>
+  </data>
+  <data name="App_WinHttpClearError" xml:space="preserve">
+    <value>以前のバージョンによって WinHTTP プロキシが 127.0.0.1:8888 に設定されたままになっており、解除できませんでした。Windows Update や一部のサービスが接続できない可能性があります。
+
+解除するには、管理者として次のコマンドを実行してください：
+
+netsh winhttp reset proxy</value>
+  </data>
 </root>

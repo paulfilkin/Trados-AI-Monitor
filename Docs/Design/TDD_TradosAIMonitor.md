@@ -91,7 +91,7 @@ The application follows a three-process architecture:
          ↓
 ┌─────────────────────────────────────┐
 │  Windows Proxy (127.0.0.1:8888)     │
-│  Set via Registry + WinHTTP         │
+│  Set via Registry                   │
 └────────┬────────────────────────────┘
          │ 
          ↓
@@ -145,7 +145,8 @@ TradosAIMonitor/
 │   ├── Openaiexplainer.cs          # AI explanation feature
 │   ├── PricingManager.cs           # Token cost calculations
 │   ├── ProxySnapshot.cs            # Proxy state capture/restore
-│   └── WindowPlacement.cs          # Main window size and position at startup
+│   ├── WindowPlacement.cs          # Main window size and position at startup
+│   └── WinHttpCleanup.cs           # Clears a WinHTTP proxy left by an earlier version
 │
 ├── Resources/
 │   ├── Strings.resx                # English (base)
@@ -195,7 +196,7 @@ ProxyCleanup/
 
 ### Tests (TradosAIMonitor.Tests.csproj)
 
-`tests/TradosAIMonitor.Tests/` holds the xUnit tests for the watchdog's decisions and the main window's size and position.
+`tests/TradosAIMonitor.Tests/` holds the xUnit tests for the watchdog's decisions, the main window's size and position, and recognising a leftover WinHTTP proxy.
 
 ---
 
@@ -273,7 +274,7 @@ OnBeforeTunnelConnect():
 
 **Proxy Lifecycle:**
 - `Start()` - Takes snapshot → Configures proxy → Sets Windows proxy → Waits 2s for propagation
-- `Stop()` - Restores original proxy state → Detaches handlers → Disposes server
+- `Stop()` - Restores original proxy state → Detaches handlers → Disposes server. Returns false if the state could not be restored, and the window tells the user
 
 ### 3. DatabaseManager.cs - Data Persistence
 
@@ -348,12 +349,11 @@ o4-mini:     $4.00 / $1.00 / $16.00
   - `ProxyServer` (e.g., "proxy.company.com:8080")
   - `ProxyOverride` (bypass list)
   - `AutoConfigURL` (PAC file URL)
-- WinHTTP configuration via `netsh winhttp show proxy`
 
 **Methods:**
-- `TakeSnapshot()` - Reads registry + WinHTTP state
+- `TakeSnapshot()` - Reads the registry
 - `SaveSnapshot()` - Serialises to JSON in temp directory
-- `RestoreState()` - Writes registry + executes `netsh` commands
+- `RestoreState()` - Writes the registry. Returns false if it could not, and the application tells the user
 - `BroadcastProxyChanges()` - Calls `InternetSetOption` to notify Windows
 
 **Orphaned Proxy Detection:**
@@ -438,8 +438,6 @@ while (true)
 
 The first row is the normal exit: the application has already restored the settings and deleted the snapshot. After acting, the watchdog removes the RunOnce entry and exits.
 
-The WinHTTP proxy is not restored, because that needs elevation. The application resets it at its next start.
-
 **RunOnce Registry** (`LogonCleanup` in the application registers it when monitoring starts and removes it when the proxy is restored):
 ```
 HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce
@@ -510,32 +508,41 @@ public static void ChangeLanguage(string culture)
 
 The other windows open over the main window and take their scaling from its monitor.
 
+### 10. WinHttpCleanup.cs - Leftover WinHTTP Proxy
+
+**Purpose:** Version 1.3.2 and earlier set the WinHTTP proxy and did not restore it. This clears it at startup.
+
+**Operation:**
+1. Read `netsh winhttp show proxy`
+2. If it does not contain `127.0.0.1:8888`, change nothing: the setting is the user's own
+3. Otherwise run `netsh winhttp reset proxy`, which shows a UAC prompt, and read the setting again
+4. If the prompt is refused or the setting is still there, log it and tell the user
+
+Only the address is looked for, because `netsh` prints in the language of Windows.
+
 ---
 
 ## Network Traffic Management
 
 ### Windows Proxy Configuration
 
-**Two Mechanisms:**
+**The Windows proxy (WinINet)** is the only one the application sets:
+- Registry: `HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`
+- Values: `ProxyEnable`, `ProxyServer`, `ProxyOverride`, `AutoConfigURL`
+- It belongs to the user, so it needs no elevation
 
-1. **WinINet (IE/Edge/many apps):**
-   - Registry: `HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`
-   - Values: `ProxyEnable`, `ProxyServer`, `ProxyOverride`, `AutoConfigURL`
-
-2. **WinHTTP (system services, some apps):**
-   - Configured via: `netsh winhttp set proxy 127.0.0.1:8888`
-   - Reset via: `netsh winhttp reset proxy`
-   - Requires elevation (UAC prompt)
+**The WinHTTP proxy** is separate, belongs to the computer and needs elevation. Windows Update and some services use it. Trados Studio's calls do not, so the application leaves it alone, apart from clearing one left by an earlier version (`WinHttpCleanup`).
 
 **Proxy Setting Sequence:**
 ```csharp
 1. key.SetValue("ProxyEnable", 1)
 2. key.SetValue("ProxyServer", "127.0.0.1:8888")
-3. Execute elevated: netsh winhttp set proxy 127.0.0.1:8888
-4. InternetSetOption(INTERNET_OPTION_SETTINGS_CHANGED)
-5. InternetSetOption(INTERNET_OPTION_REFRESH)
-6. Thread.Sleep(2000)  // Wait for Windows to propagate
+3. InternetSetOption(INTERNET_OPTION_SETTINGS_CHANGED)
+4. InternetSetOption(INTERNET_OPTION_REFRESH)
+5. Thread.Sleep(2000)  // Wait for Windows to propagate
 ```
+
+If the settings cannot be written, `Start()` restores the user's own, stops the proxy server and throws, so the window shows an error and not "Monitoring started".
 
 **Why 2-second Wait:** Windows applications cache proxy settings at startup. Changes don't affect running processes immediately.
 
@@ -774,8 +781,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 - `INTERNET_OPTION_SETTINGS_CHANGED` (39)
 - `INTERNET_OPTION_REFRESH` (37)
 
-**netsh.exe:** (Process execution, not P/Invoke)
-- `netsh winhttp set proxy {address}`
+**netsh.exe:** (Process execution, not P/Invoke; `WinHttpCleanup` only)
 - `netsh winhttp reset proxy`
 - `netsh winhttp show proxy`
 
@@ -844,7 +850,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 
 **Alternative Rejected:** Simply clearing proxy on exit (Fiddler's original approach).
 
-**Implementation:** `ProxySnapshot.cs` captures both WinINet registry and WinHTTP configuration.
+**Implementation:** `ProxySnapshot.cs` captures the WinINet registry settings, the only ones the application changes.
 
 ### 2. Three-Process Architecture
 
@@ -983,7 +989,7 @@ HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce
 
 1. **Proxy Caching:** Requires Trados Studio restart after starting monitor
 2. **Certificate Trust:** Users may see certificate warnings until root CA is trusted
-3. **UAC Elevation:** Required for WinHTTP proxy changes (one-time per session)
+3. **UAC Elevation:** Asked for only when a WinHTTP proxy left by version 1.3.2 or earlier has to be cleared
 4. **Single Instance:** Only one monitor instance can run at a time (port 8888 conflict)
 5. **OpenAI Only:** Only monitors OpenAI API; does not capture other LLM providers
 

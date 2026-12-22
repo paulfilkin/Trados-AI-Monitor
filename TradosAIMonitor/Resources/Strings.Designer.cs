@@ -185,7 +185,20 @@ namespace TradosAIMonitor.Resources {
                 return ResourceManager.GetString("App_Title", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to An earlier version left the WinHTTP proxy set to 127.0.0.1:8888, and it could not be cleared. Windows Update and some services may not be able to connect.
+        ///
+        ///To clear it, run this command as an administrator:
+        ///
+        ///netsh winhttp reset proxy.
+        /// </summary>
+        public static string App_WinHttpClearError {
+            get {
+                return ResourceManager.GetString("App_WinHttpClearError", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Cancel.
         /// </summary>
@@ -691,6 +704,15 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Your Windows proxy settings could not be restored. If you cannot connect to the internet, check them in Windows Settings, under Network &amp; internet &gt; Proxy..
+        /// </summary>
+        public static string Main_ProxyRestoreError {
+            get {
+                return ResourceManager.GetString("Main_ProxyRestoreError", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Proxy Server.
         /// </summary>
         public static string Main_ProxyServer {
@@ -699,6 +721,15 @@ namespace TradosAIMonitor.Resources {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to The Windows proxy could not be set, so AI calls would not be recorded..
+        /// </summary>
+        public static string Main_ProxySetError {
+            get {
+                return ResourceManager.GetString("Main_ProxySetError", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Recent API Calls.
         /// </summary>

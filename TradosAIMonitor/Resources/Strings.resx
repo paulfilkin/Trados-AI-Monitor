@@ -530,4 +530,17 @@ When you click 'Explain' on any API call, the system uses your configured OpenAI
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(semicolon-separated; changes apply on restart)</value>
   </data>
+  <data name="Main_ProxySetError" xml:space="preserve">
+    <value>The Windows proxy could not be set, so AI calls would not be recorded.</value>
+  </data>
+  <data name="Main_ProxyRestoreError" xml:space="preserve">
+    <value>Your Windows proxy settings could not be restored. If you cannot connect to the internet, check them in Windows Settings, under Network &amp; internet &gt; Proxy.</value>
+  </data>
+  <data name="App_WinHttpClearError" xml:space="preserve">
+    <value>An earlier version left the WinHTTP proxy set to 127.0.0.1:8888, and it could not be cleared. Windows Update and some services may not be able to connect.
+
+To clear it, run this command as an administrator:
+
+netsh winhttp reset proxy</value>
+  </data>
 </root>

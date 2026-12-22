@@ -531,4 +531,17 @@
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(مفصولة بفواصل منقوطة؛ تُطبق التغييرات عند إعادة التشغيل)</value>
   </data>
+  <data name="Main_ProxySetError" xml:space="preserve">
+    <value>تعذر تعيين وكيل Windows، ولذلك لن يتم تسجيل استدعاءات الذكاء الاصطناعي.</value>
+  </data>
+  <data name="Main_ProxyRestoreError" xml:space="preserve">
+    <value>تعذرت استعادة إعدادات وكيل Windows الخاصة بك. إذا لم تتمكن من الاتصال بالإنترنت، فتحقق منها في إعدادات Windows، ضمن الشبكة والإنترنت &gt; الوكيل.</value>
+  </data>
+  <data name="App_WinHttpClearError" xml:space="preserve">
+    <value>ترك إصدار سابق وكيل WinHTTP معينًا على 127.0.0.1:8888، وتعذر مسحه. قد لا يتمكن Windows Update وبعض الخدمات من الاتصال.
+
+لمسحه، شغّل هذا الأمر كمسؤول:
+
+netsh winhttp reset proxy</value>
+  </data>
 </root>

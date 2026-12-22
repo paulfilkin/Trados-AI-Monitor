@@ -532,4 +532,17 @@ Wenn Sie bei einem beliebigen API-Aufruf auf ‚Erklären‘ klicken, verwendet 
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(durch Semikolon getrennt; Änderungen werden beim Neustart übernommen)</value>
   </data>
+  <data name="Main_ProxySetError" xml:space="preserve">
+    <value>Der Windows-Proxy konnte nicht eingestellt werden. KI-Aufrufe würden daher nicht aufgezeichnet.</value>
+  </data>
+  <data name="Main_ProxyRestoreError" xml:space="preserve">
+    <value>Ihre Windows-Proxyeinstellungen konnten nicht wiederhergestellt werden. Wenn Sie keine Internetverbindung haben, prüfen Sie sie in den Windows-Einstellungen unter Netzwerk und Internet &gt; Proxy.</value>
+  </data>
+  <data name="App_WinHttpClearError" xml:space="preserve">
+    <value>Eine frühere Version hat den WinHTTP-Proxy auf 127.0.0.1:8888 eingestellt gelassen, und er konnte nicht zurückgesetzt werden. Windows Update und einige Dienste können möglicherweise keine Verbindung herstellen.
+
+Um ihn zurückzusetzen, führen Sie diesen Befehl als Administrator aus:
+
+netsh winhttp reset proxy</value>
+  </data>
 </root>

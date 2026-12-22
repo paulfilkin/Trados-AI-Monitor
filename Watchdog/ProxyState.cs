@@ -9,7 +9,6 @@ namespace TradosAIMonitor.Watchdog
         public string? ProxyServer { get; set; }
         public string? ProxyOverride { get; set; }
         public string? AutoConfigURL { get; set; }
-        public string? WinHttpProxy { get; set; }
         public DateTime CapturedAt { get; set; }
     }
 }

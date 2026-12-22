@@ -533,4 +533,17 @@ Cuando haga clic en "Explicar" en cualquier llamada API, el sistema usará el mo
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(separados por punto y coma; los cambios se aplican al reiniciar)</value>
   </data>
+  <data name="Main_ProxySetError" xml:space="preserve">
+    <value>No se pudo configurar el proxy de Windows, por lo que las llamadas de IA no se registrarían.</value>
+  </data>
+  <data name="Main_ProxyRestoreError" xml:space="preserve">
+    <value>No se pudo restaurar su configuración de proxy de Windows. Si no puede conectarse a Internet, compruébela en Configuración de Windows, en Red e Internet &gt; Proxy.</value>
+  </data>
+  <data name="App_WinHttpClearError" xml:space="preserve">
+    <value>Una versión anterior dejó el proxy WinHTTP configurado en 127.0.0.1:8888 y no se pudo borrar. Es posible que Windows Update y algunos servicios no puedan conectarse.
+
+Para borrarlo, ejecute este comando como administrador:
+
+netsh winhttp reset proxy</value>
+  </data>
 </root>
