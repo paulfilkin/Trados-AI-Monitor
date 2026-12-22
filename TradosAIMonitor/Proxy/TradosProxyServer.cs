@@ -1,5 +1,6 @@
 using Microsoft.Win32;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -23,6 +24,9 @@ namespace TradosAIMonitor.Proxy
         private readonly DatabaseManager _dbManager;
         private readonly PricingManager _pricingManager;
         private ProxySnapshot.ProxyState? _originalProxyState;
+
+        // Other programs that called a provider, so that each is logged once and not at every connection
+        private readonly ConcurrentDictionary<string, bool> _otherPrograms = new();
 
         public bool IsRunning { get; private set; }
         public int Port { get; private set; } = 8888;
@@ -118,7 +122,7 @@ namespace TradosAIMonitor.Proxy
         }
 
         // Controls which HTTPS connections should be decrypted/intercepted.
-        // Only calls to the providers in Provider.cs need SSL decryption - everything else passes through.
+        // Only Trados Studio's calls to the providers in Provider.cs need SSL decryption - everything else passes through.
         // This prevents certificate issues with other applications (TMS, etc.)
         private Task OnBeforeTunnelConnect(object sender, TunnelConnectSessionEventArgs e)
         {
@@ -129,8 +133,16 @@ namespace TradosAIMonitor.Proxy
                 // Only decrypt SSL for the providers' hosts
                 if (Provider.ForHost(hostname) != null)
                 {
-                    LogManager.Info($"SSL interception enabled for: {hostname}");
-                    e.DecryptSsl = true;  // Intercept and decrypt this connection
+                    // Other programs on the computer use the same services, and their calls are not ours to read
+                    var program = CallingProgram.NameFor(e);
+                    e.DecryptSsl = CallingProgram.IsTradosStudio(program);
+
+                    if (e.DecryptSsl)
+                        LogManager.Info($"SSL interception enabled for: {hostname}");
+                    else if (program == null)
+                        LogManager.Warn($"The program calling {hostname} could not be identified, so the connection is not decrypted");
+                    else if (_otherPrograms.TryAdd(program, true))
+                        LogManager.Info($"Calls to a provider from {program} are not decrypted, because it is not Trados Studio");
                 }
                 else
                 {

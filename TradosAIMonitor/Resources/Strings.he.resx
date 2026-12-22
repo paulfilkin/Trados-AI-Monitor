@@ -210,7 +210,7 @@
   מארח (Host): localhost
   יציאה (Port): 8888
 
-השתמש ב-Trados Studio כרגיל – כל הקריאות ל-OpenAI ינוטרו.</value>
+השתמש ב-Trados Studio כרגיל – כל הקריאות שלו ל-OpenAI ינוטרו. קריאות מתוכניות אחרות אינן נרשמות.</value>
   </data>
   <data name="Main_StartedTitle" xml:space="preserve">
     <value>השתמש ב-Trados Studio כרגיל - כל הקריאות ל-OpenAI ילכדו.
