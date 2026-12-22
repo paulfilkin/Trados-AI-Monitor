@@ -509,8 +509,8 @@ namespace TradosAIMonitor
                 // Get settings
                 var settings = _dbManager.GetAppSettings();
 
-                LogManager.Info($"API Key length: {settings.OpenAIApiKey?.Length ?? 0}");
-                LogManager.Info($"API Key (first 10 chars): {(settings.OpenAIApiKey?.Length > 10 ? settings.OpenAIApiKey.Substring(0, 10) : settings.OpenAIApiKey)}");
+                // No part of the key goes in the log: users send their logs when they ask for support
+                LogManager.Info($"API key: {(string.IsNullOrWhiteSpace(settings.OpenAIApiKey) ? "not entered" : "entered")}");
 
                 if (string.IsNullOrWhiteSpace(settings.OpenAIApiKey))
                 {
