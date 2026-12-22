@@ -327,7 +327,7 @@ namespace TradosAIMonitor
                 _proxyServer.ApiCallLogged -= OnApiCallLogged;
 
                 LogManager.Info("StopProxy: Calling _proxyServer.Stop()");
-                _proxyServer.Stop();
+                var restored = _proxyServer.Stop();
                 _proxyServer = null;
 
                 LogManager.Info("StopProxy: Updating UI");
@@ -336,6 +336,15 @@ namespace TradosAIMonitor
                 ProxyStatusText.Foreground = (System.Windows.Media.Brush)FindResource("DangerBrush");
                 StartStopButton.Content = Strings.Main_StartMonitoring;
                 StartStopButton.Style = (Style)FindResource("ModernButton");
+
+                if (!restored)
+                {
+                    MessageBox.Show(
+                        Strings.Main_ProxyRestoreError,
+                        Strings.Common_Error,
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                }
 
                 LogManager.Info("StopProxy() completed");
             }

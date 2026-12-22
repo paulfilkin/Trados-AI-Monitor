@@ -533,4 +533,17 @@ API 호출에서 '설명'을 클릭하면 시스템이 구성된 OpenAI 모델�
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(세미콜론으로 구분; 변경 사항은 재시작 시 적용)</value>
   </data>
+  <data name="Main_ProxySetError" xml:space="preserve">
+    <value>Windows 프록시를 설정할 수 없어 AI 호출이 기록되지 않습니다.</value>
+  </data>
+  <data name="Main_ProxyRestoreError" xml:space="preserve">
+    <value>Windows 프록시 설정을 복원할 수 없습니다. 인터넷에 연결할 수 없는 경우 Windows 설정의 네트워크 및 인터넷 &gt; 프록시에서 확인하세요.</value>
+  </data>
+  <data name="App_WinHttpClearError" xml:space="preserve">
+    <value>이전 버전에서 WinHTTP 프록시를 127.0.0.1:8888로 설정한 채 남겨 두었으며, 이를 지울 수 없습니다. Windows 업데이트와 일부 서비스가 연결되지 않을 수 있습니다.
+
+지우려면 관리자 권한으로 다음 명령을 실행하세요:
+
+netsh winhttp reset proxy</value>
+  </data>
 </root>

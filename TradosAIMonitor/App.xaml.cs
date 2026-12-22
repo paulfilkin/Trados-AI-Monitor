@@ -7,6 +7,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Data;
 using Microsoft.Win32;
+using TradosAIMonitor.Resources;
 using TradosAIMonitor.Services;
 
 namespace TradosAIMonitor
@@ -81,6 +82,15 @@ namespace TradosAIMonitor
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
             DeleteSavedLicence();
+
+            if (!WinHttpCleanup.ClearLeftover())
+            {
+                MessageBox.Show(
+                    Strings.App_WinHttpClearError,
+                    Strings.App_Title,
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
 
             StartMainWindow();
         }
@@ -163,7 +173,14 @@ namespace TradosAIMonitor
         private void Application_Exit(object sender, ExitEventArgs e)
         {
             LogManager.Info($"Application exiting with code: {e.ApplicationExitCode}");
-            CleanupProxyProtection("Application_Exit");
+            if (!CleanupProxyProtection("Application_Exit"))
+            {
+                MessageBox.Show(
+                    Strings.Main_ProxyRestoreError,
+                    Strings.App_Title,
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
             LogManager.Shutdown();
         }
 
@@ -210,8 +227,13 @@ namespace TradosAIMonitor
             CleanupProxyProtection("Process exit");
         }
 
-        private void CleanupProxyProtection(string source)
+        /// <summary>
+        /// Returns false if the user's own proxy settings could not be restored.
+        /// </summary>
+        private bool CleanupProxyProtection(string source)
         {
+            var restored = true;
+
             try
             {
                 LogManager.Info($"Cleaning up proxy protection: {source}");
@@ -229,7 +251,8 @@ namespace TradosAIMonitor
                 if (!string.IsNullOrEmpty(_snapshotFilePath) && File.Exists(_snapshotFilePath))
                 {
                     LogManager.Info("Restoring proxy from snapshot");
-                    if (ProxySnapshot.RestoreSnapshot(_snapshotFilePath))
+                    restored = ProxySnapshot.RestoreSnapshot(_snapshotFilePath);
+                    if (restored)
                         LogonCleanup.Remove();
 
                     // Clean up snapshot file
@@ -261,13 +284,18 @@ namespace TradosAIMonitor
                     }
                 }
 
-                LogManager.Info($"Proxy protection cleanup successful: {source}");
+                if (restored)
+                    LogManager.Info($"Proxy protection cleanup successful: {source}");
+                else
+                    LogManager.Error($"Proxy settings could not be restored: {source}");
             }
             catch (Exception ex)
             {
                 LogManager.Error(ex, $"Proxy protection cleanup failed ({source})");
                 // Don't throw - we're in cleanup
             }
+
+            return restored;
         }
 
         /// <summary>
@@ -304,31 +332,8 @@ namespace TradosAIMonitor
                     }
                 }
 
-                // Check WinHTTP separately
-                var winHttpProxy = GetWinHttpProxyStatus();
-                LogManager.Debug($"Current WinHTTP proxy: {winHttpProxy}");
-
-                if (winHttpProxy.Contains("127.0.0.1:8888"))
-                {
-                    LogManager.Warn("Found orphaned proxy in WinHTTP - clearing it");
-                    foundOrphanedProxy = true;
-                }
-
-                // Clear WinHTTP if any orphaned proxy was found
                 if (foundOrphanedProxy)
                 {
-                    LogManager.Info("Resetting WinHTTP proxy");
-                    var processInfo = new ProcessStartInfo
-                    {
-                        FileName = "netsh",
-                        Arguments = "winhttp reset proxy",
-                        UseShellExecute = true,
-                        CreateNoWindow = true,
-                        Verb = "runas"
-                    };
-                    using var process = Process.Start(processInfo);
-                    process?.WaitForExit();
-
                     ProxySnapshot.BroadcastProxyChanges();
                     LogManager.Info("Orphaned proxy cleared successfully");
                 }
@@ -341,35 +346,6 @@ namespace TradosAIMonitor
             {
                 LogManager.Error(ex, "Error checking for orphaned proxy");
             }
-        }
-
-        private static string GetWinHttpProxyStatus()
-        {
-            try
-            {
-                var psi = new ProcessStartInfo
-                {
-                    FileName = "netsh",
-                    Arguments = "winhttp show proxy",
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    CreateNoWindow = true
-                };
-
-                using var process = Process.Start(psi);
-                if (process != null)
-                {
-                    var output = process.StandardOutput.ReadToEnd();
-                    process.WaitForExit();
-                    return output;
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Warn($"Failed to check WinHTTP proxy: {ex.Message}");
-            }
-
-            return string.Empty;
         }
 
         /// <summary>

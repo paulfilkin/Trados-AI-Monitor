@@ -533,4 +533,17 @@
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(מופרדים בנקודה-פסיק; השינויים ייכנסו לתוקף בהפעלה מחדש)</value>
   </data>
+  <data name="Main_ProxySetError" xml:space="preserve">
+    <value>לא ניתן היה להגדיר את הפרוקסי של Windows, ולכן קריאות AI לא יתועדו.</value>
+  </data>
+  <data name="Main_ProxyRestoreError" xml:space="preserve">
+    <value>לא ניתן היה לשחזר את הגדרות הפרוקסי של Windows. אם אין חיבור לאינטרנט, יש לבדוק אותן בהגדרות Windows, תחת רשת ואינטרנט &gt; Proxy.</value>
+  </data>
+  <data name="App_WinHttpClearError" xml:space="preserve">
+    <value>גרסה קודמת השאירה את הפרוקסי של WinHTTP מוגדר ל-127.0.0.1:8888, ולא ניתן היה לנקות אותו. ייתכן ש-Windows Update ושירותים מסוימים לא יוכלו להתחבר.
+
+כדי לנקות אותו, יש להריץ את הפקודה הזו כמנהל מערכת:
+
+netsh winhttp reset proxy</value>
+  </data>
 </root>

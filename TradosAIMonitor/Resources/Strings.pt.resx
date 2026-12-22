@@ -533,4 +533,17 @@ Ao clicar em "Explicar" numa chamada API, o sistema utiliza o modelo OpenAI conf
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(separados por ponto e vírgula; alterações aplicam-se ao reiniciar)</value>
   </data>
+  <data name="Main_ProxySetError" xml:space="preserve">
+    <value>Não foi possível definir o proxy do Windows, pelo que as chamadas de IA não seriam registadas.</value>
+  </data>
+  <data name="Main_ProxyRestoreError" xml:space="preserve">
+    <value>Não foi possível restaurar as suas definições de proxy do Windows. Se não conseguir ligar-se à Internet, verifique-as nas Definições do Windows, em Rede e Internet &gt; Proxy.</value>
+  </data>
+  <data name="App_WinHttpClearError" xml:space="preserve">
+    <value>Uma versão anterior deixou o proxy WinHTTP definido como 127.0.0.1:8888 e não foi possível limpá-lo. O Windows Update e alguns serviços podem não conseguir ligar-se.
+
+Para o limpar, execute este comando como administrador:
+
+netsh winhttp reset proxy</value>
+  </data>
 </root>

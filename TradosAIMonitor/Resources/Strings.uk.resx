@@ -533,4 +533,17 @@
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(розділені крапкою з комою; зміни застосовуються після перезапуску)</value>
   </data>
+  <data name="Main_ProxySetError" xml:space="preserve">
+    <value>Не вдалося встановити проксі Windows, тому виклики ШІ не записуватимуться.</value>
+  </data>
+  <data name="Main_ProxyRestoreError" xml:space="preserve">
+    <value>Не вдалося відновити ваші налаштування проксі Windows. Якщо немає підключення до Інтернету, перевірте їх у налаштуваннях Windows, у розділі «Мережа й Інтернет» &gt; «Проксі-сервер».</value>
+  </data>
+  <data name="App_WinHttpClearError" xml:space="preserve">
+    <value>Попередня версія залишила для проксі WinHTTP значення 127.0.0.1:8888, і його не вдалося очистити. Windows Update і деякі служби можуть не підключатися.
+
+Щоб очистити його, виконайте цю команду від імені адміністратора:
+
+netsh winhttp reset proxy</value>
+  </data>
 </root>

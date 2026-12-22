@@ -10,6 +10,7 @@ using Titanium.Web.Proxy.EventArguments;
 using Titanium.Web.Proxy.Http;
 using Titanium.Web.Proxy.Models;
 using TradosAIMonitor.Data;
+using TradosAIMonitor.Resources;
 using TradosAIMonitor.Services;
 
 namespace TradosAIMonitor.Proxy
@@ -79,7 +80,19 @@ namespace TradosAIMonitor.Proxy
             LogonCleanup.Register();
 
             // Set Windows system proxy with bypass list
-            SetSystemProxy(Port, bypassList);
+            try
+            {
+                SetSystemProxy(Port, bypassList);
+            }
+            catch (Exception ex)
+            {
+                LogManager.Error(ex, "Error setting system proxy");
+
+                // Some of the settings may have been written before the failure
+                RestoreOriginalProxyState();
+                ShutDownProxyServer(_proxyServer);
+                throw new InvalidOperationException(Strings.Main_ProxySetError, ex);
+            }
             // CRITICAL: Wait for proxy settings to propagate through Windows
             LogManager.Info("Waiting for proxy settings to propagate");
             System.Threading.Thread.Sleep(2000);
@@ -119,154 +132,83 @@ namespace TradosAIMonitor.Proxy
             return Task.CompletedTask;
         }
 
-        public void Stop()
+        /// <summary>
+        /// Returns false if the user's own proxy settings could not be restored.
+        /// </summary>
+        public bool Stop()
         {
             LogManager.Info($"TradosProxyServer.Stop() called - IsRunning={IsRunning}, _proxyServer={(_proxyServer != null ? "exists" : "null")}");
 
             if (!IsRunning || _proxyServer == null)
             {
                 LogManager.Info("Stop: Already stopped or proxy is null, returning");
-                return;
+                return true;
             }
 
             LogManager.Info("Stop: Restoring original proxy state");
             // Restore original proxy state instead of just clearing
-            RestoreOriginalProxyState();
+            var restored = RestoreOriginalProxyState();
 
-            LogManager.Info("Stop: Detaching event handlers");
-            _proxyServer.BeforeRequest -= OnRequest;
-            _proxyServer.BeforeResponse -= OnResponse;
-
-            LogManager.Info("Stop: Stopping proxy server");
-            _proxyServer.Stop();
-
-            LogManager.Info("Stop: Disposing proxy server");
-            _proxyServer.Dispose();
-            _proxyServer = null;
-            _explicitEndPoint = null;
+            ShutDownProxyServer(_proxyServer);
             IsRunning = false;
 
             LogManager.Info("TradosProxyServer.Stop() completed");
+            return restored;
         }
 
+        private void ShutDownProxyServer(ProxyServer proxyServer)
+        {
+            LogManager.Info("Stop: Detaching event handlers");
+            proxyServer.BeforeRequest -= OnRequest;
+            proxyServer.BeforeResponse -= OnResponse;
+
+            LogManager.Info("Stop: Stopping proxy server");
+            proxyServer.Stop();
+
+            LogManager.Info("Stop: Disposing proxy server");
+            proxyServer.Dispose();
+            _proxyServer = null;
+            _explicitEndPoint = null;
+        }
+
+        // Throws if the settings cannot be written, so that Start never reports success without them
         private static void SetSystemProxy(int port, string bypassList)
         {
-            try
+            LogManager.Info($"SetSystemProxy called with bypass list: {bypassList}");
+
+            // Set Internet Settings (for IE/Edge/some apps)
+            using var key = Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\CurrentVersion\Internet Settings",
+                true) ?? throw new InvalidOperationException("The Internet Settings registry key was not found");
+
+            key.SetValue("ProxyEnable", 1);
+            key.SetValue("ProxyServer", $"127.0.0.1:{port}");
+
+            // Set bypass list - domains in this list will NOT go through the proxy
+            if (!string.IsNullOrWhiteSpace(bypassList))
             {
-                LogManager.Info($"SetSystemProxy called with bypass list: {bypassList}");
-
-                // Set Internet Settings (for IE/Edge/some apps)
-                using var key = Registry.CurrentUser.OpenSubKey(
-                    @"Software\Microsoft\Windows\CurrentVersion\Internet Settings",
-                    true);
-
-                if (key != null)
-                {
-                    key.SetValue("ProxyEnable", 1);
-                    key.SetValue("ProxyServer", $"127.0.0.1:{port}");
-
-                    // Set bypass list - domains in this list will NOT go through the proxy
-                    if (!string.IsNullOrWhiteSpace(bypassList))
-                    {
-                        key.SetValue("ProxyOverride", bypassList);
-                        LogManager.Info($"ProxyOverride set to: {bypassList}");
-                    }
-
-                    LogManager.Info("Internet Settings proxy set");
-                }
-
-                // Set WinHTTP proxy with elevation
-                // Note: WinHTTP bypass list uses slightly different format but accepts the same basic patterns
-                var bypassArg = string.IsNullOrWhiteSpace(bypassList) ? "" : $" bypass-list=\"{bypassList}\"";
-                var processInfo = new System.Diagnostics.ProcessStartInfo
-                {
-                    FileName = "netsh",
-                    Arguments = $"winhttp set proxy 127.0.0.1:{port}{bypassArg}",
-                    UseShellExecute = true,  // Required for Verb = "runas"
-                    CreateNoWindow = true,
-                    Verb = "runas"  // Triggers UAC prompt
-                };
-
-                LogManager.Info($"Executing elevated: netsh {processInfo.Arguments}");
-
-                using var process = System.Diagnostics.Process.Start(processInfo);
-                process?.WaitForExit();
-
-                LogManager.Info($"netsh completed");
-
-                // Notify Windows of proxy change
-                ProxySnapshot.BroadcastProxyChanges();
+                key.SetValue("ProxyOverride", bypassList);
+                LogManager.Info($"ProxyOverride set to: {bypassList}");
             }
-            catch (Exception ex)
-            {
-                LogManager.Error(ex, "Error setting system proxy");
-            }
+
+            LogManager.Info("Internet Settings proxy set");
+
+            // Notify Windows of proxy change
+            ProxySnapshot.BroadcastProxyChanges();
         }
 
         /// <summary>
-        /// Restores the original proxy state that was captured at Start().
+        /// Restores the original proxy state that was captured at Start(). Returns false if it could not.
         /// </summary>
-        public void RestoreOriginalProxyState()
+        private bool RestoreOriginalProxyState()
         {
-            try
-            {
-                if (_originalProxyState != null)
-                {
-                    LogManager.Info("Restoring original proxy state from snapshot");
-                    if (ProxySnapshot.RestoreState(_originalProxyState))
-                        LogonCleanup.Remove();
-                }
-                else
-                {
-                    LogManager.Info("No snapshot available, clearing proxy");
-                    ClearSystemProxy();
-                }
-            }
-            catch (Exception ex)
-            {
-                LogManager.Error(ex, "Error restoring proxy state");
-            }
-        }
+            // Start() takes the snapshot before it changes anything, so there is always one to restore
+            LogManager.Info("Restoring original proxy state from snapshot");
+            if (_originalProxyState == null || !ProxySnapshot.RestoreState(_originalProxyState))
+                return false;
 
-        /// <summary>
-        /// Legacy method - clears proxy settings entirely.
-        /// Only used as fallback if no snapshot exists.
-        /// </summary>
-        public static void ClearSystemProxy()
-        {
-            try
-            {
-                // Clear Internet Settings
-                using var key = Registry.CurrentUser.OpenSubKey(
-                    @"Software\Microsoft\Windows\CurrentVersion\Internet Settings",
-                    true);
-
-                if (key != null)
-                {
-                    key.SetValue("ProxyEnable", 0);
-                    key.SetValue("ProxyServer", "");
-                    key.SetValue("ProxyOverride", "");
-                }
-
-                // Clear WinHTTP proxy
-                var processInfo = new System.Diagnostics.ProcessStartInfo
-                {
-                    FileName = "netsh",
-                    Arguments = "winhttp reset proxy",
-                    UseShellExecute = true,
-                    CreateNoWindow = true,
-                    Verb = "runas"
-                };
-
-                using var process = System.Diagnostics.Process.Start(processInfo);
-                process?.WaitForExit();
-
-                ProxySnapshot.BroadcastProxyChanges();
-            }
-            catch (Exception ex)
-            {
-                LogManager.Error(ex, "Error clearing system proxy");
-            }
+            LogonCleanup.Remove();
+            return true;
         }
 
         private async Task OnRequest(object sender, SessionEventArgs e)
