@@ -22,12 +22,13 @@ namespace TradosAIMonitor
 
             if (!string.IsNullOrEmpty(savedLanguage))
             {
-                SetLanguage(savedLanguage);
+                // An earlier version saved Chinese as "zh", which has no translation
+                SetLanguage(savedLanguage == "zh" ? "zh-CN" : savedLanguage);
             }
             else
             {
                 // Use system language or fall back to English
-                SetLanguage(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+                SetLanguage(CodeOf(CultureInfo.CurrentUICulture));
             }
         }
 
@@ -60,7 +61,7 @@ namespace TradosAIMonitor
         /// </summary>
         public static string GetCurrentLanguage()
         {
-            return CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            return CodeOf(CultureInfo.CurrentUICulture);
         }
 
         /// <summary>
@@ -69,6 +70,15 @@ namespace TradosAIMonitor
         public static FlowDirection FlowDirection => CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft
             ? FlowDirection.RightToLeft
             : FlowDirection.LeftToRight;
+
+        /// <summary>
+        /// The code the translations and the language list use: two letters, except for Chinese
+        /// </summary>
+        public static string CodeOf(CultureInfo culture)
+        {
+            var code = culture.TwoLetterISOLanguageName;
+            return code == "zh" ? "zh-CN" : code;
+        }
 
         /// <summary>
         /// Save language preference to AppData
