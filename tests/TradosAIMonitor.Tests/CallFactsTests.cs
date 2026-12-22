@@ -11,6 +11,7 @@ namespace TradosAIMonitor.Tests
         [InlineData("""{"usage":{"input_tokens":10,"output_tokens":50,"output_tokens_details":{"thinking_tokens":30}}}""", 30)]
         [InlineData("""{"usage":{"prompt_tokens":611,"completion_tokens":64,"total_tokens":2225}}""", 1550)]
         [InlineData("""{"usage":{"prompt_tokens":10,"completion_tokens":50,"total_tokens":60,"completion_tokens_details":null}}""", null)]
+        [InlineData("""{"usage":{"input_tokens":10,"output_tokens":50,"output_tokens_details":{"reasoning_tokens":25},"total_tokens":60}}""", 25)]
         [InlineData("""{"error":{"code":429}}""", null)]
         [InlineData("""[{"error":{"code":429}}]""", null)]
         [InlineData("not JSON", null)]
@@ -35,7 +36,21 @@ namespace TradosAIMonitor.Tests
             Assert.Equal(40, CallFacts.ThinkingTokensOf(response));
         }
 
+        [Fact]
+        public void Thinking_tokens_are_read_from_the_last_event_of_OpenAIs_Responses()
+        {
+            const string response = """
+                data: {"type":"response.created","response":{"usage":null}}
+
+                data: {"type":"response.completed","response":{"usage":{"output_tokens_details":{"reasoning_tokens":25}}}}
+                """;
+
+            Assert.Equal(25, CallFacts.ThinkingTokensOf(response));
+        }
+
         [Theory]
+        [InlineData("""{"instructions":"12345","input":"123"}""", "instructions: 5 characters, input: 3 characters")]
+        [InlineData("""{"instructions":null,"input":[{"role":"user","content":[{"type":"input_text","text":"1234"}]},{"type":"item_reference"}]}""", "user: 4 characters")]
         [InlineData("""{"messages":[{"role":"system","content":"12345"},{"role":"user","content":[{"type":"text","text":"123"},{"type":"image_url"}]}]}""", "system: 5 characters, user: 3 characters")]
         [InlineData("""{"system":[{"type":"text","text":"1234"}],"messages":[{"role":"user","content":"12"}]}""", "system: 4 characters, user: 2 characters")]
         [InlineData("""{"model":"m"}""", "unknown")]

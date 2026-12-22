@@ -25,11 +25,19 @@ namespace TradosAIMonitor.Services
 
         private static int? ReadThinkingTokens(string json)
         {
-            if (Parse(json) is not { ValueKind: JsonValueKind.Object } root || !root.TryGetProperty("usage", out var usage) || usage.ValueKind != JsonValueKind.Object)
+            if (Parse(json) is not { ValueKind: JsonValueKind.Object } root)
                 return null;
 
-            // OpenAI's name for them, then Anthropic's
-            var reported = NumberIn(usage, "completion_tokens_details", "reasoning_tokens") ?? NumberIn(usage, "output_tokens_details", "thinking_tokens");
+            // The events of OpenAI's Responses have the response inside them
+            if (root.TryGetProperty("response", out var response) && response.ValueKind == JsonValueKind.Object)
+                root = response;
+
+            if (!root.TryGetProperty("usage", out var usage) || usage.ValueKind != JsonValueKind.Object)
+                return null;
+
+            // OpenAI's names for them, then Anthropic's
+            var reported = NumberIn(usage, "completion_tokens_details", "reasoning_tokens") ?? NumberIn(usage, "output_tokens_details", "reasoning_tokens")
+                ?? NumberIn(usage, "output_tokens_details", "thinking_tokens");
             if (reported != null)
                 return reported;
 
@@ -50,7 +58,14 @@ namespace TradosAIMonitor.Services
             if (root.TryGetProperty("system", out var system))
                 parts.Add(PartText("system", system));
 
-            if (root.TryGetProperty("messages", out var messages) && messages.ValueKind == JsonValueKind.Array)
+            // So has OpenAI's Responses, with an input that can be a text or a list of messages
+            if (root.TryGetProperty("instructions", out var instructions) && instructions.ValueKind == JsonValueKind.String)
+                parts.Add(PartText("instructions", instructions));
+
+            if (!root.TryGetProperty("messages", out var messages) && root.TryGetProperty("input", out messages) && messages.ValueKind == JsonValueKind.String)
+                parts.Add(PartText("input", messages));
+
+            if (messages.ValueKind == JsonValueKind.Array)
             {
                 parts.AddRange(messages.EnumerateArray()
                     .Where(message => message.ValueKind == JsonValueKind.Object && message.TryGetProperty("content", out _))
