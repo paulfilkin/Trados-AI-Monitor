@@ -196,7 +196,8 @@ namespace TradosAIMonitor
             _appSettings.ExplanationPrompt = PromptTemplateBox.Text;
             _appSettings.ProxyBypassList = ProxyBypassBox.Text?.Trim() ?? DatabaseManager.DefaultProxyBypassList;
 
-            LogManager.Info($"Saving API Key (length: {_appSettings.OpenAIApiKey.Length})");
+            // No part of the key goes in the log: users send their logs when they ask for support
+            LogManager.Info($"Saving settings. API key: {(_appSettings.OpenAIApiKey.Length == 0 ? "not entered" : "entered")}");
             _dbManager.SaveAppSettings(_appSettings);
         }
 
