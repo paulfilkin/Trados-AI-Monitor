@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text;
 using TradosAIMonitor.Data;
 using Xunit;
@@ -39,6 +40,17 @@ namespace TradosAIMonitor.Tests
             Assert.Equal("Öffnen", repaired.FullRequest);
             Assert.Equal("日本語", repaired.FullResponse);
             Assert.Equal("Grüße", database.GetCallById(correct)!.FullRequest);
+        }
+
+        [Fact]
+        public void The_recent_calls_are_the_latest_ones_oldest_first()
+        {
+            using var file = new TemporaryDatabase();
+            var database = file.Open();
+            for (int day = 1; day <= 5; day++)
+                database.LogApiCall(new ApiCallData { Timestamp = new DateTime(2026, 12, day), Model = $"day-{day}" });
+
+            Assert.Equal(new[] { "day-3", "day-4", "day-5" }, database.GetRecentCalls(3).Select(call => call.Model));
         }
 
         [Fact]
