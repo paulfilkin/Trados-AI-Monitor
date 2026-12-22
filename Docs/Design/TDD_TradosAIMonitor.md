@@ -302,7 +302,8 @@ CREATE TABLE ApiCalls (
     FullRequest TEXT,        -- Complete JSON request
     FullResponse TEXT,       -- Complete JSON response
     Reference1 TEXT,
-    Reference2 TEXT
+    Reference2 TEXT,
+    PriceMissing INTEGER NOT NULL DEFAULT 0  -- 1 when the model had no price
 );
 
 CREATE INDEX idx_timestamp ON ApiCalls(Timestamp);
@@ -327,16 +328,11 @@ CREATE TABLE AppSettings (
 
 **Database Version:** `PRAGMA user_version`. 1 means that calls stored by version 1.3.2 and earlier have had their characters corrected (`RepairMisreadCalls`). It runs once, in one transaction, when the database is opened. Missing columns are added separately, by `MigrateDatabase`.
 
-**Default Pricing (as of Nov 2025):**
-```
-gpt-4o:      $2.50 / $1.25 / $10.00 (input/cached/output per 1M tokens)
-gpt-5:       $1.25 / $0.125 / $10.00
-gpt-5-mini:  $0.25 / $0.025 / $2.00
-gpt-5-nano:  $0.05 / $0.005 / $0.40
-gpt-5-pro:   $15.00 / - / $120.00
-gpt-4.1:     $3.00 / $0.75 / $12.00
-o4-mini:     $4.00 / $1.00 / $16.00
-```
+**Default Pricing:** `DefaultPricing.cs` holds the prices the application is installed with, and their version. When a newer version has more or different prices, Settings offers to update the table. Models new since the user's version are added, prices the user has edited are kept, and models the user has deleted stay deleted.
+
+**Finding a Price:** `GetPricing()` looks for the exact model name, then for the name without a trailing date (`gpt-5.5-2026-04-23`, then `gpt-5.5`). A model with both prices at zero counts as having no price, because a new row in Settings starts at zero.
+
+**Calls Without a Price:** The cost is null in the application and `PriceMissing` is 1 in the database, where `Cost` holds 0. The list, the details and the Excel export show "No price", and the total and the average leave the call out. `PricingManager.PriceRecordedCalls()` gives these calls a cost once their model has a price. It runs at startup and when Settings closes. A call that already has a cost is never changed.
 
 **Key Operations:**
 - `LogApiCall()` - Inserts API call record with full JSON

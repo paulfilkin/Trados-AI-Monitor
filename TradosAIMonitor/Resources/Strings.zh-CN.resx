@@ -513,7 +513,7 @@
     <value>重置完成</value>
   </data>
   <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>有新的默认定价可用（版本 {0}）。是否更新定价表？这只会更新您未修改的模型。</value>
+    <value>有新的默认定价可用（版本 {0}）。是否更新定价表？将添加新模型，您修改过的模型不会更改。</value>
   </data>
   <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
     <value>有可用的定价更新</value>
@@ -548,5 +548,14 @@
 要清除它，请以管理员身份运行此命令：
 
 netsh winhttp reset proxy</value>
+  </data>
+  <data name="Main_NoPrice" xml:space="preserve">
+    <value>无价格</value>
+  </data>
+  <data name="Main_CallsWithoutPrice" xml:space="preserve">
+    <value>没有价格的调用：{0}。这些调用未计入总成本和平均值。请在设置中输入以下模型的价格：{1}</value>
+  </data>
+  <data name="Settings_ModelIdInUse" xml:space="preserve">
+    <value>模型 ID“{0}”已在表中。</value>
   </data>
 </root>

@@ -4,7 +4,7 @@
         xmlns:res="clr-namespace:TradosAIMonitor.Resources"
         xmlns:local="clr-namespace:TradosAIMonitor"
         Title="{x:Static res:Strings.Settings_Title}" 
-        Height="600" Width="1100"
+        Height="820" Width="1100"
         MinWidth="1000"
         WindowStartupLocation="CenterScreen"
         Background="#F5F5F5">
@@ -288,8 +288,7 @@
             <DataGrid.Columns>
                 <DataGridTextColumn Header="{x:Static res:Strings.Settings_ApiModelIdColumn}" 
                         Binding="{Binding ApiModelId}" 
-                        Width="140"
-                        IsReadOnly="True"/>
+                        Width="140"/>
 
                 <DataGridTemplateColumn Header="{x:Static res:Strings.Settings_DisplayNameColumn}" Width="140">
                     <DataGridTemplateColumn.CellTemplate>

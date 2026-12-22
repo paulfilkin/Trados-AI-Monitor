@@ -14,7 +14,11 @@ namespace TradosAIMonitor
         public int PromptTokens { get; set; }
         public int CompletionTokens { get; set; }
         public int TotalTokens { get; set; }
-        public double Cost { get; set; }
+
+        /// <summary>
+        /// Null when the model that wrote the explanation has no price.
+        /// </summary>
+        public double? Cost { get; set; } = 0.0;
     }
 
     public class OpenAIExplainer
@@ -46,9 +50,9 @@ namespace TradosAIMonitor
             int cachedTokens,
             int completionTokens,
             int totalTokens,
-            double inputRate,
-            double cachedRate,
-            double outputRate,
+            double? inputRate,
+            double? cachedRate,
+            double? outputRate,
             string? requestJson,
             string? responseJson)
         {
@@ -56,7 +60,7 @@ namespace TradosAIMonitor
             {
                 LogManager.Info("ExplainTokenUsageAsync: Starting");
                 LogManager.Info($"Model: {model}, Prompt: {promptTokens}, Cached: {cachedTokens}, Completion: {completionTokens}, Total: {totalTokens}");
-                LogManager.Info($"Rates - Input: {inputRate}, Cached: {cachedRate}, Output: {outputRate}");
+                LogManager.Info($"Rates - Input: {RateText(inputRate)}, Cached: {RateText(cachedRate)}, Output: {RateText(outputRate)}");
 
                 // Extract excerpts from JSON
                 var requestExcerpt = ExtractExcerpt(requestJson, 500);
@@ -69,9 +73,9 @@ namespace TradosAIMonitor
                     .Replace("{cachedTokens}", cachedTokens.ToString())
                     .Replace("{completionTokens}", completionTokens.ToString())
                     .Replace("{totalTokens}", totalTokens.ToString())
-                    .Replace("{inputRate}", inputRate.ToString("F3", CultureInfo.InvariantCulture))
-                    .Replace("{cachedRate}", cachedRate.ToString("F3", CultureInfo.InvariantCulture))
-                    .Replace("{outputRate}", outputRate.ToString("F3", CultureInfo.InvariantCulture))
+                    .Replace("{inputRate}", RateText(inputRate))
+                    .Replace("{cachedRate}", RateText(cachedRate))
+                    .Replace("{outputRate}", RateText(outputRate))
                     .Replace("{requestExcerpt}", requestExcerpt)
                     .Replace("{responseExcerpt}", responseExcerpt);
 
@@ -143,19 +147,7 @@ namespace TradosAIMonitor
                 }
 
                 // Calculate cost using actual model pricing
-                double apiCost = 0;
-                var pricing = _dbManager.GetPricing(_model);
-                if (pricing != null)
-                {
-                    apiCost = (apiPromptTokens * pricing.InputPrice / 1_000_000.0) +
-                              (apiCompletionTokens * pricing.OutputPrice / 1_000_000.0);
-                }
-                else
-                {
-                    // Fallback to GPT-4o rates if model not found
-                    apiCost = (apiPromptTokens * 2.50 / 1_000_000.0) +
-                              (apiCompletionTokens * 10.00 / 1_000_000.0);
-                }
+                var apiCost = new PricingManager(_dbManager).CalculateCost(_model, apiPromptTokens, apiCompletionTokens);
 
                 LogManager.Info("ExplainTokenUsageAsync: Success");
                 LogManager.Info($"ExplainTokenUsageAsync: Extracted content length: {explanationText.Length}");
@@ -202,6 +194,11 @@ namespace TradosAIMonitor
                     Text = $"Error calling OpenAI API:\n\n{ex.Message}\n\nStack trace:\n{ex.StackTrace}"
                 };
             }
+        }
+
+        private static string RateText(double? rate)
+        {
+            return rate?.ToString("F3", CultureInfo.InvariantCulture) ?? "unknown";
         }
 
         private string ExtractExcerpt(string? json, int maxLength)

@@ -1322,5 +1322,32 @@ namespace TradosAIMonitor.Resources {
                 return ResourceManager.GetString("Settings_UpdatesAvailableTitle", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No price.
+        /// </summary>
+        public static string Main_NoPrice {
+            get {
+                return ResourceManager.GetString("Main_NoPrice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calls with no price: {0}. They are not in the total cost or the average. Enter a price in Settings for: {1}.
+        /// </summary>
+        public static string Main_CallsWithoutPrice {
+            get {
+                return ResourceManager.GetString("Main_CallsWithoutPrice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The model ID '{0}' is already in the table..
+        /// </summary>
+        public static string Settings_ModelIdInUse {
+            get {
+                return ResourceManager.GetString("Settings_ModelIdInUse", resourceCulture);
+            }
+        }
     }
 }

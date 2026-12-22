@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using TradosAIMonitor.Services;
 
 namespace TradosAIMonitor.Data
@@ -12,7 +13,7 @@ namespace TradosAIMonitor.Data
         private readonly string _connectionString;
         private readonly string _dbPath;
 
-        public const string CurrentDefaultPricingVersion = "2025-11-30";
+        public const string CurrentDefaultPricingVersion = DefaultPricing.Version;
         public const string DefaultProxyBypassList = "*.adobe.com;*.adobe.io;*.adobelogin.com;*.services.adobe.com;<local>";
 
         public DatabaseManager() : this(DefaultPath())
@@ -59,7 +60,8 @@ namespace TradosAIMonitor.Data
                     FullRequest TEXT,
                     FullResponse TEXT,
                     Reference1 TEXT,
-                    Reference2 TEXT
+                    Reference2 TEXT,
+                    PriceMissing INTEGER NOT NULL DEFAULT 0
                 );
 
                 CREATE INDEX IF NOT EXISTS idx_timestamp ON ApiCalls(Timestamp);
@@ -134,6 +136,24 @@ namespace TradosAIMonitor.Data
                 alterCommand.CommandText = "ALTER TABLE ModelPricing ADD COLUMN IsUserModified INTEGER DEFAULT 0";
                 alterCommand.ExecuteNonQuery();
                 LogManager.Info("Database migrated: Added IsUserModified column to ModelPricing");
+            }
+
+            // Check if PriceMissing column exists in ApiCalls
+            var checkCallsCommand = connection.CreateCommand();
+            checkCallsCommand.CommandText = "SELECT COUNT(*) FROM pragma_table_info('ApiCalls') WHERE name = 'PriceMissing'";
+
+            if ((long)checkCallsCommand.ExecuteScalar()! == 0)
+            {
+                // Earlier versions stored a call with no price as costing 0.
+                // One transaction, or a failure in between would leave those calls unmarked for good.
+                using var transaction = connection.BeginTransaction();
+                var alterCommand = connection.CreateCommand();
+                alterCommand.CommandText = @"
+                    ALTER TABLE ApiCalls ADD COLUMN PriceMissing INTEGER NOT NULL DEFAULT 0;
+                    UPDATE ApiCalls SET PriceMissing = 1 WHERE Cost = 0 AND PromptTokens + CompletionTokens > 0;";
+                alterCommand.ExecuteNonQuery();
+                transaction.Commit();
+                LogManager.Info("Database migrated: Added PriceMissing column to ApiCalls");
             }
 
             // Check which columns exist in AppSettings
@@ -248,21 +268,9 @@ namespace TradosAIMonitor.Data
 
         private void InsertDefaultPricing(SqliteConnection connection)
         {
-            var defaultModels = GetDefaultPricingModels();
-
-            foreach (var model in defaultModels)
+            foreach (var model in DefaultPricing.Models)
             {
-                var insertCommand = connection.CreateCommand();
-                insertCommand.CommandText = @"
-                    INSERT INTO ModelPricing (ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified)
-                    VALUES (@id, @name, @input, @cached, @output, @date, 0)";
-                insertCommand.Parameters.AddWithValue("@id", model.ApiModelId);
-                insertCommand.Parameters.AddWithValue("@name", model.ModelName);
-                insertCommand.Parameters.AddWithValue("@input", model.InputPrice);
-                insertCommand.Parameters.AddWithValue("@cached", model.CachedInputPrice.HasValue ? model.CachedInputPrice.Value : DBNull.Value);
-                insertCommand.Parameters.AddWithValue("@output", model.OutputPrice);
-                insertCommand.Parameters.AddWithValue("@date", CurrentDefaultPricingVersion);
-                insertCommand.ExecuteNonQuery();
+                InsertDefaultModel(connection, model);
             }
 
             // Set the version when inserting defaults
@@ -272,35 +280,19 @@ namespace TradosAIMonitor.Data
             versionCommand.ExecuteNonQuery();
         }
 
-        private List<ModelPricingData> GetDefaultPricingModels()
+        private static void InsertDefaultModel(SqliteConnection connection, DefaultModelPricing model)
         {
-            return new List<ModelPricingData>
-    {
-        // GPT-4o series
-        new() { ApiModelId = "gpt-4o", ModelName = "GPT-4o", InputPrice = 2.50, CachedInputPrice = 1.25, OutputPrice = 10.00 },
-        new() { ApiModelId = "gpt-4o-mini", ModelName = "GPT-4o mini", InputPrice = 0.15, CachedInputPrice = 0.075, OutputPrice = 0.60 },
-        
-        // GPT-4.1 series
-        new() { ApiModelId = "gpt-4.1", ModelName = "GPT-4.1", InputPrice = 2.00, CachedInputPrice = 0.50, OutputPrice = 8.00 },
-        new() { ApiModelId = "gpt-4.1-mini", ModelName = "GPT-4.1 mini", InputPrice = 0.40, CachedInputPrice = 0.10, OutputPrice = 1.60 },
-        new() { ApiModelId = "gpt-4.1-nano", ModelName = "GPT-4.1 nano", InputPrice = 0.10, CachedInputPrice = 0.025, OutputPrice = 0.40 },
-        
-        // GPT-5 series
-        new() { ApiModelId = "gpt-5", ModelName = "GPT-5", InputPrice = 1.25, CachedInputPrice = 0.125, OutputPrice = 10.00 },
-        new() { ApiModelId = "gpt-5-mini", ModelName = "GPT-5 mini", InputPrice = 0.25, CachedInputPrice = 0.025, OutputPrice = 2.00 },
-        new() { ApiModelId = "gpt-5-nano", ModelName = "GPT-5 nano", InputPrice = 0.05, CachedInputPrice = 0.005, OutputPrice = 0.40 },
-        
-        // o1 series (reasoning)
-        new() { ApiModelId = "o1-mini", ModelName = "o1-mini", InputPrice = 1.10, CachedInputPrice = 0.55, OutputPrice = 4.40 },
-        
-        // o3 series (reasoning)
-        new() { ApiModelId = "o3", ModelName = "o3", InputPrice = 2.00, CachedInputPrice = 0.50, OutputPrice = 8.00 },
-        new() { ApiModelId = "o3-mini", ModelName = "o3-mini", InputPrice = 1.10, CachedInputPrice = 0.55, OutputPrice = 4.40 },
-        
-        // o4 series (reasoning)
-        new() { ApiModelId = "o4-mini", ModelName = "o4-mini", InputPrice = 1.10, CachedInputPrice = 0.275, OutputPrice = 4.40 },
-
-    };
+            var insertCommand = connection.CreateCommand();
+            insertCommand.CommandText = @"
+                INSERT INTO ModelPricing (ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified)
+                VALUES (@id, @name, @input, @cached, @output, @date, 0)";
+            insertCommand.Parameters.AddWithValue("@id", model.ApiModelId);
+            insertCommand.Parameters.AddWithValue("@name", model.ModelName);
+            insertCommand.Parameters.AddWithValue("@input", model.InputPrice);
+            insertCommand.Parameters.AddWithValue("@cached", model.CachedInputPrice.HasValue ? model.CachedInputPrice.Value : DBNull.Value);
+            insertCommand.Parameters.AddWithValue("@output", model.OutputPrice);
+            insertCommand.Parameters.AddWithValue("@date", CurrentDefaultPricingVersion);
+            insertCommand.ExecuteNonQuery();
         }
 
         private void InsertDefaultSettings(SqliteConnection connection)
@@ -369,7 +361,21 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             return pricing;
         }
 
+        /// <summary>
+        /// Finds the price of a model. A dated name, such as gpt-5.5-2026-04-23, falls back to the name without the date.
+        /// </summary>
         public ModelPricingData? GetPricing(string apiModelId)
+        {
+            var pricing = GetExactPricing(apiModelId);
+            if (pricing is { HasPrice: true })
+                return pricing;
+
+            var undatedId = Regex.Replace(apiModelId, @"-\d{4}-\d{2}-\d{2}$", "");
+            pricing = undatedId == apiModelId ? null : GetExactPricing(undatedId);
+            return pricing is { HasPrice: true } ? pricing : null;
+        }
+
+        private ModelPricingData? GetExactPricing(string apiModelId)
         {
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
@@ -417,9 +423,9 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
-            var defaultModels = GetDefaultPricingModels();
+            var previousVersion = GetDefaultPricingVersion() ?? DefaultPricing.FirstVersion;
 
-            foreach (var model in defaultModels)
+            foreach (var model in DefaultPricing.Models)
             {
                 // Check if model exists
                 var checkCommand = connection.CreateCommand();
@@ -431,6 +437,10 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                 if (result == null)
                 {
                     // Model doesn't exist - user may have deleted it, don't re-add
+                    // unless it is new since the prices the user has
+                    if (string.Compare(model.AddedIn, previousVersion, StringComparison.Ordinal) > 0)
+                        InsertDefaultModel(connection, model);
+
                     continue;
                 }
 
@@ -536,9 +546,9 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             var command = connection.CreateCommand();
             command.CommandText = @"
                 INSERT INTO ApiCalls (Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, 
-                                     TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2)
+                                     TotalTokens, Cost, PriceMissing, RequestSummary, FullRequest, FullResponse, Reference1, Reference2)
                 VALUES (@timestamp, @model, @promptTokens, @cachedTokens, @completionTokens, 
-                       @totalTokens, @cost, @summary, @request, @response, @ref1, @ref2);
+                       @totalTokens, @cost, @priceMissing, @summary, @request, @response, @ref1, @ref2);
                 SELECT last_insert_rowid();
             ";
 
@@ -548,7 +558,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             command.Parameters.AddWithValue("@cachedTokens", data.CachedTokens);
             command.Parameters.AddWithValue("@completionTokens", data.CompletionTokens);
             command.Parameters.AddWithValue("@totalTokens", data.TotalTokens);
-            command.Parameters.AddWithValue("@cost", data.Cost);
+            command.Parameters.AddWithValue("@cost", data.Cost ?? 0.0);
+            command.Parameters.AddWithValue("@priceMissing", data.Cost.HasValue ? 0 : 1);
             command.Parameters.AddWithValue("@summary", data.RequestSummary ?? "");
             command.Parameters.AddWithValue("@request", data.FullRequest ?? "");
             command.Parameters.AddWithValue("@response", data.FullResponse ?? "");
@@ -572,7 +583,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, Reference1, Reference2
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, Reference1, Reference2, PriceMissing
                 FROM ApiCalls
                 ORDER BY Timestamp ASC
                 LIMIT @limit
@@ -591,7 +602,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     CachedTokens = reader.GetInt32(4),
                     CompletionTokens = reader.GetInt32(5),
                     TotalTokens = reader.GetInt32(6),
-                    Cost = reader.GetDouble(7),
+                    Cost = reader.GetInt32(11) == 1 ? null : reader.GetDouble(7),
                     RequestSummary = reader.GetString(8),
                     Reference1 = reader.IsDBNull(9) ? "" : reader.GetString(9),
                     Reference2 = reader.IsDBNull(10) ? "" : reader.GetString(10)
@@ -608,7 +619,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing
                 FROM ApiCalls
                 WHERE Id = @id
             ";
@@ -626,7 +637,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     CachedTokens = reader.GetInt32(4),
                     CompletionTokens = reader.GetInt32(5),
                     TotalTokens = reader.GetInt32(6),
-                    Cost = reader.GetDouble(7),
+                    Cost = reader.GetInt32(13) == 1 ? null : reader.GetDouble(7),
                     RequestSummary = reader.IsDBNull(8) ? "" : reader.GetString(8),
                     FullRequest = reader.IsDBNull(9) ? "" : reader.GetString(9),
                     FullResponse = reader.IsDBNull(10) ? "" : reader.GetString(10),
@@ -647,7 +658,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing
                 FROM ApiCalls
                 ORDER BY Timestamp ASC
             ";
@@ -664,7 +675,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     CachedTokens = reader.GetInt32(4),
                     CompletionTokens = reader.GetInt32(5),
                     TotalTokens = reader.GetInt32(6),
-                    Cost = reader.GetDouble(7),
+                    Cost = reader.GetInt32(13) == 1 ? null : reader.GetDouble(7),
                     RequestSummary = reader.IsDBNull(8) ? "" : reader.GetString(8),
                     FullRequest = reader.IsDBNull(9) ? "" : reader.GetString(9),
                     FullResponse = reader.IsDBNull(10) ? "" : reader.GetString(10),
@@ -681,14 +692,63 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             return calls;
         }
 
-        public (int TotalCalls, int TotalTokens, double TotalCost) GetStatistics()
+        /// <summary>
+        /// The recorded calls whose model had no price, without their text.
+        /// </summary>
+        public List<ApiCallData> GetCallsWithoutPrice()
+        {
+            var calls = new List<ApiCallData>();
+
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "SELECT Id, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens FROM ApiCalls WHERE PriceMissing = 1";
+
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                calls.Add(new ApiCallData
+                {
+                    Id = reader.GetInt64(0),
+                    Model = reader.GetString(1),
+                    PromptTokens = reader.GetInt32(2),
+                    CachedTokens = reader.GetInt32(3),
+                    CompletionTokens = reader.GetInt32(4),
+                    TotalTokens = reader.GetInt32(5),
+                    Cost = null
+                });
+            }
+
+            return calls;
+        }
+
+        /// <summary>
+        /// Gives a call with no price its cost. A call that already has a cost is not changed.
+        /// </summary>
+        public void SetMissingCost(long id, double cost)
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "UPDATE ApiCalls SET Cost = @cost, PriceMissing = 0 WHERE Id = @id AND PriceMissing = 1";
+            command.Parameters.AddWithValue("@id", id);
+            command.Parameters.AddWithValue("@cost", cost);
+            command.ExecuteNonQuery();
+        }
+
+        /// <summary>
+        /// The total cost leaves out the calls with no price.
+        /// </summary>
+        public (int TotalCalls, int TotalTokens, double TotalCost, int CallsWithoutPrice) GetStatistics()
         {
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT COUNT(*), SUM(TotalTokens), SUM(Cost)
+                SELECT COUNT(*), SUM(TotalTokens), SUM(Cost), SUM(PriceMissing)
                 FROM ApiCalls
             ";
 
@@ -698,11 +758,12 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                 return (
                     reader.IsDBNull(0) ? 0 : reader.GetInt32(0),
                     reader.IsDBNull(1) ? 0 : reader.GetInt32(1),
-                    reader.IsDBNull(2) ? 0.0 : reader.GetDouble(2)
+                    reader.IsDBNull(2) ? 0.0 : reader.GetDouble(2),
+                    reader.IsDBNull(3) ? 0 : reader.GetInt32(3)
                 );
             }
 
-            return (0, 0, 0.0);
+            return (0, 0, 0.0, 0);
         }
 
         public void UpdateReference(long id, string reference1, string reference2)
@@ -787,8 +848,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
         public void ResetModelToDefault(string apiModelId)
         {
-            var defaults = GetDefaultPricingModels();
-            var defaultModel = defaults.FirstOrDefault(m => m.ApiModelId == apiModelId);
+            var defaultModel = DefaultPricing.Models.FirstOrDefault(m => m.ApiModelId == apiModelId);
 
             if (defaultModel == null)
                 return; // Not a default model, can't reset
@@ -823,7 +883,12 @@ Keep the explanation practical and to the point and DO NOT offer further assista
         public int CachedTokens { get; set; }
         public int CompletionTokens { get; set; }
         public int TotalTokens { get; set; }
-        public double Cost { get; set; }
+
+        /// <summary>
+        /// Null when the model had no price, so the cost is not known.
+        /// </summary>
+        public double? Cost { get; set; } = 0.0;
+
         public string? RequestSummary { get; set; }
         public string? FullRequest { get; set; }
         public string? FullResponse { get; set; }
@@ -840,6 +905,16 @@ Keep the explanation practical and to the point and DO NOT offer further assista
         public double OutputPrice { get; set; }
         public DateTime LastChecked { get; set; }
         public bool IsUserModified { get; set; }
+
+        /// <summary>
+        /// A new row starts at zero, so a model with both prices at zero has not been given a price yet.
+        /// </summary>
+        public bool HasPrice => InputPrice > 0 || OutputPrice > 0;
+
+        /// <summary>
+        /// The row was added in the Settings window now open, so its API model ID can still be entered.
+        /// </summary>
+        public bool IsNew { get; set; }
     }
 
     public class AppSettingsData

@@ -513,7 +513,7 @@ Ao clicar em "Explicar" numa chamada API, o sistema utiliza o modelo OpenAI conf
     <value>Reposição concluída</value>
   </data>
   <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>Estão disponíveis preços predefinidos atualizados (versão {0}). Pretende atualizar a tabela de preços? Apenas os modelos não modificados serão atualizados.</value>
+    <value>Estão disponíveis preços predefinidos atualizados (versão {0}). Pretende atualizar a tabela de preços? Os novos modelos são adicionados e os modelos que modificou não são alterados.</value>
   </data>
   <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
     <value>Atualizações de preços disponíveis</value>
@@ -548,5 +548,14 @@ Ao clicar em "Explicar" numa chamada API, o sistema utiliza o modelo OpenAI conf
 Para o limpar, execute este comando como administrador:
 
 netsh winhttp reset proxy</value>
+  </data>
+  <data name="Main_NoPrice" xml:space="preserve">
+    <value>Sem preço</value>
+  </data>
+  <data name="Main_CallsWithoutPrice" xml:space="preserve">
+    <value>Chamadas sem preço: {0}. Não estão incluídas no custo total nem na média. Introduza um preço nas Definições para: {1}</value>
+  </data>
+  <data name="Settings_ModelIdInUse" xml:space="preserve">
+    <value>O ID de modelo "{0}" já está na tabela.</value>
   </data>
 </root>

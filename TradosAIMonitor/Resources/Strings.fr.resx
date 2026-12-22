@@ -513,7 +513,7 @@ Lorsque vous cliquez sur « Expliquer » pour un appel API, le système utilise 
     <value>Réinitialisation terminée</value>
   </data>
   <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>Une mise à jour des tarifs par défaut est disponible (version {0}). Voulez-vous mettre à jour votre table de tarification ? Seuls les modèles non modifiés seront mis à jour.</value>
+    <value>Une mise à jour des tarifs par défaut est disponible (version {0}). Voulez-vous mettre à jour votre table de tarification ? Les nouveaux modèles sont ajoutés et les modèles que vous avez modifiés restent inchangés.</value>
   </data>
   <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
     <value>Mises à jour des tarifs disponibles</value>
@@ -548,5 +548,14 @@ Lorsque vous cliquez sur « Expliquer » pour un appel API, le système utilise 
 Pour l'effacer, exécutez cette commande en tant qu'administrateur :
 
 netsh winhttp reset proxy</value>
+  </data>
+  <data name="Main_NoPrice" xml:space="preserve">
+    <value>Pas de prix</value>
+  </data>
+  <data name="Main_CallsWithoutPrice" xml:space="preserve">
+    <value>Appels sans prix : {0}. Ils ne sont inclus ni dans le coût total ni dans la moyenne. Saisissez un prix dans les Paramètres pour : {1}</value>
+  </data>
+  <data name="Settings_ModelIdInUse" xml:space="preserve">
+    <value>L'ID de modèle « {0} » figure déjà dans la table.</value>
   </data>
 </root>

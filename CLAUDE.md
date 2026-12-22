@@ -38,7 +38,7 @@ dotnet build "TradosAIMonitor.sln" -warnaserror
 dotnet test "TradosAIMonitor.sln"
 ```
 
-- The tests cover the watchdog's decisions, the main window's size and position, recognising a leftover WinHTTP proxy, the address the proxy listens on, reading the text of a call, and repairing calls stored with the wrong characters.  Nothing else has tests yet.
+- The tests cover the watchdog's decisions, the main window's size and position, recognising a leftover WinHTTP proxy, the address the proxy listens on, reading the text of a call, repairing calls stored with the wrong characters, and prices and the calls that have none.  Nothing else has tests yet.
 - The application's project references `Watchdog` and `ProxyCleanup`, so a build or a publish puts both beside it.
 - A single-file publish needs each helper published into the same folder afterwards.  `.github/workflows/release.yml` has the commands.
 - The version is in `TradosAIMonitor/TradosAIMonitor.csproj` and `TradosAIMonitor/TradosAIMonitor.iss`.

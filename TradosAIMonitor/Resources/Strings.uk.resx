@@ -513,7 +513,7 @@
     <value>Скидання завершено</value>
   </data>
   <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>Доступні оновлені стандартні ціни (версія {0}). Оновити таблицю цін? Буде оновлено лише незмінені моделі.</value>
+    <value>Доступні оновлені стандартні ціни (версія {0}). Оновити таблицю цін? Нові моделі буде додано, а змінені вами моделі залишаться без змін.</value>
   </data>
   <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
     <value>Доступні оновлення цін</value>
@@ -548,5 +548,14 @@
 Щоб очистити його, виконайте цю команду від імені адміністратора:
 
 netsh winhttp reset proxy</value>
+  </data>
+  <data name="Main_NoPrice" xml:space="preserve">
+    <value>Немає ціни</value>
+  </data>
+  <data name="Main_CallsWithoutPrice" xml:space="preserve">
+    <value>Виклики без ціни: {0}. Їх не враховано в загальній вартості та середньому значенні. Введіть ціну в налаштуваннях для: {1}</value>
+  </data>
+  <data name="Settings_ModelIdInUse" xml:space="preserve">
+    <value>Ідентифікатор моделі «{0}» уже є в таблиці.</value>
   </data>
 </root>

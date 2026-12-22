@@ -28,12 +28,16 @@ namespace TradosAIMonitor
         private bool _isSortChanging = false;
         private bool _isFullScreen = false;
 
-        public MainWindow()
+        public MainWindow() : this(new DatabaseManager())
+        {
+        }
+
+        public MainWindow(DatabaseManager dbManager)
         {
             InitializeComponent();
             WindowPlacement.OpenOnPointerMonitor(this);
 
-            _dbManager = new DatabaseManager();
+            _dbManager = dbManager;
             _apiCalls = new ObservableCollection<ApiCallData>();
             ApiCallsDataGrid.ItemsSource = _apiCalls;
 
@@ -42,6 +46,9 @@ namespace TradosAIMonitor
 
             // Set default language selection
             Loaded += MainWindow_Loaded;
+
+            // A price entered since the last run also applies to the calls recorded without one
+            new PricingManager(_dbManager).PriceRecordedCalls();
 
             // Load existing data
             LoadRecentCalls();
@@ -254,14 +261,32 @@ namespace TradosAIMonitor
 
         private void UpdateStatistics()
         {
-            var (totalCalls, totalTokens, totalCost) = _dbManager.GetStatistics();
+            var (totalCalls, totalTokens, totalCost, callsWithoutPrice) = _dbManager.GetStatistics();
 
             TotalCallsText.Text = totalCalls.ToString("N0");
             TotalTokensText.Text = totalTokens.ToString("N0");
-            TotalCostText.Text = $"${totalCost:F4}";
 
-            double avgCost = totalCalls > 0 ? totalCost / totalCalls : 0;
-            AvgCostText.Text = $"${avgCost:F4}";
+            // The total and the average cover only the calls whose cost is known
+            int callsWithCost = totalCalls - callsWithoutPrice;
+            bool nothingHasCost = callsWithoutPrice > 0 && callsWithCost == 0;
+            TotalCostText.Text = CostText(nothingHasCost ? null : totalCost);
+            AvgCostText.Text = CostText(nothingHasCost ? null : callsWithCost > 0 ? totalCost / callsWithCost : 0);
+
+            if (callsWithoutPrice > 0)
+            {
+                var models = _dbManager.GetCallsWithoutPrice().Select(call => call.Model).Distinct().OrderBy(model => model);
+                MissingPriceText.Text = string.Format(Strings.Main_CallsWithoutPrice, callsWithoutPrice, string.Join(", ", models));
+                MissingPriceText.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                MissingPriceText.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private static string CostText(double? cost)
+        {
+            return cost.HasValue ? $"${cost.Value:F4}" : Strings.Main_NoPrice;
         }
 
         private void StartStopButton_Click(object sender, RoutedEventArgs e)
@@ -406,7 +431,7 @@ namespace TradosAIMonitor
             DetailCachedTokensText.Text = $"{callData.CachedTokens:N0} tokens";
             DetailCompletionTokensText.Text = $"{callData.CompletionTokens:N0} tokens";
             DetailTotalTokensText.Text = $"{callData.TotalTokens:N0} tokens";
-            DetailCostText.Text = $"${callData.Cost:F4}";
+            DetailCostText.Text = CostText(callData.Cost);
 
             // Format and display JSON
             RequestTextBox.Text = FormatJson(callData.FullRequest ?? "");
@@ -516,15 +541,16 @@ namespace TradosAIMonitor
                     return;
                 }
 
-                // Get pricing for the model (use zero rates if not found)
+                // Get pricing for the model (the rates are unknown if not found)
+                // Without a cached price, cached tokens are charged at the input price
                 var pricing = _dbManager.GetPricing(selectedCall.Model);
-                double inputRate = pricing?.InputPrice ?? 0;
-                double cachedRate = pricing?.CachedInputPrice ?? 0;
-                double outputRate = pricing?.OutputPrice ?? 0;
+                double? inputRate = pricing?.InputPrice;
+                double? cachedRate = pricing?.CachedInputPrice ?? pricing?.InputPrice;
+                double? outputRate = pricing?.OutputPrice;
 
                 if (pricing == null)
                 {
-                    LogManager.Info($"No pricing found for model '{selectedCall.Model}', using zero rates");
+                    LogManager.Info($"No pricing found for model '{selectedCall.Model}', so its rates are unknown");
                 }
 
                 // Create and configure window
@@ -563,7 +589,7 @@ namespace TradosAIMonitor
                         if (result.TotalTokens > 0)
                         {
                             loadingWindow.CostSummaryTextBlock.Text =
-                                $"Explanation used {result.TotalTokens:N0} tokens ({result.PromptTokens:N0} input + {result.CompletionTokens:N0} output) • Cost: ${result.Cost:F5}";
+                                $"Explanation used {result.TotalTokens:N0} tokens ({result.PromptTokens:N0} input + {result.CompletionTokens:N0} output) • Cost: {(result.Cost.HasValue ? $"${result.Cost:F5}" : Strings.Main_NoPrice)}";
                         }
 
                         // Force the ScrollViewer to update
@@ -609,7 +635,7 @@ namespace TradosAIMonitor
 
         private void SettingsMenuItem_Click(object sender, RoutedEventArgs e)
         {
-            var settingsWindow = new SettingsWindow
+            var settingsWindow = new SettingsWindow(_dbManager)
             {
                 Owner = this
             };
@@ -773,7 +799,8 @@ namespace TradosAIMonitor
                     worksheet.Cell(row, 5).Value = call.PromptTokens;
                     worksheet.Cell(row, 6).Value = call.CompletionTokens;
                     worksheet.Cell(row, 7).Value = call.TotalTokens;
-                    worksheet.Cell(row, 8).Value = call.Cost;
+                    // Text is left out when Excel adds the column up
+                    worksheet.Cell(row, 8).Value = call.Cost.HasValue ? call.Cost.Value : Strings.Main_NoPrice;
                     worksheet.Cell(row, 8).Style.NumberFormat.Format = "$0.0000";
                     worksheet.Cell(row, 9).Value = call.FullRequest ?? "";
                     worksheet.Cell(row, 10).Value = call.FullResponse ?? "";

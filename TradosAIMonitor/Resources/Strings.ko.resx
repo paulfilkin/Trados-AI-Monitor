@@ -513,7 +513,7 @@ API 호출에서 '설명'을 클릭하면 시스템이 구성된 OpenAI 모델�
     <value>재설정 완료</value>
   </data>
   <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>업데이트된 기본 가격이 있습니다(버전 {0}). 가격표를 업데이트하시겠습니까? 수정하지 않은 모델만 업데이트됩니다.</value>
+    <value>업데이트된 기본 가격이 있습니다(버전 {0}). 가격표를 업데이트하시겠습니까? 새 모델이 추가되며, 수정한 모델은 변경되지 않습니다.</value>
   </data>
   <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
     <value>가격 업데이트 사용 가능</value>
@@ -548,5 +548,14 @@ API 호출에서 '설명'을 클릭하면 시스템이 구성된 OpenAI 모델�
 지우려면 관리자 권한으로 다음 명령을 실행하세요:
 
 netsh winhttp reset proxy</value>
+  </data>
+  <data name="Main_NoPrice" xml:space="preserve">
+    <value>가격 없음</value>
+  </data>
+  <data name="Main_CallsWithoutPrice" xml:space="preserve">
+    <value>가격이 없는 호출: {0}. 총 비용과 평균에 포함되지 않습니다. 설정에서 다음 모델의 가격을 입력하세요: {1}</value>
+  </data>
+  <data name="Settings_ModelIdInUse" xml:space="preserve">
+    <value>모델 ID '{0}'이(가) 이미 표에 있습니다.</value>
   </data>
 </root>

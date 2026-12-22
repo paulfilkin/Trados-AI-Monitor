@@ -510,7 +510,7 @@ When you click 'Explain' on any API call, the system uses your configured OpenAI
     <value>Reset Complete</value>
   </data>
   <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>Updated default pricing is available (version {0}). Would you like to update your pricing table? This will only update models you haven't modified.</value>
+    <value>Updated default pricing is available (version {0}). Would you like to update your pricing table? New models are added, and models you have modified are not changed.</value>
   </data>
   <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
     <value>Pricing Updates Available</value>
@@ -545,5 +545,14 @@ When you click 'Explain' on any API call, the system uses your configured OpenAI
 To clear it, run this command as an administrator:
 
 netsh winhttp reset proxy</value>
+  </data>
+  <data name="Main_NoPrice" xml:space="preserve">
+    <value>No price</value>
+  </data>
+  <data name="Main_CallsWithoutPrice" xml:space="preserve">
+    <value>Calls with no price: {0}. They are not in the total cost or the average. Enter a price in Settings for: {1}</value>
+  </data>
+  <data name="Settings_ModelIdInUse" xml:space="preserve">
+    <value>The model ID '{0}' is already in the table.</value>
   </data>
 </root>

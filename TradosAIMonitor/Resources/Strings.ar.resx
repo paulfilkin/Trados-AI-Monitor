@@ -511,7 +511,7 @@
     <value>اكتملت إعادة التعيين</value>
   </data>
   <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>تتوفر أسعار افتراضية محدثة (الإصدار {0}). هل تريد تحديث جدول الأسعار؟ سيتم تحديث النماذج غير المعدلة فقط.</value>
+    <value>تتوفر أسعار افتراضية محدثة (الإصدار {0}). هل تريد تحديث جدول الأسعار؟ ستتم إضافة النماذج الجديدة، ولن تتغير النماذج التي عدّلتها.</value>
   </data>
   <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
     <value>تحديثات الأسعار متاحة</value>
@@ -546,5 +546,14 @@
 لمسحه، شغّل هذا الأمر كمسؤول:
 
 netsh winhttp reset proxy</value>
+  </data>
+  <data name="Main_NoPrice" xml:space="preserve">
+    <value>لا يوجد سعر</value>
+  </data>
+  <data name="Main_CallsWithoutPrice" xml:space="preserve">
+    <value>الطلبات التي ليس لها سعر: {0}. وهي غير مدرجة في إجمالي التكلفة أو المتوسط. أدخل سعرًا في الإعدادات للنماذج التالية: {1}</value>
+  </data>
+  <data name="Settings_ModelIdInUse" xml:space="preserve">
+    <value>معرّف النموذج '{0}' موجود بالفعل في الجدول.</value>
   </data>
 </root>
