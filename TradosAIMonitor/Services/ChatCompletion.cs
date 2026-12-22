@@ -13,7 +13,7 @@ namespace TradosAIMonitor.Services
         private const int SummaryLength = 100;
 
         /// <summary>
-        /// Reads a call. Usage is null when the response was streamed and did not report it.
+        /// Reads a call. Usage is null when the response did not report it, although the call was not refused.
         /// </summary>
         public static ChatCompletion Read(string requestText, string responseText, CallFormat format = CallFormat.ChatCompletions)
         {
@@ -30,6 +30,9 @@ namespace TradosAIMonitor.Services
 
         private static TokenUsage? ReadUsageOf(string responseText, CallFormat format)
         {
+            if (format == CallFormat.Responses)
+                return IsStream(responseText) ? ResponsesUsage.ReadStreamed(EventsOf(responseText)) : ResponsesUsage.Read(responseText);
+
             if (IsStream(responseText))
                 return format == CallFormat.Messages ? AnthropicUsage.ReadStreamed(EventsOf(responseText)) : ReadStreamedUsage(responseText);
 
@@ -99,8 +102,7 @@ namespace TradosAIMonitor.Services
         // Get a summary of the request (first message content)
         private static string SummaryOf(JsonElement request)
         {
-            if (!request.TryGetProperty("messages", out var messages) || messages.ValueKind != JsonValueKind.Array ||
-                messages.GetArrayLength() == 0 || !messages[0].TryGetProperty("content", out var content))
+            if (FirstContentOf(request) is not { } content)
                 return "N/A";
 
             var text = content.ValueKind switch
@@ -114,6 +116,21 @@ namespace TradosAIMonitor.Services
             };
 
             return text.Length > SummaryLength ? text.Substring(0, SummaryLength) + "..." : text;
+        }
+
+        private static JsonElement? FirstContentOf(JsonElement request)
+        {
+            // OpenAI's Responses have the instructions on their own, and an input that can be a text or a list of messages
+            if (request.TryGetProperty("instructions", out var instructions) && instructions.ValueKind == JsonValueKind.String && instructions.GetString() != "")
+                return instructions;
+
+            if (!request.TryGetProperty("messages", out var messages) && !request.TryGetProperty("input", out messages))
+                return null;
+
+            if (messages.ValueKind == JsonValueKind.String)
+                return messages;
+
+            return messages.ValueKind == JsonValueKind.Array && messages.GetArrayLength() > 0 && messages[0].TryGetProperty("content", out var content) ? content : null;
         }
     }
 

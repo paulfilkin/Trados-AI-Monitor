@@ -143,6 +143,7 @@ TradosAIMonitor/
 │
 ├── Services/
 │   ├── AnthropicUsage.cs           # Reads the usage of Anthropic's own format
+│   ├── ResponsesUsage.cs           # Reads the usage of OpenAI's Responses
 │   ├── ChatCompletion.cs           # Reads the model, text and usage of a call
 │   ├── ExcelExporter.cs            # Excel export
 │   ├── GeminiModel.cs              # Finds the Gemini model that answered a call
@@ -273,7 +274,7 @@ OnBeforeTunnelConnect():
 
 **Calling Program:** Other programs on the computer can call the same services. `CallingProgram.cs` takes the process ID that the library finds from the connection's port, and compares the name of that process with `SDLTradosStudio`. The program is looked up only for a provider's host. A connection from another program passes through without decryption, and the log names that program once. When the program can't be found, the connection also passes through and the log has a warning. The application's own Explain calls are not Studio's, so they pass through too, and Explain records them itself.
 
-**Providers:** `Provider.cs` has one definition for each AI service: its ID, its name, its host and the addresses of the calls that use tokens, each with the format of its calls. The proxy decrypts and records only what a definition covers, and only when Trados Studio makes the call. They are OpenAI, Anthropic and Google Gemini. Anthropic's calls come in two formats, its own (`/v1/messages`) and OpenAI's (`/v1/chat/completions`), on the same host. Its other addresses, such as `/v1/messages/count_tokens`, are not recorded. Gemini's calls are recorded only from its OpenAI-compatible address (`/v1beta/openai/chat/completions`). The ID is stored with each call and each price, so it must never change.
+**Providers:** `Provider.cs` has one definition for each AI service: its ID, its name, its host and the addresses of the calls that use tokens, each with the format of its calls. The proxy decrypts and records only what a definition covers, and only when Trados Studio makes the call. They are OpenAI, Anthropic and Google Gemini. OpenAI's calls come in two formats, chat completions (`/v1/chat/completions`) and Responses (`/v1/responses`). The longer addresses under `/v1/responses`, which read, delete, cancel or compact a response or count tokens, are not recorded. Anthropic's calls come in two formats, its own (`/v1/messages`) and OpenAI's (`/v1/chat/completions`), on the same host. Its other addresses, such as `/v1/messages/count_tokens`, are not recorded. Gemini's calls are recorded only from its OpenAI-compatible address (`/v1beta/openai/chat/completions`). The ID is stored with each call and each price, so it must never change.
 
 **Processing Pipeline:**
 1. `OnRequest()` - Captures request body, stores in `e.UserData`
@@ -321,12 +322,32 @@ OnBeforeTunnelConnect():
 - A streamed response has the input in `message_start` and the final counts in the last `message_delta`, which can leave out what has not changed. A stream with no `message_delta` ended early and is not recorded
 - In OpenAI's format Anthropic reports no cached tokens and no tier. A workspace that is set to process in the US only can't be recognised there, and its calls are priced at the global rates
 
+**Token Extraction, OpenAI's Responses:** `ResponsesUsage.cs` reads them.
+```json
+{
+  "status": "completed",
+  "service_tier": "default",
+  "output": [ { "type": "message" } ],
+  "usage": {
+    "input_tokens": 2000,
+    "input_tokens_details": { "cached_tokens": 1200, "cache_write_tokens": 300 },
+    "output_tokens": 90,
+    "output_tokens_details": { "reasoning_tokens": 64 },
+    "total_tokens": 2090
+  }
+}
+```
+- A streamed response has all of this in its last event, `response.completed`, `response.incomplete` or `response.failed`. A stream without one ended early and is not recorded
+- OpenAI charges for its own tools beyond the tokens. A call that used one has it in the service tier: `web-search`, `file-search`, `code-interpreter`, `image-generation` or `shell`. Cache writes that are kept for 12 hours cost more than the others, and are there as `12h-cache`. The application has no rates for these, so the call has no price
+- A call that runs in the background is answered before the work is done, without its usage. It is not recorded, and the log has a warning
+- The summary is the instructions, or the input when there are none
+
 **Token Extraction, Gemini:** The format is OpenAI's, with these differences.
 - The model that is stored is the one in the response (`GeminiModel.cs`), because Google answers a call to a retired model with another one and charges for that. From 1 December 2026 `gemini-2.5-pro` goes to `gemini-3.8-flash`. The `models/` in front of a name is removed
 - Thinking tokens are charged as output. The completion tokens leave them out, so they are the difference between the total and the prompt tokens. A call from Trados Studio reported 611 prompt, 64 completion and 2,225 total tokens, so 1,550 were thinking tokens. This is done for every provider that uses the format, and changes nothing where the numbers add up
 - An error comes in a list, not in an object
 
-**Streamed Responses, OpenAI's Format:** The usage is read from the last part that has it. OpenAI sends it only when the request sets `stream_options.include_usage`. Without it the call is not recorded, and the log names the model, because it would show as costing nothing.
+**Streamed Chat Completions:** The usage is read from the last part that has it. OpenAI sends it only when the request sets `stream_options.include_usage`. Without it the call is not recorded, and the log names the model, because it would show as costing nothing.
 
 **Proxy Lifecycle:**
 - `Start()` - Takes snapshot → Configures proxy → Sets Windows proxy → Waits 2s for propagation
@@ -448,7 +469,7 @@ CREATE TABLE ExplainAccounts (
 - A Gemini call on the free tier shows the paid price. The user can enter a price of 0
 - The installed prices do not change by themselves. Those of `gemini-3.8-flash` and `gemini-3.6-flash` double on 1 January 2027, and from 12 January 2027 writing to the cache of a Gemini 4 model costs 1.25 times the input price. After that the prices have to be fetched or a new version installed
 
-**To confirm:** that OpenAI counts the tokens written to the cache as part of the prompt tokens. No such call has been recorded yet. Calls from Trados Studio to Anthropic were read correctly in both formats on 22 December 2026, but none of them was streamed or used the cache. Of Gemini's calls: how the response reports cached tokens and a tier other than standard. The ones recorded so far named no tier.
+**To confirm:** that OpenAI counts the tokens written to the cache as part of the prompt tokens. No such call has been recorded yet. Of OpenAI's Responses: that the output tokens include the thinking tokens, and whether a response that stopped early or failed reports its usage. Calls from Trados Studio to Anthropic were read correctly in both formats on 22 December 2026, but none of them was streamed or used the cache. Of Gemini's calls: how the response reports cached tokens and a tier other than standard. The ones recorded so far named no tier.
 
 **Calls Without a Price:** The cost is null in the application and `PriceMissing` is 1 in the database, where `Cost` holds 0. The list, the details and the Excel export show "No price", and the total and the average leave the call out. `PricingManager.PriceRecordedCalls()` gives these calls a cost once their model has a price. It runs at startup and as soon as a price is saved, removed or fetched. A call that already has a cost is never changed.
 

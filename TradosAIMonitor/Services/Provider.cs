@@ -16,7 +16,10 @@ namespace TradosAIMonitor.Services
         GoogleChatCompletions,
 
         /// <summary>Anthropic's own Messages.</summary>
-        Messages
+        Messages,
+
+        /// <summary>OpenAI's Responses.</summary>
+        Responses
     }
 
     /// <summary>
@@ -37,7 +40,7 @@ namespace TradosAIMonitor.Services
     public record Provider(string Id, string Name, string Host, IReadOnlyList<CallAddress> Calls, string PricingPage, string ExplainPath, string ExplainModel)
     {
         public static readonly Provider OpenAI = new("openai", "OpenAI", "api.openai.com",
-            new[] { new CallAddress("/chat/completions", CallFormat.ChatCompletions) },
+            new[] { new CallAddress("/chat/completions", CallFormat.ChatCompletions), new CallAddress("/v1/responses", CallFormat.Responses) },
             "https://platform.openai.com/docs/pricing", "/v1/chat/completions", "gpt-5.6-luna");
 
         public static readonly Provider Anthropic = new("anthropic", "Anthropic", "api.anthropic.com",

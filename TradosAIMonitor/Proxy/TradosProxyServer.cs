@@ -312,7 +312,7 @@ namespace TradosAIMonitor.Proxy
                 if (call.Usage == null)
                 {
                     // Recording it would show it as costing nothing
-                    LogManager.Warn($"A streamed call to '{call.Model}' did not report its usage, so it is not recorded");
+                    LogManager.Warn($"A streamed or background call to '{call.Model}' did not report its usage, so it is not recorded");
                     return;
                 }
 

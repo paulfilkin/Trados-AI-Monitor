@@ -24,6 +24,12 @@ namespace TradosAIMonitor.Tests
 
         [Theory]
         [InlineData("openai", "/v1/chat/completions", CallFormat.ChatCompletions)]
+        [InlineData("openai", "/v1/responses", CallFormat.Responses)]
+        [InlineData("openai", "/v1/responses/resp_1", null)]
+        [InlineData("openai", "/v1/responses/resp_1/cancel", null)]
+        [InlineData("openai", "/v1/responses/compact", null)]
+        [InlineData("openai", "/v1/responses/input_tokens", null)]
+        [InlineData("anthropic", "/v1/responses", null)]
         [InlineData("openai", "/v1/models", null)]
         [InlineData("openai", "/v1/messages", null)]
         [InlineData("anthropic", "/v1/messages", CallFormat.Messages)]
