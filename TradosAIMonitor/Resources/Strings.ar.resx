@@ -210,7 +210,7 @@
   المضيف (Host): localhost
   المنفذ (Port): 8888
 
-استخدم Trados Studio بشكل طبيعي – ستتم مراقبة جميع اتصالات OpenAI.</value>
+استخدم Trados Studio بشكل طبيعي – ستتم مراقبة جميع اتصالاته مع OpenAI. لا يتم تسجيل اتصالات البرامج الأخرى.</value>
   </data>
   <data name="Main_StartedTitle" xml:space="preserve">
     <value>تم بدء Trados AI Monitor</value>

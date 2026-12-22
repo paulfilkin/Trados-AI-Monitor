@@ -97,7 +97,7 @@ The application follows a three-process architecture:
          ↓
 ┌──────────────────────────────────────┐
 │  Titanium.Web.Proxy                  │
-│  • SSL Decryption (OpenAI only)      │
+│  • SSL Decryption (Studio to OpenAI) │
 │  • Request Capture                   │
 │  • Response Interception             │
 └────────┬─────────────────────────────┘
@@ -138,6 +138,7 @@ TradosAIMonitor/
 │   └── DefaultPricing.cs           # The installed prices and their version
 │
 ├── Proxy/
+│   ├── CallingProgram.cs           # Finds the program that made a connection
 │   └── TradosProxyServer.cs        # HTTP proxy server, SSL interception
 │
 ├── Services/
@@ -258,14 +259,17 @@ ProxyCleanup/
 ```csharp
 OnBeforeTunnelConnect():
     if (Provider.ForHost(hostname) != null)  // the whole name must match
-        e.DecryptSsl = true    // Intercept and decrypt
+        // Decrypt only if the program is Trados Studio
+        e.DecryptSsl = CallingProgram.IsTradosStudio(CallingProgram.NameFor(e))
     else
         e.DecryptSsl = false   // Pass through without decryption
 ```
 
-**Why Selective SSL:** Prevents certificate issues with other applications (TMS, web browsers, etc.). Only traffic to an AI provider requires inspection.
+**Why Selective SSL:** Prevents certificate issues with other applications (TMS, web browsers, etc.). Only Trados Studio's traffic to an AI provider requires inspection.
 
-**Providers:** `Provider.cs` has one definition for each AI service: its ID, its name, its host and the address of the calls that use tokens. The proxy decrypts and records only what a definition covers. OpenAI is the only one. The ID is stored with each call and each price, so it must never change.
+**Calling Program:** Other programs on the computer can call the same services. `CallingProgram.cs` takes the process ID that the library finds from the connection's port, and compares the name of that process with `SDLTradosStudio`. The program is looked up only for a provider's host. A connection from another program passes through without decryption, and the log names that program once. When the program can't be found, the connection also passes through and the log has a warning. The application's own Explain calls are not Studio's, so they are not recorded.
+
+**Providers:** `Provider.cs` has one definition for each AI service: its ID, its name, its host and the address of the calls that use tokens. The proxy decrypts and records only what a definition covers, and only when Trados Studio makes the call. OpenAI is the only one. The ID is stored with each call and each price, so it must never change.
 
 **Processing Pipeline:**
 1. `OnRequest()` - Captures request body, stores in `e.UserData`
@@ -636,8 +640,8 @@ If the settings cannot be written, `Start()` restores the user's own, stops the 
 **Selective SSL Decryption:**
 ```csharp
 OnBeforeTunnelConnect:
-    - The hosts in Provider.cs → Decrypt (inspect JSON)
-    - All other domains → Pass through (no decryption)
+    - Trados Studio to the hosts in Provider.cs → Decrypt (inspect JSON)
+    - All other programs and domains → Pass through (no decryption)
 ```
 
 **Why:** Prevents certificate trust issues with corporate TMS systems, browsers, etc.
@@ -929,7 +933,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 **Hardcoded Values:**
 - Port: 8888
 - Host: 127.0.0.1
-- SSL: Only for the hosts in `Provider.cs`, which is api.openai.com
+- SSL: Only for Trados Studio's calls to the hosts in `Provider.cs`, which is api.openai.com
 
 **Not Configurable:** Port and host are fixed to avoid configuration complexity and potential conflicts.
 
@@ -960,10 +964,11 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 
 ### 3. Selective SSL Decryption
 
-**Decision:** Only decrypt the hosts in `Provider.cs`, which is api.openai.com, pass through all other traffic.
+**Decision:** Only decrypt Trados Studio's calls to the hosts in `Provider.cs`, which is api.openai.com, pass through all other traffic.
 
 **Rationale:**
 - Avoids certificate trust issues with corporate systems
+- Keeps the calls of other programs to the same services out of the database and the costs
 - Reduces performance overhead
 - Minimises security concerns
 
