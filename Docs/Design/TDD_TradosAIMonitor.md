@@ -27,7 +27,7 @@
 Trados AI Monitor is a Windows application that shows what Trados Studio's AI calls cost. It runs a local proxy, reads the token usage from each response, works out the cost and stores the call.
 
 **Key Features:**
-- Real-time interception of calls to OpenAI and Anthropic via HTTP proxy
+- Real-time interception of calls to OpenAI, Anthropic and Google Gemini via HTTP proxy
 - Token usage tracking (input, output, cached)
 - Cost calculation, with prices the user can edit or fetch
 - Excel export with full request/response data
@@ -145,6 +145,7 @@ TradosAIMonitor/
 │   ├── AnthropicUsage.cs           # Reads the usage of Anthropic's own format
 │   ├── ChatCompletion.cs           # Reads the model, text and usage of a call
 │   ├── ExcelExporter.cs            # Excel export
+│   ├── GeminiModel.cs              # Finds the Gemini model that answered a call
 │   ├── HeartbeatService.cs         # Watchdog heartbeat updates
 │   ├── LogonCleanup.cs             # Registers ProxyCleanup for the next logon
 │   ├── Logmanager.cs               # NLog wrapper
@@ -270,7 +271,7 @@ OnBeforeTunnelConnect():
 
 **Calling Program:** Other programs on the computer can call the same services. `CallingProgram.cs` takes the process ID that the library finds from the connection's port, and compares the name of that process with `SDLTradosStudio`. The program is looked up only for a provider's host. A connection from another program passes through without decryption, and the log names that program once. When the program can't be found, the connection also passes through and the log has a warning. The application's own Explain calls are not Studio's, so they pass through too, and Explain records them itself.
 
-**Providers:** `Provider.cs` has one definition for each AI service: its ID, its name, its host and the addresses of the calls that use tokens, each with the format of its calls. The proxy decrypts and records only what a definition covers, and only when Trados Studio makes the call. They are OpenAI and Anthropic. Anthropic's calls come in two formats, its own (`/v1/messages`) and OpenAI's (`/v1/chat/completions`), on the same host. Its other addresses, such as `/v1/messages/count_tokens`, are not recorded. The ID is stored with each call and each price, so it must never change.
+**Providers:** `Provider.cs` has one definition for each AI service: its ID, its name, its host and the addresses of the calls that use tokens, each with the format of its calls. The proxy decrypts and records only what a definition covers, and only when Trados Studio makes the call. They are OpenAI, Anthropic and Google Gemini. Anthropic's calls come in two formats, its own (`/v1/messages`) and OpenAI's (`/v1/chat/completions`), on the same host. Its other addresses, such as `/v1/messages/count_tokens`, are not recorded. Gemini's calls are recorded only from its OpenAI-compatible address (`/v1beta/openai/chat/completions`). The ID is stored with each call and each price, so it must never change.
 
 **Processing Pipeline:**
 1. `OnRequest()` - Captures request body, stores in `e.UserData`
@@ -317,6 +318,11 @@ OnBeforeTunnelConnect():
 - Whatever changes the price is stored as the service tier: `priority`, `batch`, `fast-mode`, `us-only`, `1h-cache`, `web-search`, or several joined with `+`. The application has no rates for these, so the call has no price
 - A streamed response has the input in `message_start` and the final counts in the last `message_delta`, which can leave out what has not changed. A stream with no `message_delta` ended early and is not recorded
 - In OpenAI's format Anthropic reports no cached tokens and no tier. A workspace that is set to process in the US only can't be recognised there, and its calls are priced at the global rates
+
+**Token Extraction, Gemini:** The format is OpenAI's, with these differences.
+- The model that is stored is the one in the response (`GeminiModel.cs`), because Google answers a call to a retired model with another one and charges for that. From 1 December 2026 `gemini-2.5-pro` goes to `gemini-3.8-flash`. The `models/` in front of a name is removed
+- Thinking tokens are charged as output. The completion tokens leave them out, so they are the difference between the total and the prompt tokens. A call from Trados Studio reported 611 prompt, 64 completion and 2,225 total tokens, so 1,550 were thinking tokens. This is done for every provider that uses the format, and changes nothing where the numbers add up
+- An error comes in a list, not in an object
 
 **Streamed Responses, OpenAI's Format:** The usage is read from the last part that has it. OpenAI sends it only when the request sets `stream_options.include_usage`. Without it the call is not recorded, and the log names the model, because it would show as costing nothing.
 
@@ -412,10 +418,10 @@ CREATE TABLE AppSettings (
 
 **Finding a Price:** A price belongs to a provider and a model, because two providers can charge differently for the same model. `PriceBook.Find()` looks for the exact model name of that provider, then for the name without a trailing date (`gpt-5.5-2026-04-23`, then `gpt-5.5`). Anthropic writes the date without hyphens (`claude-haiku-4-5-20251001`). For each name the user's own price comes before the list. A price of zero means that the model is free.
 
-**Prices Page:** The first page of Settings lists the models the user has called or entered a price for. Those with no price come first, then the most called. A search looks through every model in the price list as well (`PriceRows.cs`). Selecting a model shows its price below the table, where the user can enter their own or remove it. "Extra Rates" there opens a table of the rates of each tier and prompt length, which cannot be changed. A model that is not in the list gets a price by typing its ID in the search box. Its provider is the one chosen in the filter. When all are shown, a name that starts with `claude` is Anthropic's and any other is OpenAI's.
+**Prices Page:** The first page of Settings lists the models the user has called or entered a price for. Those with no price come first, then the most called. A search looks through every model in the price list as well (`PriceRows.cs`). Selecting a model shows its price below the table, where the user can enter their own or remove it. "Extra Rates" there opens a table of the rates of each tier and prompt length, which cannot be changed. A model that is not in the list gets a price by typing its ID in the search box. Its provider is the one chosen in the filter. When all are shown, a name that starts with `claude` is Anthropic's, one that starts with `gemini` is Google's, and any other is OpenAI's.
 
 **Fetching Prices:** "Fetch Prices" on that page downloads the LiteLLM price list from GitHub (`PriceList.cs`), and only when it is clicked. The request carries nothing about the user.
-- Only the chat models of the providers in `Provider.cs` are read, because only their calls are recorded. Models with audio prices are left out, and so is a dated name with the same rates as the name without the date
+- Only the chat models of the providers in `Provider.cs` are read, because only their calls are recorded. Models with audio prices are left out, except Gemini's, whose text models have a price for audio input. Gemini models past their retirement date are left out too, and so is a dated name with the same rates as the name without the date
 - The extra rates are read from the names that end in `_above_NNNk_tokens`, `_priority` and `_flex`. One without an input and an output price is left out
 - If one of those prices cannot be used, nothing is changed. The list has to hold numbers from 0 to 10,000 dollars per million tokens
 - `PriceChangesWindow` shows each rate that would change, for the models the user has called. The user accepts or cancels all of it. With no such change, the list is updated without asking
@@ -424,14 +430,16 @@ CREATE TABLE AppSettings (
 
 **Rates of a Call:** `ModelPrice.RatesFor()` picks the rates and `TokenRates.CostOf()` works out the cost.
 - The tier is the one in the response, because OpenAI can process a priority request as standard. "fast" is another name for priority. A response that names no tier has the standard rates
-- A prompt over the model's threshold (272,000 tokens for OpenAI, 100,000 for `claude-haiku-5-5`, cached ones included) has the rates of long prompts for all its tokens
+- A prompt over the model's threshold (272,000 tokens for OpenAI, 100,000 for `claude-haiku-5-5`, 200,000 for `gemini-3.1-pro-preview`, cached ones included) has the rates of long prompts for all its tokens
 - Each prompt token is charged once: at the cached price if it was read from the cache, at the cache write price if it was written to it, and at the input price otherwise
 - A tier or a length with no rates of its own gives no price. For example, OpenAI has no priority rate for long prompts to `gpt-5.5`
 - The user's own price is used as entered for every call, with no extra rates
 - Batch jobs, OpenAI's 12-hour cache and its surcharge for regional processing are not covered
 - Anthropic's priority and batch tiers, fast mode, processing in the US only, the one-hour cache and web searches have no rates here, so those calls have no price
+- A Gemini call on the free tier shows the paid price. The user can enter a price of 0
+- The installed prices do not change by themselves. Those of `gemini-3.8-flash` and `gemini-3.6-flash` double on 1 January 2027, and from 12 January 2027 writing to the cache of a Gemini 4 model costs 1.25 times the input price. After that the prices have to be fetched or a new version installed
 
-**To confirm:** that OpenAI counts the tokens written to the cache as part of the prompt tokens. No such call has been recorded yet. Calls from Trados Studio to Anthropic were read correctly in both formats on 22 December 2026, but none of them was streamed or used the cache.
+**To confirm:** that OpenAI counts the tokens written to the cache as part of the prompt tokens. No such call has been recorded yet. Calls from Trados Studio to Anthropic were read correctly in both formats on 22 December 2026, but none of them was streamed or used the cache. Of Gemini's calls: how the response reports cached tokens and a tier other than standard. The ones recorded so far named no tier.
 
 **Calls Without a Price:** The cost is null in the application and `PriceMissing` is 1 in the database, where `Cost` holds 0. The list, the details and the Excel export show "No price", and the total and the average leave the call out. `PricingManager.PriceRecordedCalls()` gives these calls a cost once their model has a price. It runs at startup and as soon as a price is saved, removed or fetched. A call that already has a cost is never changed.
 
@@ -957,7 +965,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 **Hardcoded Values:**
 - Port: 8888
 - Host: 127.0.0.1
-- SSL: Only for Trados Studio's calls to the hosts in `Provider.cs`, which are api.openai.com and api.anthropic.com
+- SSL: Only for Trados Studio's calls to the hosts in `Provider.cs`, which are api.openai.com, api.anthropic.com and generativelanguage.googleapis.com
 
 **Not Configurable:** Port and host are fixed to avoid configuration complexity and potential conflicts.
 
@@ -988,7 +996,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 
 ### 3. Selective SSL Decryption
 
-**Decision:** Only decrypt Trados Studio's calls to the hosts in `Provider.cs`, which are api.openai.com and api.anthropic.com, pass through all other traffic.
+**Decision:** Only decrypt Trados Studio's calls to the hosts in `Provider.cs`, which are api.openai.com, api.anthropic.com and generativelanguage.googleapis.com, pass through all other traffic.
 
 **Rationale:**
 - Avoids certificate trust issues with corporate systems
@@ -1104,7 +1112,7 @@ HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce
 2. **Certificate Trust:** Users may see certificate warnings until root CA is trusted
 3. **UAC Elevation:** Asked for only when a WinHTTP proxy left by version 1.3.2 or earlier has to be cleared
 4. **Single Instance:** Only one monitor instance can run at a time (port 8888 conflict)
-5. **Two Providers:** Only calls to OpenAI and Anthropic are recorded
+5. **Three Providers:** Only calls to OpenAI, Anthropic and Google Gemini are recorded
 
 ### E. Future Considerations
 

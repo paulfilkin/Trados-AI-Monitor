@@ -10,13 +10,14 @@ namespace TradosAIMonitor.Data
     /// The prices the application is installed with, in US dollars per million tokens.
     /// OpenAI's are from https://developers.openai.com/api/docs/pricing. The models that page no longer lists have the prices of the LiteLLM list.
     /// Anthropic's are from https://platform.claude.com/docs/en/about-claude/pricing, with the prices of the 5-minute cache.
+    /// Google's are from https://aistudio.google.com/docs/pricing, with the prices of text. Gemini 3.5 Flash is not on that page and has the prices of the LiteLLM list.
     /// </summary>
     public static class DefaultPricing
     {
         /// <summary>
         /// The date the prices were checked, with a letter when they changed again that day. A later version than the user's puts them in the price list.
         /// </summary>
-        public const string Version = "2026-12-22b";
+        public const string Version = "2026-12-22d";
 
         /// <summary>
         /// The date the prices were checked.
@@ -26,6 +27,7 @@ namespace TradosAIMonitor.Data
         // A prompt with more tokens than this has the higher rates of long prompts
         private const int LongPrompt = 272_000;
         private const int LongHaikuPrompt = 100_000;
+        private const int LongGeminiPrompt = 200_000;
 
         // Each line has the input, cached input, cache write and output prices
         public static readonly IReadOnlyList<ModelPrice> Prices = new List<ModelPrice>
@@ -181,6 +183,57 @@ namespace TradosAIMonitor.Data
             Anthropic("claude-haiku-4-5", 1.00, 0.10, 1.25, 5.00),
             Anthropic("claude-haiku-5-5", 0.10, 0.01, 0.125, 0.50,
                 new TierRates(Standard, LongHaikuPrompt, new TokenRates(0.50, 0.05, 0.625, 2.50))),
+
+            // Gemini 4
+            Gemini("gemini-4-carbon", 4.00, 0.20, 20.00,
+                Short(Priority, 7.20, 0.36, null, 36.00),
+                Short(Flex, 2.00, 0.10, null, 10.00)),
+            Gemini("gemini-4-neon", 3.00, 0.15, 15.00,
+                Short(Priority, 5.40, 0.27, null, 27.00),
+                Short(Flex, 1.50, 0.075, null, 7.50)),
+            Gemini("gemini-4-hydrogen", 1.50, 0.075, 7.50,
+                Short(Priority, 2.70, 0.135, null, 13.50),
+                Short(Flex, 0.75, 0.0375, null, 3.75)),
+            Gemini("gemini-helium", 1.50, 0.075, 7.50,
+                Short(Priority, 2.70, 0.135, null, 13.50),
+                Short(Flex, 0.75, 0.0375, null, 3.75)),
+
+            // Gemini 3. The prices of 3.8 Flash and 3.6 Flash double on 1 January 2027
+            Gemini("gemini-3.8-flash", 0.75, 0.075, 3.75,
+                Short(Priority, 1.35, 0.135, null, 6.75),
+                Short(Flex, 0.375, 0.0375, null, 1.875)),
+            Gemini("gemini-3.6-flash", 0.75, 0.075, 3.75,
+                Short(Priority, 1.35, 0.135, null, 6.75),
+                Short(Flex, 0.375, 0.0375, null, 1.875)),
+            Gemini("gemini-3.5-flash", 1.50, 0.15, 9.00,
+                Short(Priority, 2.70, 0.27, null, 16.20),
+                Short(Flex, 0.75, 0.08, null, 4.50)),
+            Gemini("gemini-3.5-flash-lite", 0.30, 0.03, 2.50,
+                Short(Priority, 0.54, 0.05, null, 4.50),
+                Short(Flex, 0.15, 0.02, null, 1.25)),
+            Gemini("gemini-3.1-flash-lite", 0.25, 0.025, 1.50,
+                Short(Priority, 0.45, 0.045, null, 2.70),
+                Short(Flex, 0.125, 0.0125, null, 0.75)),
+            Gemini("gemini-3.1-pro-preview", 2.00, 0.20, 12.00,
+                new TierRates(Standard, LongGeminiPrompt, new TokenRates(4.00, 0.40, null, 18.00)),
+                Short(Priority, 3.60, 0.36, null, 21.60),
+                new TierRates(Priority, LongGeminiPrompt, new TokenRates(7.20, 0.72, null, 32.40)),
+                Short(Flex, 1.00, 0.20, null, 6.00),
+                new TierRates(Flex, LongGeminiPrompt, new TokenRates(2.00, 0.40, null, 9.00))),
+            Gemini("gemini-3.1-pro-preview-customtools", 2.00, 0.20, 12.00,
+                new TierRates(Standard, LongGeminiPrompt, new TokenRates(4.00, 0.40, null, 18.00)),
+                Short(Priority, 3.60, 0.36, null, 21.60),
+                new TierRates(Priority, LongGeminiPrompt, new TokenRates(7.20, 0.72, null, 32.40)),
+                Short(Flex, 1.00, 0.20, null, 6.00),
+                new TierRates(Flex, LongGeminiPrompt, new TokenRates(2.00, 0.40, null, 9.00))),
+            Gemini("gemini-3-flash-preview", 0.50, 0.05, 3.00,
+                Short(Priority, 0.90, 0.09, null, 5.40),
+                Short(Flex, 0.25, 0.05, null, 1.50)),
+
+            // Gemini 2.5
+            Gemini("gemini-2.5-flash-lite", 0.10, 0.01, 0.40,
+                Short(Priority, 0.18, 0.018, null, 0.72),
+                Short(Flex, 0.05, 0.01, null, 0.20)),
         };
 
         /// <summary>
@@ -199,6 +252,12 @@ namespace TradosAIMonitor.Data
         private static ModelPrice Anthropic(string apiModelId, double input, double cached, double cacheWrite, double output, params TierRates[] extraRates)
         {
             return Installed(Provider.Anthropic, apiModelId, input, cached, cacheWrite, output, extraRates);
+        }
+
+        // Writing to the cache costs nothing extra
+        private static ModelPrice Gemini(string apiModelId, double input, double cached, double output, params TierRates[] extraRates)
+        {
+            return Installed(Provider.Gemini, apiModelId, input, cached, null, output, extraRates);
         }
 
         private static ModelPrice Installed(Provider provider, string apiModelId, double input, double? cached, double? cacheWrite, double output, TierRates[] extraRates)

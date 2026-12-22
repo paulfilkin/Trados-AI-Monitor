@@ -23,6 +23,8 @@ namespace TradosAIMonitor.Services
     {
         public const string SourceName = "LiteLLM";
 
+        private const string GeminiPrefix = "gemini/";
+
         private const string Address = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json";
 
         private static readonly HttpClient Client = new()
@@ -53,7 +55,7 @@ namespace TradosAIMonitor.Services
                 using var document = JsonDocument.Parse(json);
                 foreach (var entry in document.RootElement.EnumerateObject())
                 {
-                    if (IsRecorded(entry) && ReadPrice(entry, date) is { } price)
+                    if (IsRecorded(entry, date) && ReadPrice(entry, date) is { } price)
                         prices[price.ApiModelId] = price;
                 }
             }
@@ -110,17 +112,30 @@ namespace TradosAIMonitor.Services
                 .Where(change => change.Current != change.New);
         }
 
-        private static bool IsRecorded(JsonProperty entry)
+        private static bool IsRecorded(JsonProperty entry, DateTime date)
         {
             return entry.Value.ValueKind == JsonValueKind.Object
                 && ProviderOf(entry) != null
                 && TextOf(entry.Value, "mode") == "chat"
                 // Another way of naming a model, or the price of the user's own fine-tuned model
-                && !entry.Name.Contains('/')
+                && !NameOf(entry).Contains('/')
                 && !entry.Name.StartsWith("ft:", StringComparison.Ordinal)
                 // Audio has prices of its own, which the calculation does not cover
-                && !entry.Value.TryGetProperty("input_cost_per_audio_token", out _)
-                && !entry.Value.TryGetProperty("output_cost_per_audio_token", out _);
+                && !entry.Value.TryGetProperty("output_cost_per_audio_token", out _)
+                && (ProviderOf(entry) == Provider.Gemini ? IsCurrentGemini(entry, date) : !entry.Value.TryGetProperty("input_cost_per_audio_token", out _));
+        }
+
+        // Gemini's text models have a price for audio too. The list also has each model a second time without the prefix.
+        // Google answers calls to a retired model with another one, so the old price would be wrong
+        private static bool IsCurrentGemini(JsonProperty entry, DateTime date)
+        {
+            return entry.Name.StartsWith(GeminiPrefix + "gemini-", StringComparison.Ordinal)
+                && !(DateTime.TryParseExact(TextOf(entry.Value, "deprecation_date"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var retired) && retired <= date);
+        }
+
+        private static string NameOf(JsonProperty entry)
+        {
+            return entry.Name.StartsWith(GeminiPrefix, StringComparison.Ordinal) ? entry.Name.Substring(GeminiPrefix.Length) : entry.Name;
         }
 
         // The list has the same names for the providers as Provider.Id
@@ -142,7 +157,7 @@ namespace TradosAIMonitor.Services
                 return null; // The list has no price for it
 
             return new ModelPrice(
-                ProviderOf(entry)!.Id, entry.Name, input.Value, PerMillion(entry, "cache_read_input_token_cost"), output.Value, SourceName, date, false)
+                ProviderOf(entry)!.Id, NameOf(entry), input.Value, PerMillion(entry, "cache_read_input_token_cost"), output.Value, SourceName, date, false)
             {
                 CacheWritePrice = PerMillion(entry, "cache_creation_input_token_cost"),
                 ExtraRates = ReadExtraRates(entry)

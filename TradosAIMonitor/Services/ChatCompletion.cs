@@ -20,8 +20,10 @@ namespace TradosAIMonitor.Services
             using var request = JsonDocument.Parse(requestText);
             var root = request.RootElement;
 
+            var model = root.GetProperty("model").GetString() ?? "unknown";
+
             return new ChatCompletion(
-                root.GetProperty("model").GetString() ?? "unknown",
+                format == CallFormat.GoogleChatCompletions ? GeminiModel.Of(model, IsStream(responseText) ? EventsOf(responseText) : new[] { responseText }) : model,
                 SummaryOf(root),
                 ReadUsageOf(responseText, format));
         }
@@ -62,6 +64,10 @@ namespace TradosAIMonitor.Services
         private static TokenUsage? ReadUsage(string json)
         {
             using var document = JsonDocument.Parse(json);
+            // Google puts an error in a list
+            if (document.RootElement.ValueKind == JsonValueKind.Array)
+                return null;
+
             if (!document.RootElement.TryGetProperty("usage", out var usage) || usage.ValueKind != JsonValueKind.Object)
                 return null;
 
@@ -72,11 +78,15 @@ namespace TradosAIMonitor.Services
             // The tier that was used, which can differ from the one in the request
             var tier = document.RootElement.TryGetProperty("service_tier", out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
+            int promptTokens = NumberOf(usage, "prompt_tokens");
+            int totalTokens = NumberOf(usage, "total_tokens");
+
             return new TokenUsage(
-                NumberOf(usage, "prompt_tokens"),
+                promptTokens,
                 cachedTokens,
-                NumberOf(usage, "completion_tokens"),
-                NumberOf(usage, "total_tokens"),
+                // Thinking tokens are charged as output. If a provider counts them only in the total, they are the rest of it
+                Math.Max(NumberOf(usage, "completion_tokens"), totalTokens - promptTokens),
+                totalTokens,
                 hasDetails ? NumberOf(details, "cache_write_tokens") : 0,
                 tier);
         }

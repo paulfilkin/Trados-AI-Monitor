@@ -185,6 +185,23 @@ namespace TradosAIMonitor.Tests
             Assert.Equal(expected ?? 0, cost ?? 0, 6);
         }
 
+        // Prices of gemini-3.1-pro-preview: input 2, cached 0.2, output 12. Above 200,000 prompt tokens: 4, 0.4 and 18
+        [Theory]
+        [InlineData("standard", 200_000, 0.2 + 0.02 + 0.12)]
+        [InlineData(null, 200_001, 0.400004 + 0.04 + 0.18)]
+        [InlineData("priority", 200_000, 0.36 + 0.036 + 0.216)]
+        [InlineData("flex", 300_000, 0.4 + 0.04 + 0.09)]
+        [InlineData("batch", 200_000, null)]
+        public void A_Gemini_call_has_the_rates_of_its_tier_and_length(string? tier, int promptTokens, double? expected)
+        {
+            using var file = new TemporaryDatabase();
+
+            var cost = new PricingManager(file.Open()).CalculateCost(Provider.Gemini.Id, "gemini-3.1-pro-preview", new TokenUsage(promptTokens, 100_000, 10_000, promptTokens + 10_000, 0, tier));
+
+            Assert.Equal(expected.HasValue, cost.HasValue);
+            Assert.Equal(expected ?? 0, cost ?? 0, 6);
+        }
+
         [Fact]
         public void Cache_writes_beyond_the_prompt_tokens_do_not_lower_the_cost()
         {
