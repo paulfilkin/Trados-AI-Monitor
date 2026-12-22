@@ -507,7 +507,7 @@ public static void ChangeLanguage(string culture)
 
 **Critical Detail:** Empty `<value />` tags in localised .resx files cause fallback to English. These must be removed.
 
-**FlowDirection:** Arabic and Hebrew automatically set `FlowDirection="RightToLeft"` in WPF.
+**FlowDirection:** `LanguageManager.FlowDirection` is right to left for Arabic and Hebrew. See RTL Languages under Localisation.
 
 ### 9. WindowPlacement.cs - Startup Position
 
@@ -672,7 +672,10 @@ LanguageManager.ChangeLanguage("de");
 
 ### RTL Languages
 
-**Automatic FlowDirection:** WPF detects Arabic/Hebrew via `CultureInfo`
+WPF does not take the direction from the language, so the application sets it:
+- Every window sets `FlowDirection = LanguageManager.FlowDirection` in its constructor, and everything inside inherits it. A new window has to do the same
+- Message boxes go through `LocalMessageBox.Show`, which adds the right-to-left options
+- JSON, model names, dates, numbers, prices and addresses stay left to right. Text uses the `LeftToRightText` and `LeftToRightCell` styles in `App.xaml`, which keep it beside its label, and text boxes set `FlowDirection="LeftToRight"`
 
 **Testing Required For:**
 - UI alignment

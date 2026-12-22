@@ -31,6 +31,7 @@
 
             <TextBlock Grid.Column="1"
                        x:Name="CostSummaryTextBlock"
+                       FlowDirection="LeftToRight"
                        FontSize="11"
                        Foreground="{StaticResource TextSecondaryBrush}"
                        VerticalAlignment="Center"
@@ -44,6 +45,7 @@
                 CornerRadius="3">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <TextBox x:Name="ExplanationTextBox"
+                         FlowDirection="LeftToRight"
                          IsReadOnly="True"
                          TextWrapping="Wrap"
                          BorderThickness="0"

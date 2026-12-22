@@ -35,6 +35,7 @@ namespace TradosAIMonitor
         public MainWindow(DatabaseManager dbManager)
         {
             InitializeComponent();
+            FlowDirection = LanguageManager.FlowDirection;
             WindowPlacement.OpenOnPointerMonitor(this);
 
             _dbManager = dbManager;
@@ -323,7 +324,7 @@ namespace TradosAIMonitor
                 StartStopButton.Style = (Style)FindResource("DangerButton");
 
                 LogManager.Info("Showing success message");
-                MessageBox.Show(
+                LocalMessageBox.Show(
                     Strings.Main_StartedMessage,
                     Strings.Main_StartedTitle,
                     MessageBoxButton.OK,
@@ -334,7 +335,7 @@ namespace TradosAIMonitor
             catch (Exception ex)
             {
                 LogManager.Error(ex, "StartProxy() failed");
-                MessageBox.Show(
+                LocalMessageBox.Show(
                     string.Format(Strings.Main_StartError, ex.Message),
                     Strings.Common_Error,
                     MessageBoxButton.OK,
@@ -364,7 +365,7 @@ namespace TradosAIMonitor
 
                 if (!restored)
                 {
-                    MessageBox.Show(
+                    LocalMessageBox.Show(
                         Strings.Main_ProxyRestoreError,
                         Strings.Common_Error,
                         MessageBoxButton.OK,
@@ -480,7 +481,7 @@ namespace TradosAIMonitor
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                LocalMessageBox.Show(
                     $"Failed to copy {dataType}:\n\n{ex.Message}",
                     "Copy Error",
                     MessageBoxButton.OK,
@@ -495,7 +496,7 @@ namespace TradosAIMonitor
                 // Get current selection
                 if (ApiCallsDataGrid.SelectedItem == null)
                 {
-                    MessageBox.Show(
+                    LocalMessageBox.Show(
                         Strings.Main_NoSelectionMessage,
                         Strings.Main_NoSelectionTitle,
                         MessageBoxButton.OK,
@@ -513,7 +514,7 @@ namespace TradosAIMonitor
 
                 if (string.IsNullOrWhiteSpace(settings.OpenAIApiKey))
                 {
-                    MessageBox.Show(
+                    LocalMessageBox.Show(
                         Strings.Main_ApiKeyRequired,
                         Strings.Main_ApiKeyRequiredTitle,
                         MessageBoxButton.OK,
@@ -523,7 +524,7 @@ namespace TradosAIMonitor
 
                 if (string.IsNullOrWhiteSpace(settings.SelectedModel))
                 {
-                    MessageBox.Show(
+                    LocalMessageBox.Show(
                         Strings.Main_ModelRequired,
                         Strings.Main_ModelRequiredTitle,
                         MessageBoxButton.OK,
@@ -533,7 +534,7 @@ namespace TradosAIMonitor
 
                 if (string.IsNullOrWhiteSpace(settings.ExplanationPrompt))
                 {
-                    MessageBox.Show(
+                    LocalMessageBox.Show(
                         Strings.Main_PromptRequired,
                         Strings.Main_PromptRequiredTitle,
                         MessageBoxButton.OK,
@@ -616,7 +617,7 @@ namespace TradosAIMonitor
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                LocalMessageBox.Show(
                     $"Error generating explanation:\n\n{ex.Message}",
                     "Error",
                     MessageBoxButton.OK,
@@ -651,7 +652,7 @@ namespace TradosAIMonitor
             if (sender is MenuItem menuItem && menuItem.Tag is string languageCode)
             {
                 LanguageManager.SetLanguage(languageCode);
-                MessageBox.Show(
+                LocalMessageBox.Show(
                     "Language changed. Please restart the application for all changes to take effect.",
                     "Language Changed",
                     MessageBoxButton.OK,
@@ -680,7 +681,7 @@ namespace TradosAIMonitor
             {
                 LanguageManager.SetLanguage(languageCode);
 
-                var result = MessageBox.Show(
+                var result = LocalMessageBox.Show(
                     Strings.Main_LanguageRestartMessage,
                     Strings.Main_LanguageRestartTitle,
                     MessageBoxButton.YesNo,
@@ -746,7 +747,7 @@ namespace TradosAIMonitor
 
                     ExportToExcel(allCalls, saveDialog.FileName);
 
-                    MessageBox.Show(
+                    LocalMessageBox.Show(
                         $"Exported {allCalls.Count} calls to:\n{saveDialog.FileName}",
                         "Export Complete",
                         MessageBoxButton.OK,
@@ -755,7 +756,7 @@ namespace TradosAIMonitor
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                LocalMessageBox.Show(
                     $"Export failed:\n\n{ex.Message}",
                     "Export Error",
                     MessageBoxButton.OK,
@@ -834,7 +835,7 @@ namespace TradosAIMonitor
 
         private void ResetButton_Click(object sender, RoutedEventArgs e)
         {
-            var result = MessageBox.Show(
+            var result = LocalMessageBox.Show(
                 "Are you sure? This will permanently delete all call history and statistics.",
                 "Reset Confirmation",
                 MessageBoxButton.YesNo,
@@ -850,7 +851,7 @@ namespace TradosAIMonitor
                 UpdateStatistics();
                 ClearDetailsPanel();
 
-                MessageBox.Show(
+                LocalMessageBox.Show(
                     "All data has been reset.",
                     "Reset Complete",
                     MessageBoxButton.OK,

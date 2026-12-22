@@ -10,6 +10,7 @@ namespace TradosAIMonitor
         public ExplanationWindow()
         {
             InitializeComponent();
+            FlowDirection = LanguageManager.FlowDirection;
             DataContext = this;
         }
 
@@ -24,7 +25,7 @@ namespace TradosAIMonitor
             if (!string.IsNullOrEmpty(ExplanationTextBox.Text))
             {
                 Clipboard.SetText(ExplanationTextBox.Text);
-                MessageBox.Show(
+                LocalMessageBox.Show(
                     Strings.Explanation_Copied,
                     Strings.Explanation_CopiedTitle,
                     MessageBoxButton.OK,

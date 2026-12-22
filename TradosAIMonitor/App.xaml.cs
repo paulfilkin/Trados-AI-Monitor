@@ -85,7 +85,7 @@ namespace TradosAIMonitor
 
             if (!WinHttpCleanup.ClearLeftover())
             {
-                MessageBox.Show(
+                LocalMessageBox.Show(
                     Strings.App_WinHttpClearError,
                     Strings.App_Title,
                     MessageBoxButton.OK,
@@ -175,7 +175,7 @@ namespace TradosAIMonitor
             LogManager.Info($"Application exiting with code: {e.ApplicationExitCode}");
             if (!CleanupProxyProtection("Application_Exit"))
             {
-                MessageBox.Show(
+                LocalMessageBox.Show(
                     Strings.Main_ProxyRestoreError,
                     Strings.App_Title,
                     MessageBoxButton.OK,
@@ -198,7 +198,7 @@ namespace TradosAIMonitor
 
                 if (e.IsTerminating)
                 {
-                    MessageBox.Show(
+                    LocalMessageBox.Show(
                         $"A critical error occurred:\n\n{ex?.Message}\n\nThe application will now close.\n\nYour proxy settings will be restored automatically.",
                         "Critical Error",
                         MessageBoxButton.OK,
@@ -211,7 +211,7 @@ namespace TradosAIMonitor
         {
             LogManager.Error(e.Exception, "DISPATCHER EXCEPTION");
 
-            MessageBox.Show(
+            LocalMessageBox.Show(
                 $"An error occurred:\n\n{e.Exception.Message}\n\nYour proxy settings will be restored automatically.",
                 "Error",
                 MessageBoxButton.OK,
@@ -396,7 +396,7 @@ namespace TradosAIMonitor
             catch (Exception ex)
             {
                 LogManager.Fatal(ex, "Failed to start main window");
-                MessageBox.Show($"Error starting main window:\n\n{ex.Message}\n\n{ex.StackTrace}", "Startup Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                LocalMessageBox.Show($"Error starting main window:\n\n{ex.Message}\n\n{ex.StackTrace}", "Startup Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 Shutdown();
             }
         }

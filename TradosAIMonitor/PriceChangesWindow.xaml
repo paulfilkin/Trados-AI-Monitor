@@ -39,14 +39,15 @@
                         <DataTemplate>
                             <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
                                       AutomationProperties.Name="{Binding ModelId}"
+                                      FlowDirection="LeftToRight"
                                       HorizontalAlignment="Center"
                                       VerticalAlignment="Top"/>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="{x:Static res:Strings.Settings_ApiModelIdColumn}" Binding="{Binding ModelId}" IsReadOnly="True" Width="*"/>
-                <DataGridTextColumn Header="{x:Static res:Strings.Prices_CurrentColumn}" Binding="{Binding CurrentPrice}" IsReadOnly="True" Width="170"/>
-                <DataGridTextColumn Header="{x:Static res:Strings.Prices_NewColumn}" Binding="{Binding NewPrice}" IsReadOnly="True" Width="170"/>
+                <DataGridTextColumn Header="{x:Static res:Strings.Settings_ApiModelIdColumn}" Binding="{Binding ModelId}" ElementStyle="{StaticResource LeftToRightCell}" IsReadOnly="True" Width="*"/>
+                <DataGridTextColumn Header="{x:Static res:Strings.Prices_CurrentColumn}" Binding="{Binding CurrentPrice}" ElementStyle="{StaticResource LeftToRightCell}" IsReadOnly="True" Width="170"/>
+                <DataGridTextColumn Header="{x:Static res:Strings.Prices_NewColumn}" Binding="{Binding NewPrice}" ElementStyle="{StaticResource LeftToRightCell}" IsReadOnly="True" Width="170"/>
                 <DataGridTextColumn Header="{x:Static res:Strings.Prices_NoteColumn}" Binding="{Binding Note}" IsReadOnly="True" Width="140"/>
             </DataGrid.Columns>
         </DataGrid>
