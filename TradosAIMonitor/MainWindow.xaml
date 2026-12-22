@@ -317,11 +317,20 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
+
+                    <!-- Shown when Explain has been used -->
+                    <TextBlock x:Name="ExplanationShareText"
+                             Grid.Row="1"
+                             Grid.ColumnSpan="2"
+                             Style="{StaticResource HelperText}"
+                             Margin="0,10,0,0"
+                             Visibility="Collapsed"/>
 
                     <!-- Shown when some calls have no price -->
                     <TextBlock x:Name="MissingPriceText"
-                             Grid.Row="1"
+                             Grid.Row="2"
                              Grid.ColumnSpan="2"
                              Style="{StaticResource HelperText}"
                              Margin="0,10,0,0"
@@ -503,7 +512,8 @@
                                                       Width="126"
                                                       SortMemberPath="Timestamp"/>
                                     <DataGridTextColumn Header="{x:Static res:Strings.Main_ModelColumn}" ElementStyle="{StaticResource LeftToRightCell}" 
-                                                      Binding="{Binding Model}" 
+                                                      Binding="{Binding ModelText, Mode=OneWay}" 
+                                                      SortMemberPath="Model"
                                                       Width="*"
                                                       MinWidth="80"/>
                                     <DataGridTextColumn Header="{x:Static res:Strings.Main_TokensColumn}" ElementStyle="{StaticResource LeftToRightCell}" 

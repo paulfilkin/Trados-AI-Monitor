@@ -19,6 +19,11 @@ namespace TradosAIMonitor
         /// Null when the model that wrote the explanation has no price.
         /// </summary>
         public double? Cost { get; set; } = 0.0;
+
+        /// <summary>
+        /// The explanation's own call as it was recorded. Null when there was no answer, or it could not be saved.
+        /// </summary>
+        public Data.ApiCallData? RecordedCall { get; set; }
     }
 
     public class OpenAIExplainer
@@ -36,11 +41,11 @@ namespace TradosAIMonitor
             };
         }
 
-        public OpenAIExplainer(string apiKey, string model)
+        public OpenAIExplainer(string apiKey, string model, Data.DatabaseManager dbManager)
         {
             _apiKey = apiKey;
             _model = model;
-            _dbManager = new Data.DatabaseManager();
+            _dbManager = dbManager;
         }
 
         public async Task<ExplanationResult> ExplainTokenUsageAsync(
@@ -108,8 +113,7 @@ namespace TradosAIMonitor
                 }
 
                 // Calculate cost using actual model pricing
-                var usage = ChatCompletion.Read(json, responseJson2).Usage ?? new TokenUsage(0, 0, 0, 0);
-                var apiCost = new PricingManager(_dbManager).CalculateCost(Provider.OpenAI.Id, _model, usage);
+                var ownCall = ReadCall(_dbManager, json, responseJson2);
 
                 LogManager.Info("ExplainTokenUsageAsync: Success");
                 LogManager.Info($"ExplainTokenUsageAsync: Extracted content length: {explanationText.Length}");
@@ -117,10 +121,11 @@ namespace TradosAIMonitor
                 return new ExplanationResult
                 {
                     Text = explanationText,
-                    PromptTokens = usage.PromptTokens,
-                    CompletionTokens = usage.CompletionTokens,
-                    TotalTokens = usage.TotalTokens,
-                    Cost = apiCost
+                    PromptTokens = ownCall.PromptTokens,
+                    CompletionTokens = ownCall.CompletionTokens,
+                    TotalTokens = ownCall.TotalTokens,
+                    Cost = ownCall.Cost,
+                    RecordedCall = Record(ownCall) ? ownCall : null
                 };
             }
             catch (JsonException jsonEx)
@@ -155,6 +160,48 @@ namespace TradosAIMonitor
                 {
                     Text = string.Format(Strings.Explanation_Error, ex.Message)
                 };
+            }
+        }
+
+        /// <summary>
+        /// Reads the explanation's own call, with its cost. The proxy records only Trados Studio's calls, so this one is recorded here.
+        /// </summary>
+        public static Data.ApiCallData ReadCall(Data.DatabaseManager dbManager, string requestJson, string responseJson)
+        {
+            var completion = ChatCompletion.Read(requestJson, responseJson);
+            var usage = completion.Usage ?? new TokenUsage(0, 0, 0, 0);
+
+            return new Data.ApiCallData
+            {
+                Timestamp = DateTime.Now,
+                ProviderId = Provider.OpenAI.Id,
+                Model = completion.Model,
+                PromptTokens = usage.PromptTokens,
+                CachedTokens = usage.CachedTokens,
+                CacheWriteTokens = usage.CacheWriteTokens,
+                ServiceTier = usage.ServiceTier,
+                CompletionTokens = usage.CompletionTokens,
+                TotalTokens = usage.TotalTokens,
+                Cost = new PricingManager(dbManager).CalculateCost(Provider.OpenAI.Id, completion.Model, usage),
+                RequestSummary = completion.RequestSummary,
+                FullRequest = requestJson,
+                FullResponse = responseJson,
+                IsExplanation = true
+            };
+        }
+
+        // The user has paid for the explanation, so it is shown even if its call can't be saved
+        private bool Record(Data.ApiCallData ownCall)
+        {
+            try
+            {
+                _dbManager.LogApiCall(ownCall);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogManager.Error(ex, "The explanation's own call could not be saved");
+                return false;
             }
         }
 

@@ -124,7 +124,7 @@
     <value>Trados AI Monitor</value>
   </data>
   <data name="Main_Subtitle" xml:space="preserve">
-    <value>Monitorizar a utilização da API OpenAI em tempo real</value>
+    <value>Monitorizar a utilização e o custo da IA em tempo real</value>
   </data>
   <data name="Main_ProxyServer" xml:space="preserve">
     <value>Servidor proxy</value>
@@ -671,5 +671,17 @@ As suas definições de proxy serão repostas quando a aplicação for fechada.<
   </data>
   <data name="Prices_CacheWriteColumn" xml:space="preserve">
     <value>Escrita em cache</value>
+  </data>
+  <data name="Main_ExplanationCall" xml:space="preserve">
+    <value>Explicar: {0}</value>
+  </data>
+  <data name="Main_ExplanationShare" xml:space="preserve">
+    <value>Os totais incluem as chamadas efetuadas por "Explicar". Chamadas: {0}, custo: {1}</value>
+  </data>
+  <data name="Export_Explanation" xml:space="preserve">
+    <value>Explicação</value>
+  </data>
+  <data name="Common_Yes" xml:space="preserve">
+    <value>Sim</value>
   </data>
 </root>

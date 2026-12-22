@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using TradosAIMonitor.Resources;
 using TradosAIMonitor.Services;
 
 namespace TradosAIMonitor.Data
@@ -63,7 +64,8 @@ namespace TradosAIMonitor.Data
                     PriceMissing INTEGER NOT NULL DEFAULT 0,
                     Provider TEXT NOT NULL DEFAULT 'openai',
                     CacheWriteTokens INTEGER NOT NULL DEFAULT 0,
-                    ServiceTier TEXT
+                    ServiceTier TEXT,
+                    IsExplanation INTEGER NOT NULL DEFAULT 0
                 );
 
                 CREATE INDEX IF NOT EXISTS idx_timestamp ON ApiCalls(Timestamp);
@@ -176,6 +178,18 @@ namespace TradosAIMonitor.Data
                 alterCommand.ExecuteNonQuery();
                 transaction.Commit();
                 LogManager.Info("Database migrated: Added CacheWriteTokens and ServiceTier columns to ApiCalls");
+            }
+
+            // Check if IsExplanation column exists in ApiCalls
+            checkCallsCommand.CommandText = "SELECT COUNT(*) FROM pragma_table_info('ApiCalls') WHERE name = 'IsExplanation'";
+
+            if ((long)checkCallsCommand.ExecuteScalar()! == 0)
+            {
+                // Explain's calls that an earlier version recorded can't be told from Trados Studio's
+                var alterCommand = connection.CreateCommand();
+                alterCommand.CommandText = "ALTER TABLE ApiCalls ADD COLUMN IsExplanation INTEGER NOT NULL DEFAULT 0";
+                alterCommand.ExecuteNonQuery();
+                LogManager.Info("Database migrated: Added IsExplanation column to ApiCalls");
             }
 
             // Check which columns exist in AppSettings
@@ -627,10 +641,10 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             command.CommandText = @"
                 INSERT INTO ApiCalls (Timestamp, Provider, Model, PromptTokens, CachedTokens, CompletionTokens, 
                                      TotalTokens, Cost, PriceMissing, RequestSummary, FullRequest, FullResponse, Reference1, Reference2,
-                                     CacheWriteTokens, ServiceTier)
+                                     CacheWriteTokens, ServiceTier, IsExplanation)
                 VALUES (@timestamp, @provider, @model, @promptTokens, @cachedTokens, @completionTokens, 
                        @totalTokens, @cost, @priceMissing, @summary, @request, @response, @ref1, @ref2,
-                       @cacheWriteTokens, @serviceTier);
+                       @cacheWriteTokens, @serviceTier, @isExplanation);
                 SELECT last_insert_rowid();
             ";
 
@@ -650,6 +664,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             command.Parameters.AddWithValue("@ref2", data.Reference2 ?? "");
             command.Parameters.AddWithValue("@cacheWriteTokens", data.CacheWriteTokens);
             command.Parameters.AddWithValue("@serviceTier", (object?)data.ServiceTier ?? DBNull.Value);
+            command.Parameters.AddWithValue("@isExplanation", data.IsExplanation ? 1 : 0);
 
             var newId = (long?)command.ExecuteScalar();
             if (newId.HasValue)
@@ -671,7 +686,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier, IsExplanation
                 FROM (SELECT * FROM ApiCalls ORDER BY Timestamp DESC, Id DESC LIMIT @limit)
                 ORDER BY Timestamp ASC, Id ASC
             ";
@@ -695,7 +710,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     Reference2 = reader.IsDBNull(10) ? "" : reader.GetString(10),
                     ProviderId = reader.GetString(12),
                     CacheWriteTokens = reader.GetInt32(13),
-                    ServiceTier = reader.IsDBNull(14) ? null : reader.GetString(14)
+                    ServiceTier = reader.IsDBNull(14) ? null : reader.GetString(14),
+                    IsExplanation = reader.GetInt32(15) == 1
                 });
             }
 
@@ -709,7 +725,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier, IsExplanation
                 FROM ApiCalls
                 WHERE Id = @id
             ";
@@ -735,7 +751,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     Reference2 = reader.IsDBNull(12) ? "" : reader.GetString(12),
                     ProviderId = reader.GetString(14),
                     CacheWriteTokens = reader.GetInt32(15),
-                    ServiceTier = reader.IsDBNull(16) ? null : reader.GetString(16)
+                    ServiceTier = reader.IsDBNull(16) ? null : reader.GetString(16),
+                    IsExplanation = reader.GetInt32(17) == 1
                 };
             }
 
@@ -751,7 +768,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier, IsExplanation
                 FROM ApiCalls
                 ORDER BY Timestamp ASC
             ";
@@ -776,7 +793,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     Reference2 = reader.IsDBNull(12) ? "" : reader.GetString(12),
                     ProviderId = reader.GetString(14),
                     CacheWriteTokens = reader.GetInt32(15),
-                    ServiceTier = reader.IsDBNull(16) ? null : reader.GetString(16)
+                    ServiceTier = reader.IsDBNull(16) ? null : reader.GetString(16),
+                    IsExplanation = reader.GetInt32(17) == 1
                 };
 
                 calls.Add(call);
@@ -861,6 +879,26 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             }
 
             return (0, 0, 0.0, 0);
+        }
+
+        /// <summary>
+        /// The part of the statistics that is Explain's own calls. The cost is null when none of them has a price.
+        /// </summary>
+        public (int Calls, double? Cost) GetExplanationStatistics()
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+                SELECT COUNT(*), SUM(CASE WHEN PriceMissing = 0 THEN Cost END)
+                FROM ApiCalls
+                WHERE IsExplanation = 1
+            ";
+
+            using var reader = command.ExecuteReader();
+            reader.Read();
+            return (reader.GetInt32(0), reader.IsDBNull(1) ? null : reader.GetDouble(1));
         }
 
         public void UpdateReference(long id, string reference1, string reference2)
@@ -971,6 +1009,16 @@ Keep the explanation practical and to the point and DO NOT offer further assista
         /// The tier the call was processed in. Null when the response did not say, or an earlier version recorded the call.
         /// </summary>
         public string? ServiceTier { get; set; }
+
+        /// <summary>
+        /// Whether Explain made the call. The others are Trados Studio's.
+        /// </summary>
+        public bool IsExplanation { get; set; }
+
+        /// <summary>
+        /// The model as the list and the details show it, which marks a call that Explain made.
+        /// </summary>
+        public string ModelText => IsExplanation ? string.Format(Strings.Main_ExplanationCall, Model) : Model;
 
         public TokenUsage Usage => new TokenUsage(PromptTokens, CachedTokens, CompletionTokens, TotalTokens, CacheWriteTokens, ServiceTier);
 
