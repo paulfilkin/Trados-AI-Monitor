@@ -117,6 +117,14 @@ namespace TradosAIMonitor.Proxy
             return new ExplicitProxyEndPoint(IPAddress.Loopback, port, true);
         }
 
+        /// <summary>
+        /// Whether a host is OpenAI's. The whole name must match, because another host's name can contain it
+        /// </summary>
+        public static bool IsOpenAI(string hostname)
+        {
+            return string.Equals(hostname, "api.openai.com", StringComparison.OrdinalIgnoreCase);
+        }
+
         // Controls which HTTPS connections should be decrypted/intercepted.
         // Only OpenAI API calls need SSL decryption - everything else passes through.
         // This prevents certificate issues with other applications (TMS, etc.)
@@ -127,7 +135,7 @@ namespace TradosAIMonitor.Proxy
                 string hostname = e.HttpClient.Request.RequestUri.Host;
 
                 // Only decrypt SSL for OpenAI domains
-                if (hostname.Contains("api.openai.com"))
+                if (IsOpenAI(hostname))
                 {
                     LogManager.Info($"SSL interception enabled for: {hostname}");
                     e.DecryptSsl = true;  // Intercept and decrypt this connection
@@ -234,7 +242,7 @@ namespace TradosAIMonitor.Proxy
                 LogManager.Info($"OnRequest ANY: {e.HttpClient.Request.RequestUri.Host} {e.HttpClient.Request.RequestUri.AbsolutePath}");
 
                 // Only intercept OpenAI API calls
-                if (!e.HttpClient.Request.RequestUri.Host.Contains("api.openai.com"))
+                if (!IsOpenAI(e.HttpClient.Request.RequestUri.Host))
                     return;
 
                 LogManager.Info($"OnRequest: OPENAI REQUEST DETECTED!");
@@ -257,13 +265,13 @@ namespace TradosAIMonitor.Proxy
             try
             {
                 // Debug: Log all OpenAI requests
-                if (e.HttpClient.Request.RequestUri.Host.Contains("api.openai.com"))
+                if (IsOpenAI(e.HttpClient.Request.RequestUri.Host))
                 {
                     LogManager.Info($"OpenAI Request: {e.HttpClient.Request.RequestUri.AbsolutePath}");
                 }
 
                 // Only process OpenAI API calls
-                if (!e.HttpClient.Request.RequestUri.Host.Contains("api.openai.com"))
+                if (!IsOpenAI(e.HttpClient.Request.RequestUri.Host))
                     return;
 
                 // Only process chat completion endpoints

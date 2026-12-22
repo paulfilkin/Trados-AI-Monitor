@@ -244,7 +244,7 @@ ProxyCleanup/
 **SSL Interception Strategy:**
 ```csharp
 OnBeforeTunnelConnect():
-    if (hostname.Contains("api.openai.com"))
+    if (IsOpenAI(hostname))  // the whole name must match
         e.DecryptSsl = true    // Intercept and decrypt
     else
         e.DecryptSsl = false   // Pass through without decryption
