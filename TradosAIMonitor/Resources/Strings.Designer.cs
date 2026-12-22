@@ -722,6 +722,15 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Port 8888 is already in use by another program. Close it and try again..
+        /// </summary>
+        public static string Main_PortInUseError {
+            get {
+                return ResourceManager.GetString("Main_PortInUseError", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The Windows proxy could not be set, so AI calls would not be recorded..
         /// </summary>
         public static string Main_ProxySetError {

@@ -2,6 +2,8 @@ using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -51,11 +53,7 @@ namespace TradosAIMonitor.Proxy
             // Enable certificate generation and installation
             _proxyServer.CertificateManager.EnsureRootCertificate();
             LogManager.Info($"Creating explicit endpoint on port {Port}");
-            _explicitEndPoint = new ExplicitProxyEndPoint(
-                System.Net.IPAddress.Any,
-                Port,
-                true
-            );
+            _explicitEndPoint = CreateEndPoint(Port);
 
             // Control which domains get SSL decryption - attach BEFORE adding endpoint
             _explicitEndPoint.BeforeTunnelConnectRequest += OnBeforeTunnelConnect;
@@ -63,7 +61,18 @@ namespace TradosAIMonitor.Proxy
             LogManager.Info("Adding endpoint to proxy");
             _proxyServer.AddEndPoint(_explicitEndPoint);
             LogManager.Info("Starting proxy server");
-            _proxyServer.Start();
+            try
+            {
+                // By default the library first removes a Windows proxy that points at this port,
+                // which may belong to the program that is using it
+                _proxyServer.Start(changeSystemProxySettings: false);
+            }
+            catch (Exception ex) when (ex.InnerException is SocketException)
+            {
+                LogManager.Error(ex, $"Port {Port} could not be opened");
+                ShutDownProxyServer(_proxyServer);
+                throw new InvalidOperationException(Strings.Main_PortInUseError, ex);
+            }
             LogManager.Info("Attaching event handlers");
             // Handle requests before sending to server
             _proxyServer.BeforeRequest += OnRequest;
@@ -99,6 +108,14 @@ namespace TradosAIMonitor.Proxy
             LogManager.Info("Proxy settings propagated");
             IsRunning = true;
             LogManager.Info("TradosProxyServer started successfully");
+        }
+
+        /// <summary>
+        /// Listens on this computer only, so that other devices on the network cannot use the proxy.
+        /// </summary>
+        public static ExplicitProxyEndPoint CreateEndPoint(int port)
+        {
+            return new ExplicitProxyEndPoint(IPAddress.Loopback, port, true);
         }
 
         // Controls which HTTPS connections should be decrypted/intercepted.

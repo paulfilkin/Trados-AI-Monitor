@@ -533,6 +533,9 @@ Trados AI Monitorの起動に失敗:
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(セミコロン区切り；変更は再起動時に適用)</value>
   </data>
+  <data name="Main_PortInUseError" xml:space="preserve">
+    <value>ポート 8888 は別のプログラムで既に使用されています。そのプログラムを終了してから、もう一度お試しください。</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>Windows のプロキシを設定できなかったため、AI の呼び出しは記録されません。</value>
   </data>

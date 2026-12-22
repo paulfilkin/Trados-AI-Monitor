@@ -533,6 +533,9 @@ Lorsque vous cliquez sur « Expliquer » pour un appel API, le système utilise 
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(séparés par des points-virgules ; les modifications s'appliquent au redémarrage)</value>
   </data>
+  <data name="Main_PortInUseError" xml:space="preserve">
+    <value>Le port 8888 est déjà utilisé par un autre programme. Fermez ce programme et réessayez.</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>Le proxy Windows n'a pas pu être défini ; les appels d'IA ne seraient donc pas enregistrés.</value>
   </data>

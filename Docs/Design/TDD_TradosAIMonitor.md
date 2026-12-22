@@ -196,7 +196,7 @@ ProxyCleanup/
 
 ### Tests (TradosAIMonitor.Tests.csproj)
 
-`tests/TradosAIMonitor.Tests/` holds the xUnit tests for the watchdog's decisions, the main window's size and position, and recognising a leftover WinHTTP proxy.
+`tests/TradosAIMonitor.Tests/` holds the xUnit tests for the watchdog's decisions, the main window's size and position, recognising a leftover WinHTTP proxy, and the address the proxy listens on.
 
 ---
 
@@ -237,7 +237,9 @@ ProxyCleanup/
 
 **Technology:** Titanium.Web.Proxy v3.2.3
 
-**Port:** 127.0.0.1:8888 (hardcoded)
+**Address:** 127.0.0.1:8888 (hardcoded). The proxy listens on this address only, so other devices on the network cannot connect to it.
+
+**Port already in use:** If another program holds 127.0.0.1:8888, `Start()` shuts the proxy server down and throws, and the window says that the port is in use. The Windows proxy has not been changed at that point. The library is started with `changeSystemProxySettings: false`, because by default it first removes a Windows proxy that points at its own port, and that setting may belong to the other program.
 
 **SSL Interception Strategy:**
 ```csharp

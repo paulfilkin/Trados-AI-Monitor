@@ -532,6 +532,9 @@ Wenn Sie bei einem beliebigen API-Aufruf auf ‚Erklären‘ klicken, verwendet 
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(durch Semikolon getrennt; Änderungen werden beim Neustart übernommen)</value>
   </data>
+  <data name="Main_PortInUseError" xml:space="preserve">
+    <value>Port 8888 wird bereits von einem anderen Programm verwendet. Schließen Sie es und versuchen Sie es erneut.</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>Der Windows-Proxy konnte nicht eingestellt werden. KI-Aufrufe würden daher nicht aufgezeichnet.</value>
   </data>
