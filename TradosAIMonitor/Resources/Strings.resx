@@ -653,6 +653,9 @@ Your proxy settings will be restored when the application closes.</value>
   <data name="Main_ServiceTier" xml:space="preserve">
     <value>Service tier:</value>
   </data>
+  <data name="Export_CachedTokens" xml:space="preserve">
+    <value>Cached Tokens</value>
+  </data>
   <data name="Export_CacheWriteTokens" xml:space="preserve">
     <value>Cache Write Tokens</value>
   </data>

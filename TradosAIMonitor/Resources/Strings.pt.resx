@@ -656,6 +656,9 @@ As suas definições de proxy serão repostas quando a aplicação for fechada.<
   <data name="Main_ServiceTier" xml:space="preserve">
     <value>Nível de serviço:</value>
   </data>
+  <data name="Export_CachedTokens" xml:space="preserve">
+    <value>Tokens em cache</value>
+  </data>
   <data name="Export_CacheWriteTokens" xml:space="preserve">
     <value>Tokens de escrita em cache</value>
   </data>

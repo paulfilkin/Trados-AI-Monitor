@@ -656,6 +656,9 @@ Vos paramètres de proxy seront rétablis à la fermeture de l’application.</v
   <data name="Main_ServiceTier" xml:space="preserve">
     <value>Niveau de service :</value>
   </data>
+  <data name="Export_CachedTokens" xml:space="preserve">
+    <value>Jetons en cache</value>
+  </data>
   <data name="Export_CacheWriteTokens" xml:space="preserve">
     <value>Jetons d'écriture en cache</value>
   </data>

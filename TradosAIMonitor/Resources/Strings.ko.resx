@@ -656,6 +656,9 @@ netsh winhttp reset proxy</value>
   <data name="Main_ServiceTier" xml:space="preserve">
     <value>서비스 등급:</value>
   </data>
+  <data name="Export_CachedTokens" xml:space="preserve">
+    <value>캐시된 토큰</value>
+  </data>
   <data name="Export_CacheWriteTokens" xml:space="preserve">
     <value>캐시 쓰기 토큰</value>
   </data>

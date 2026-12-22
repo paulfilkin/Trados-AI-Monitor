@@ -656,6 +656,9 @@ Su configuración de proxy se restaurará al cerrar la aplicación.</value>
   <data name="Main_ServiceTier" xml:space="preserve">
     <value>Nivel de servicio:</value>
   </data>
+  <data name="Export_CachedTokens" xml:space="preserve">
+    <value>Tokens en caché</value>
+  </data>
   <data name="Export_CacheWriteTokens" xml:space="preserve">
     <value>Tokens de escritura en caché</value>
   </data>

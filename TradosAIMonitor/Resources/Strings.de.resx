@@ -655,6 +655,9 @@ Ihre Proxy-Einstellungen werden wiederhergestellt, wenn die Anwendung geschlosse
   <data name="Main_ServiceTier" xml:space="preserve">
     <value>Dienststufe:</value>
   </data>
+  <data name="Export_CachedTokens" xml:space="preserve">
+    <value>Zwischengespeicherte Token</value>
+  </data>
   <data name="Export_CacheWriteTokens" xml:space="preserve">
     <value>Token für Cache-Schreiben</value>
   </data>
