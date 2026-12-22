@@ -11,6 +11,8 @@ namespace TradosAIMonitor.Tests
         [InlineData("API.OpenAI.com", "openai")]
         [InlineData("api.anthropic.com", "anthropic")]
         [InlineData("api.openai.com.example.net", null)]
+        [InlineData("generativelanguage.googleapis.com", "gemini")]
+        [InlineData("www.googleapis.com", null)]
         [InlineData("platform.anthropic.com", null)]
         [InlineData("notapi.openai.com", null)]
         [InlineData("openai.com", null)]
@@ -29,6 +31,9 @@ namespace TradosAIMonitor.Tests
         [InlineData("anthropic", "/v1/chat/completions", CallFormat.ChatCompletions)]
         [InlineData("anthropic", "/v1/messages/count_tokens", null)]
         [InlineData("anthropic", "/v1/messages/batches", null)]
+        [InlineData("gemini", "/v1beta/openai/chat/completions", CallFormat.GoogleChatCompletions)]
+        [InlineData("gemini", "/v1beta/openai/models", null)]
+        [InlineData("gemini", "/v1beta/models/gemini-3.8-flash:generateContent", null)]
         public void Only_calls_that_use_tokens_are_recorded(string providerId, string path, CallFormat? expected)
         {
             Assert.Equal(expected, Provider.All.Single(provider => provider.Id == providerId).FormatOf(path));
@@ -36,6 +41,7 @@ namespace TradosAIMonitor.Tests
 
         [Theory]
         [InlineData("claude-new", "anthropic")]
+        [InlineData("gemini-new", "gemini")]
         [InlineData("gpt-new", "openai")]
         [InlineData("", "openai")]
         public void A_new_model_gets_its_provider_from_its_name(string model, string expected)

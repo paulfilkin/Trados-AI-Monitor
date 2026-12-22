@@ -45,7 +45,7 @@ namespace TradosAIMonitor.Tests
             var prices = PriceList.Read(List(
                 "\"sample_spec\": {\"litellm_provider\": \"one of the providers\", \"input_cost_per_token\": \"text\"}",
                 Entry("wanted"),
-                Entry("gemini", provider: "gemini"),
+                Entry("grok", provider: "xai"),
                 Entry("pro", mode: "responses"),
                 Entry("openai/other-name"),
                 Entry("ft:gpt-4o"),
@@ -73,6 +73,23 @@ namespace TradosAIMonitor.Tests
 
             Assert.Equal(new[] { ("anthropic", "claude-haiku-5-5"), ("openai", "gpt-4o") }, prices.Select(price => (price.ProviderId, price.ApiModelId)));
             Assert.Equal(DefaultPricing.Find("anthropic", "claude-haiku-5-5")!.AllRates, prices[0].AllRates);
+        }
+
+        [Fact]
+        public void Gemini_models_are_read_without_their_prefix_and_only_while_they_are_served()
+        {
+            const string audio = ", \"input_cost_per_audio_token\": 1e-06";
+            static string Retired(string date) => $", \"deprecation_date\": \"{date}\"";
+
+            var prices = PriceList.Read(List(
+                Entry("gemini/gemini-current", more: audio + Retired("2027-01-03"), provider: "gemini"),
+                Entry("gemini-current", "9e-06", provider: "gemini"),
+                Entry("gemini/gemini-retired", more: Retired("2027-01-02"), provider: "gemini"),
+                Entry("gemini/gemini-speech", more: ", \"output_cost_per_audio_token\": 1e-06", provider: "gemini"),
+                Entry("gemini/lyria", provider: "gemini")), Today);
+
+            var price = Assert.Single(prices);
+            Assert.Equal(("gemini", "gemini-current", 2.5), (price.ProviderId, price.ApiModelId, price.InputPrice));
         }
 
         [Fact]

@@ -9,8 +9,11 @@ namespace TradosAIMonitor.Services
     /// </summary>
     public enum CallFormat
     {
-        /// <summary>OpenAI's chat completions, which other providers also offer.</summary>
+        /// <summary>OpenAI's chat completions, which Anthropic also offers.</summary>
         ChatCompletions,
+
+        /// <summary>Chat completions as Google answers them. The model that answers can differ from the one in the request.</summary>
+        GoogleChatCompletions,
 
         /// <summary>Anthropic's own Messages.</summary>
         Messages
@@ -39,7 +42,11 @@ namespace TradosAIMonitor.Services
             new[] { new CallAddress("/v1/messages", CallFormat.Messages), new CallAddress("/chat/completions", CallFormat.ChatCompletions) },
             "https://platform.claude.com/docs/en/about-claude/pricing");
 
-        public static readonly IReadOnlyList<Provider> All = new[] { OpenAI, Anthropic };
+        public static readonly Provider Gemini = new("gemini", "Google Gemini", "generativelanguage.googleapis.com",
+            new[] { new CallAddress("/openai/chat/completions", CallFormat.GoogleChatCompletions) },
+            "https://aistudio.google.com/docs/pricing");
+
+        public static readonly IReadOnlyList<Provider> All = new[] { OpenAI, Anthropic, Gemini };
 
         /// <summary>
         /// Finds the provider a host belongs to. The whole name must match, because another host's name can contain it.
@@ -62,7 +69,9 @@ namespace TradosAIMonitor.Services
         /// </summary>
         public static Provider ForModelName(string apiModelId)
         {
-            return apiModelId.StartsWith("claude", StringComparison.OrdinalIgnoreCase) ? Anthropic : OpenAI;
+            return apiModelId.StartsWith("claude", StringComparison.OrdinalIgnoreCase) ? Anthropic
+                : apiModelId.StartsWith("gemini", StringComparison.OrdinalIgnoreCase) ? Gemini
+                : OpenAI;
         }
 
         /// <summary>

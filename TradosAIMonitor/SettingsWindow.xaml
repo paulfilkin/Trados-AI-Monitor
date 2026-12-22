@@ -222,7 +222,7 @@
                                             Binding="{Binding Provider}"
                                             SortMemberPath="Row.ProviderName"
                                             ElementStyle="{StaticResource LeftToRightCell}"
-                                            Width="110"/>
+                                            Width="130"/>
                         <DataGridTextColumn Header="{x:Static res:Strings.Prices_CallsColumn}"
                                             Binding="{Binding Calls}"
                                             SortMemberPath="Row.Calls"
