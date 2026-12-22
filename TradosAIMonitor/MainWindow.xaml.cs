@@ -517,21 +517,23 @@ namespace TradosAIMonitor
 
                 // Get settings
                 var settings = _dbManager.GetAppSettings();
+                var provider = Provider.WithId(settings.ExplainProviderId);
+                var account = settings.ExplainAccount;
 
                 // No part of the key goes in the log: users send their logs when they ask for support
-                LogManager.Info($"API key: {(string.IsNullOrWhiteSpace(settings.OpenAIApiKey) ? "not entered" : "entered")}");
+                LogManager.Info($"{provider.Name} API key: {(string.IsNullOrWhiteSpace(account.ApiKey) ? "not entered" : "entered")}");
 
-                if (string.IsNullOrWhiteSpace(settings.OpenAIApiKey))
+                if (string.IsNullOrWhiteSpace(account.ApiKey))
                 {
                     LocalMessageBox.Show(
-                        Strings.Main_ApiKeyRequired,
+                        string.Format(Strings.Main_ApiKeyRequired, provider.Name),
                         Strings.Main_ApiKeyRequiredTitle,
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);
                     return;
                 }
 
-                if (string.IsNullOrWhiteSpace(settings.SelectedModel))
+                if (string.IsNullOrWhiteSpace(account.Model))
                 {
                     LocalMessageBox.Show(
                         Strings.Main_ModelRequired,
@@ -570,8 +572,8 @@ namespace TradosAIMonitor
                     {
                         LogManager.Info("MainWindow: Window loaded, starting API call");
 
-                        // Call OpenAI API
-                        var explainer = new OpenAIExplainer(settings.OpenAIApiKey, settings.SelectedModel, _dbManager);
+                        // Call the AI that the user chose
+                        var explainer = new CallExplainer(provider, account.ApiKey, account.Model, _dbManager);
 
                         var result = await explainer.ExplainTokenUsageAsync(
                             settings.ExplanationPrompt,

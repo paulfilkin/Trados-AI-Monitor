@@ -381,39 +381,58 @@
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.Row="0"
-                                   Text="{x:Static res:Strings.Settings_OpenAIDescription}"
+                                   Text="{x:Static res:Strings.Settings_ExplainDescription}"
                                    TextWrapping="Wrap"
                                    Foreground="#555555"
                                    LineHeight="20"
                                    Margin="0,0,0,16"/>
 
-                        <!-- API Key and Model on same row -->
                         <Grid Grid.Row="1" Margin="0,0,0,16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="190"/>
+                                <ColumnDefinition Width="*" MaxWidth="420"/>
                             </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                            <Label Grid.Column="0"
+                            <Label Grid.Row="0"
+                                   Content="{x:Static res:Strings.Settings_ExplainProvider}"
+                                   Target="{Binding ElementName=ExplainProviderBox}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,0,8"
+                                   Padding="0,0,16,0"/>
+                            <ComboBox Grid.Row="0" Grid.Column="1"
+                                      x:Name="ExplainProviderBox"
+                                      DisplayMemberPath="Name"
+                                      Height="28"
+                                      Padding="6,3"
+                                      Margin="0,0,0,8"
+                                      VerticalContentAlignment="Center"
+                                      SelectionChanged="ExplainProviderBox_SelectionChanged"/>
+
+                            <Label Grid.Row="1"
                                    Content="{x:Static res:Strings.Settings_ApiKey}"
                                    Target="{Binding ElementName=ApiKeyBox}"
                                    VerticalAlignment="Center"
-                                   Padding="0,0,8,0"/>
-                            <PasswordBox Grid.Column="1"
+                                   Margin="0,0,0,8"
+                                   Padding="0,0,16,0"/>
+                            <PasswordBox Grid.Row="1" Grid.Column="1"
                                          x:Name="ApiKeyBox" FlowDirection="LeftToRight"
                                          Height="28"
                                          Padding="6"
-                                         Margin="0,0,16,0"
+                                         Margin="0,0,0,8"
                                          PasswordChanged="ApiKeyBox_PasswordChanged"/>
 
-                            <Label Grid.Column="2"
+                            <Label Grid.Row="2"
                                    Content="{x:Static res:Strings.Settings_Model}"
                                    Target="{Binding ElementName=ModelComboBox}"
                                    VerticalAlignment="Center"
-                                   Padding="0,0,8,0"/>
-                            <ComboBox Grid.Column="3"
+                                   Margin="0,0,0,0"
+                                   Padding="0,0,16,0"/>
+                            <ComboBox Grid.Row="2" Grid.Column="1"
                                       x:Name="ModelComboBox"
                                       Height="28"
                                       Padding="6,3"
@@ -421,14 +440,22 @@
                                       SelectionChanged="ModelComboBox_SelectionChanged"/>
                         </Grid>
 
-                        <StackPanel Grid.Row="2" Margin="0,0,0,8">
-                            <Label Content="{x:Static res:Strings.Settings_PromptTemplate}"
-                                   Target="{Binding ElementName=PromptTemplateBox}"
-                                   Padding="0,0,0,4"/>
-                            <TextBlock TextWrapping="Wrap" Foreground="#555555">
-                                <Run Text="{x:Static res:Strings.Settings_PlaceholderInfo}"/><Run FontFamily="Consolas" FontSize="11" FlowDirection="LeftToRight" xml:space="preserve"> {model}, {promptTokens}, {cachedTokens}, {completionTokens}, {totalTokens} </Run><Run Text="{x:Static res:Strings.Settings_PlaceholderList}"/>
-                            </TextBlock>
-                        </StackPanel>
+                        <DockPanel Grid.Row="2" Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right"
+                                    x:Name="RestorePromptButton"
+                                    Content="{x:Static res:Strings.Settings_RestorePrompt}"
+                                    VerticalAlignment="Bottom"
+                                    Margin="16,0,0,0"
+                                    Click="RestorePrompt_Click"/>
+                            <StackPanel>
+                                <Label Content="{x:Static res:Strings.Settings_PromptTemplate}"
+                                       Target="{Binding ElementName=PromptTemplateBox}"
+                                       Padding="0,0,0,4"/>
+                                <TextBlock TextWrapping="Wrap" Foreground="#555555">
+                                    <Run Text="{x:Static res:Strings.Settings_PlaceholderInfo}"/><Run FontFamily="Consolas" FontSize="11" FlowDirection="LeftToRight" xml:space="preserve"> {model}, {provider}, {promptTokens}, {cachedTokens}, {completionTokens}, {thinkingTokens}, {cost} </Run><Run Text="{x:Static res:Strings.Settings_PlaceholderList}"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </DockPanel>
 
                         <TextBox Grid.Row="3"
                                  x:Name="PromptTemplateBox" FlowDirection="LeftToRight"

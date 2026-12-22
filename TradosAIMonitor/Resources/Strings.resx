@@ -233,7 +233,7 @@ Just use Trados Studio normally - all its calls to the supported AI providers wi
     <value>No Selection</value>
   </data>
   <data name="Main_ApiKeyRequired" xml:space="preserve">
-    <value>Please configure your OpenAI API key in Settings.</value>
+    <value>Please enter your {0} API key in Settings.</value>
   </data>
   <data name="Main_ApiKeyRequiredTitle" xml:space="preserve">
     <value>API Key Required</value>
@@ -313,9 +313,8 @@ Just use Trados Studio normally - all its calls to the supported AI providers wi
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>Copied</value>
   </data>
-  <data name="Settings_OpenAIDescription" xml:space="preserve">
-    <value>Configure OpenAI API settings to enable the 'Explain' feature in Call Details. 
-When you click 'Explain' on any API call, the system uses your configured OpenAI model to generate a detailed breakdown of why token counts are what they are, how costs are calculated, and factors affecting the numbers.</value>
+  <data name="Settings_ExplainDescription" xml:space="preserve">
+    <value>'Explain' in the call details asks an AI to explain the tokens and the cost of a call. Choose the AI here. It is sent the figures of the call and the first 500 characters of its request and its response. It uses your own key, and the provider charges you for each explanation.</value>
   </data>
   <data name="Settings_PlaceholderInfo" xml:space="preserve">
     <value>The prompt template can include placeholders:</value>
@@ -324,7 +323,7 @@ When you click 'Explain' on any API call, the system uses your configured OpenAI
     <value>for dynamic values.</value>
   </data>
   <data name="Settings_ApiKey" xml:space="preserve">
-    <value>OpenAI API Key:</value>
+    <value>API Key:</value>
   </data>
   <data name="Settings_Model" xml:space="preserve">
     <value>Explanation Model:</value>
@@ -456,7 +455,7 @@ netsh winhttp reset proxy</value>
     <value>Exit full screen</value>
   </data>
   <data name="Main_ExplainTooltip" xml:space="preserve">
-    <value>Explain the token usage and the cost of this call, using OpenAI</value>
+    <value>Explain the token usage and the cost of this call, using the AI chosen in Settings</value>
   </data>
   <data name="Main_CopyError" xml:space="preserve">
     <value>The text could not be copied:
@@ -486,27 +485,27 @@ This may take a few moments.</value>
 {0}</value>
   </data>
   <data name="Explanation_ApiError" xml:space="preserve">
-    <value>OpenAI returned an error ({0}):
+    <value>{0} returned an error ({1}):
+
+{2}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>{0} returned no explanation.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>The response from {0} could not be read:
 
 {1}</value>
   </data>
-  <data name="Explanation_Empty" xml:space="preserve">
-    <value>OpenAI returned no explanation.</value>
-  </data>
-  <data name="Explanation_Unreadable" xml:space="preserve">
-    <value>The response from OpenAI could not be read:
-
-{0}</value>
-  </data>
   <data name="Explanation_Timeout" xml:space="preserve">
-    <value>OpenAI did not answer in time:
+    <value>{0} did not answer in time:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Explanation_NetworkError" xml:space="preserve">
-    <value>OpenAI could not be reached:
+    <value>{0} could not be reached:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Export_ExcelFiles" xml:space="preserve">
     <value>Excel files</value>
@@ -680,5 +679,14 @@ Your proxy settings will be restored when the application closes.</value>
   </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Yes</value>
+  </data>
+  <data name="Settings_ExplainProvider" xml:space="preserve">
+    <value>AI Provider:</value>
+  </data>
+  <data name="Settings_RestorePrompt" xml:space="preserve">
+    <value>Restore Default Prompt</value>
+  </data>
+  <data name="Settings_RestorePromptConfirm" xml:space="preserve">
+    <value>Your prompt will be replaced by the default one. Do you want to continue?</value>
   </data>
 </root>

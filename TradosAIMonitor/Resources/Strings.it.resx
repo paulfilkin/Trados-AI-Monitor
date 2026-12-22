@@ -235,7 +235,7 @@ Impossibile avviare il monitoraggio</value>
     <value>Nessuna selezione</value>
   </data>
   <data name="Main_ApiKeyRequired" xml:space="preserve">
-    <value>Configura la tua chiave API OpenAI nelle Impostazioni.</value>
+    <value>Configura la tua chiave API {0} nelle Impostazioni.</value>
   </data>
   <data name="Main_ApiKeyRequiredTitle" xml:space="preserve">
     <value>Chiave API richiesta</value>
@@ -315,9 +315,8 @@ Impossibile avviare il monitoraggio</value>
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>Copiato</value>
   </data>
-  <data name="Settings_OpenAIDescription" xml:space="preserve">
-    <value>Configura le impostazioni dell’API OpenAI per abilitare la funzione "Spiega" nei Dettagli chiamata.
-Quando fai clic su "Spiega" in una chiamata API, il sistema utilizza il modello OpenAI configurato per generare un’analisi dettagliata che spiega perché i conteggi dei token sono quelli che sono, come vengono calcolati i costi e i fattori che influenzano i numeri.</value>
+  <data name="Settings_ExplainDescription" xml:space="preserve">
+    <value>"Spiega" nei dettagli chiamata chiede a un’IA di spiegare i token e il costo di una chiamata. Scegli qui l’IA. Riceve i dati della chiamata e i primi 500 caratteri della richiesta e della risposta. Viene usata la tua chiave, e il fornitore ti addebita ogni spiegazione.</value>
   </data>
   <data name="Settings_PlaceholderInfo" xml:space="preserve">
     <value>Il modello del prompt può includere segnaposto:</value>
@@ -326,7 +325,7 @@ Quando fai clic su "Spiega" in una chiamata API, il sistema utilizza il modello 
     <value>per valori dinamici.</value>
   </data>
   <data name="Settings_ApiKey" xml:space="preserve">
-    <value>Chiave API OpenAI:</value>
+    <value>Chiave API:</value>
   </data>
   <data name="Settings_Model" xml:space="preserve">
     <value>Modello di spiegazione:</value>
@@ -459,7 +458,7 @@ netsh winhttp reset proxy</value>
     <value>Esci da schermo intero</value>
   </data>
   <data name="Main_ExplainTooltip" xml:space="preserve">
-    <value>Spiega l’utilizzo dei token e il costo di questa chiamata con OpenAI</value>
+    <value>Spiega l’utilizzo dei token e il costo di questa chiamata con l’IA scelta nelle Impostazioni</value>
   </data>
   <data name="Main_CopyError" xml:space="preserve">
     <value>Impossibile copiare il testo:
@@ -489,27 +488,27 @@ L’operazione può richiedere qualche istante.</value>
 {0}</value>
   </data>
   <data name="Explanation_ApiError" xml:space="preserve">
-    <value>OpenAI ha restituito un errore ({0}):
+    <value>{0} ha restituito un errore ({1}):
+
+{2}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>{0} non ha restituito alcuna spiegazione.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>Impossibile leggere la risposta di {0}:
 
 {1}</value>
   </data>
-  <data name="Explanation_Empty" xml:space="preserve">
-    <value>OpenAI non ha restituito alcuna spiegazione.</value>
-  </data>
-  <data name="Explanation_Unreadable" xml:space="preserve">
-    <value>Impossibile leggere la risposta di OpenAI:
-
-{0}</value>
-  </data>
   <data name="Explanation_Timeout" xml:space="preserve">
-    <value>OpenAI non ha risposto in tempo:
+    <value>{0} non ha risposto in tempo:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Explanation_NetworkError" xml:space="preserve">
-    <value>Impossibile raggiungere OpenAI:
+    <value>Impossibile raggiungere {0}:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Export_ExcelFiles" xml:space="preserve">
     <value>File Excel</value>
@@ -683,5 +682,14 @@ Le impostazioni del proxy verranno ripristinate alla chiusura dell’applicazion
   </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Sì</value>
+  </data>
+  <data name="Settings_ExplainProvider" xml:space="preserve">
+    <value>Fornitore di IA:</value>
+  </data>
+  <data name="Settings_RestorePrompt" xml:space="preserve">
+    <value>Ripristina prompt predefinito</value>
+  </data>
+  <data name="Settings_RestorePromptConfirm" xml:space="preserve">
+    <value>Il tuo prompt verrà sostituito da quello predefinito. Vuoi continuare?</value>
   </data>
 </root>

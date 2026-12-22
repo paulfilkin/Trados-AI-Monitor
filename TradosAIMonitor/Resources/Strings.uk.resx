@@ -235,7 +235,7 @@
     <value>Не вибрано</value>
   </data>
   <data name="Main_ApiKeyRequired" xml:space="preserve">
-    <value>Налаштуйте свій ключ OpenAI API у налаштуваннях.</value>
+    <value>Налаштуйте свій ключ {0} API у налаштуваннях.</value>
   </data>
   <data name="Main_ApiKeyRequiredTitle" xml:space="preserve">
     <value>Потрібен ключ API</value>
@@ -315,9 +315,8 @@
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>Скопійовано</value>
   </data>
-  <data name="Settings_OpenAIDescription" xml:space="preserve">
-    <value>Налаштуйте параметри OpenAI API, щоб увімкнути функцію «Пояснити» у деталях виклику.
-Коли ви натискаєте «Пояснити» для будь-якого виклику API, система використовує налаштовану модель OpenAI, щоб створити детальний аналіз, який пояснює, чому кількість токенів є такою, як вона є, як розраховуються витрати та які чинники впливають на ці показники.</value>
+  <data name="Settings_ExplainDescription" xml:space="preserve">
+    <value>«Пояснити» в деталях виклику просить ШІ пояснити токени та вартість виклику. Виберіть ШІ тут. Йому надсилаються показники виклику та перші 500 символів запиту й відповіді. Використовується ваш власний ключ, і постачальник стягує з вас плату за кожне пояснення.</value>
   </data>
   <data name="Settings_PlaceholderInfo" xml:space="preserve">
     <value>Шаблон підказки може містити заповнювачі:</value>
@@ -326,7 +325,7 @@
     <value>для динамічних значень.</value>
   </data>
   <data name="Settings_ApiKey" xml:space="preserve">
-    <value>Ключ OpenAI API:</value>
+    <value>Ключ API:</value>
   </data>
   <data name="Settings_Model" xml:space="preserve">
     <value>Модель пояснення:</value>
@@ -459,7 +458,7 @@ netsh winhttp reset proxy</value>
     <value>Вийти з повноекранного режиму</value>
   </data>
   <data name="Main_ExplainTooltip" xml:space="preserve">
-    <value>Пояснити використання токенів і вартість цього виклику за допомогою OpenAI</value>
+    <value>Пояснити використання токенів і вартість цього виклику за допомогою ШІ, вибраного в налаштуваннях</value>
   </data>
   <data name="Main_CopyError" xml:space="preserve">
     <value>Не вдалося скопіювати текст:
@@ -489,27 +488,27 @@ netsh winhttp reset proxy</value>
 {0}</value>
   </data>
   <data name="Explanation_ApiError" xml:space="preserve">
-    <value>OpenAI повернув помилку ({0}):
+    <value>{0} повернув помилку ({1}):
+
+{2}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>{0} не повернув пояснення.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>Не вдалося прочитати відповідь {0}:
 
 {1}</value>
   </data>
-  <data name="Explanation_Empty" xml:space="preserve">
-    <value>OpenAI не повернув пояснення.</value>
-  </data>
-  <data name="Explanation_Unreadable" xml:space="preserve">
-    <value>Не вдалося прочитати відповідь OpenAI:
-
-{0}</value>
-  </data>
   <data name="Explanation_Timeout" xml:space="preserve">
-    <value>OpenAI не відповів вчасно:
+    <value>{0} не відповів вчасно:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Explanation_NetworkError" xml:space="preserve">
-    <value>Не вдалося зв’язатися з OpenAI:
+    <value>Не вдалося зв’язатися з {0}:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Export_ExcelFiles" xml:space="preserve">
     <value>Файли Excel</value>
@@ -683,5 +682,14 @@ netsh winhttp reset proxy</value>
   </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Так</value>
+  </data>
+  <data name="Settings_ExplainProvider" xml:space="preserve">
+    <value>Постачальник ШІ:</value>
+  </data>
+  <data name="Settings_RestorePrompt" xml:space="preserve">
+    <value>Відновити стандартну підказку</value>
+  </data>
+  <data name="Settings_RestorePromptConfirm" xml:space="preserve">
+    <value>Вашу підказку буде замінено стандартною. Продовжити?</value>
   </data>
 </root>

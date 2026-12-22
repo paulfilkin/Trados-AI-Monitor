@@ -233,7 +233,7 @@ Verwenden Sie Trados Studio wie gewohnt – alle seine Aufrufe an die unterstüt
     <value>Keine Auswahl</value>
   </data>
   <data name="Main_ApiKeyRequired" xml:space="preserve">
-    <value>Bitte konfigurieren Sie Ihren OpenAI API-Schlüssel in den Einstellungen.</value>
+    <value>Bitte konfigurieren Sie Ihren {0} API-Schlüssel in den Einstellungen.</value>
   </data>
   <data name="Main_ApiKeyRequiredTitle" xml:space="preserve">
     <value>API-Schlüssel erforderlich</value>
@@ -314,9 +314,8 @@ Verfolgen Sie den Token-Verbrauch, überwachen Sie die Kosten und optimieren Sie
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>Kopiert</value>
   </data>
-  <data name="Settings_OpenAIDescription" xml:space="preserve">
-    <value>Konfigurieren Sie die OpenAI API-Einstellungen, um die Funktion ‚Erklären‘ in den Aufrufdetails zu aktivieren.
-Wenn Sie bei einem beliebigen API-Aufruf auf ‚Erklären‘ klicken, verwendet das System Ihr konfiguriertes OpenAI-Modell, um eine detaillierte Analyse zu erstellen, die erklärt, warum die Token-Anzahl so ist, wie sie ist, wie die Kosten berechnet werden und welche Faktoren die Zahlen beeinflussen.</value>
+  <data name="Settings_ExplainDescription" xml:space="preserve">
+    <value>‚Erklären‘ in den Aufrufdetails lässt eine KI die Token und die Kosten eines Aufrufs erklären. Wählen Sie die KI hier aus. Sie erhält die Zahlen des Aufrufs und die ersten 500 Zeichen der Anfrage und der Antwort. Verwendet wird Ihr eigener Schlüssel, und der Anbieter berechnet Ihnen jede Erklärung.</value>
   </data>
   <data name="Settings_PlaceholderInfo" xml:space="preserve">
     <value>Die Prompt-Vorlage kann Platzhalter enthalten:</value>
@@ -325,7 +324,7 @@ Wenn Sie bei einem beliebigen API-Aufruf auf ‚Erklären‘ klicken, verwendet 
     <value>für dynamische Werte.</value>
   </data>
   <data name="Settings_ApiKey" xml:space="preserve">
-    <value>OpenAI API-Schlüssel:</value>
+    <value>API-Schlüssel:</value>
   </data>
   <data name="Settings_Model" xml:space="preserve">
     <value>Erklärungsmodell:</value>
@@ -458,7 +457,7 @@ netsh winhttp reset proxy</value>
     <value>Vollbild beenden</value>
   </data>
   <data name="Main_ExplainTooltip" xml:space="preserve">
-    <value>Token-Nutzung und Kosten dieses Aufrufs mit OpenAI erklären</value>
+    <value>Token-Nutzung und Kosten dieses Aufrufs mit der in den Einstellungen gewählten KI erklären</value>
   </data>
   <data name="Main_CopyError" xml:space="preserve">
     <value>Der Text konnte nicht kopiert werden:
@@ -488,27 +487,27 @@ Dies kann einen Moment dauern.</value>
 {0}</value>
   </data>
   <data name="Explanation_ApiError" xml:space="preserve">
-    <value>OpenAI hat einen Fehler zurückgegeben ({0}):
+    <value>{0} hat einen Fehler zurückgegeben ({1}):
+
+{2}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>{0} hat keine Erklärung zurückgegeben.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>Die Antwort von {0} konnte nicht gelesen werden:
 
 {1}</value>
   </data>
-  <data name="Explanation_Empty" xml:space="preserve">
-    <value>OpenAI hat keine Erklärung zurückgegeben.</value>
-  </data>
-  <data name="Explanation_Unreadable" xml:space="preserve">
-    <value>Die Antwort von OpenAI konnte nicht gelesen werden:
-
-{0}</value>
-  </data>
   <data name="Explanation_Timeout" xml:space="preserve">
-    <value>OpenAI hat nicht rechtzeitig geantwortet:
+    <value>{0} hat nicht rechtzeitig geantwortet:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Explanation_NetworkError" xml:space="preserve">
-    <value>OpenAI ist nicht erreichbar:
+    <value>{0} ist nicht erreichbar:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Export_ExcelFiles" xml:space="preserve">
     <value>Excel-Dateien</value>
@@ -682,5 +681,14 @@ Ihre Proxy-Einstellungen werden wiederhergestellt, wenn die Anwendung geschlosse
   </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Ja</value>
+  </data>
+  <data name="Settings_ExplainProvider" xml:space="preserve">
+    <value>KI-Anbieter:</value>
+  </data>
+  <data name="Settings_RestorePrompt" xml:space="preserve">
+    <value>Standard-Prompt wiederherstellen</value>
+  </data>
+  <data name="Settings_RestorePromptConfirm" xml:space="preserve">
+    <value>Ihr Prompt wird durch den Standard-Prompt ersetzt. Möchten Sie fortfahren?</value>
   </data>
 </root>

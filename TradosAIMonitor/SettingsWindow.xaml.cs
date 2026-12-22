@@ -100,31 +100,9 @@ namespace TradosAIMonitor
 
             _appSettings = _dbManager.GetAppSettings();
 
-            // Set API key in PasswordBox (trim whitespace)
-            ApiKeyBox.Password = _appSettings.OpenAIApiKey?.Trim() ?? "";
-
-            // Populate model dropdown from the prices. Explain calls OpenAI, so only its models can be used
-            ModelComboBox.Items.Clear();
-            var models = _prices.Own.Concat(_prices.Listed)
-                .Where(price => price.ProviderId == Provider.OpenAI.Id)
-                .Select(price => price.ApiModelId)
-                .Distinct()
-                .OrderBy(model => model, StringComparer.Ordinal);
-            foreach (var model in models)
-            {
-                ModelComboBox.Items.Add(model);
-            }
-
-            // Select current model
-            if (!string.IsNullOrEmpty(_appSettings.SelectedModel) &&
-                ModelComboBox.Items.Contains(_appSettings.SelectedModel))
-            {
-                ModelComboBox.SelectedItem = _appSettings.SelectedModel;
-            }
-            else if (ModelComboBox.Items.Count > 0)
-            {
-                ModelComboBox.SelectedIndex = 0;
-            }
+            ExplainProviderBox.ItemsSource = Provider.All;
+            ExplainProviderBox.SelectedItem = Provider.WithId(_appSettings.ExplainProviderId);
+            ShowExplainAccount();
 
             // Set prompt template
             PromptTemplateBox.Text = _appSettings.ExplanationPrompt ?? "";
@@ -135,18 +113,65 @@ namespace TradosAIMonitor
             _isLoading = false;
         }
 
+        /// <summary>
+        /// Shows the key and the model of the provider that explains.
+        /// </summary>
+        private void ShowExplainAccount()
+        {
+            var provider = Provider.WithId(_appSettings.ExplainProviderId);
+            var account = _appSettings.ExplainAccount;
+
+            // Set API key in PasswordBox (trim whitespace)
+            ApiKeyBox.Password = account.ApiKey.Trim();
+
+            // Populate model dropdown from the prices of the provider. The user's model stays in it without a price
+            var current = account.Model.Length > 0 ? account.Model : provider.ExplainModel;
+            ModelComboBox.ItemsSource = _prices.Own.Concat(_prices.Listed)
+                .Where(price => price.ProviderId == provider.Id)
+                .Select(price => price.ApiModelId)
+                .Append(current)
+                .Distinct()
+                .OrderBy(model => model, StringComparer.Ordinal)
+                .ToList();
+            ModelComboBox.SelectedItem = current;
+        }
+
         private void SaveAppSettings()
         {
             if (_isLoading) return;
 
-            _appSettings.OpenAIApiKey = ApiKeyBox.Password?.Trim() ?? "";
-            _appSettings.SelectedModel = ModelComboBox.SelectedItem?.ToString() ?? "";
+            _appSettings.ExplainAccount = new ExplainAccount(ApiKeyBox.Password?.Trim() ?? "", ModelComboBox.SelectedItem?.ToString() ?? "");
             _appSettings.ExplanationPrompt = PromptTemplateBox.Text;
             _appSettings.ProxyBypassList = ProxyBypassBox.Text?.Trim() ?? DatabaseManager.DefaultProxyBypassList;
 
             // No part of the key goes in the log: users send their logs when they ask for support
-            LogManager.Info($"Saving settings. API key: {(_appSettings.OpenAIApiKey.Length == 0 ? "not entered" : "entered")}");
+            LogManager.Info($"Saving settings. API key: {(_appSettings.ExplainAccount.ApiKey.Length == 0 ? "not entered" : "entered")}");
             _dbManager.SaveAppSettings(_appSettings);
+        }
+
+        private void ExplainProviderBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isLoading) return;
+
+            // The key and the model on the page still belong to the provider chosen before, and are saved already
+            _isLoading = true;
+            _appSettings.ExplainProviderId = ((Provider)ExplainProviderBox.SelectedItem).Id;
+            ShowExplainAccount();
+            _isLoading = false;
+
+            SaveAppSettings();
+        }
+
+        private void RestorePrompt_Click(object sender, RoutedEventArgs e)
+        {
+            var answer = LocalMessageBox.Show(
+                Strings.Settings_RestorePromptConfirm,
+                Strings.Settings_RestorePrompt,
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (answer == MessageBoxResult.Yes)
+                PromptTemplateBox.Text = ExplainPrompt.Default;
         }
 
         private void ApiKeyBox_PasswordChanged(object sender, RoutedEventArgs e)

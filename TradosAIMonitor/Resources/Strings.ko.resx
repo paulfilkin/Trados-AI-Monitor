@@ -235,7 +235,7 @@ Trados AI Monitor 시작 실패:
     <value>선택 없음</value>
   </data>
   <data name="Main_ApiKeyRequired" xml:space="preserve">
-    <value>설정에서 OpenAI API 키를 구성하세요.</value>
+    <value>설정에서 {0} API 키를 구성하세요.</value>
   </data>
   <data name="Main_ApiKeyRequiredTitle" xml:space="preserve">
     <value>API 키 필요</value>
@@ -315,9 +315,8 @@ Trados AI Monitor 시작 실패:
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>복사됨</value>
   </data>
-  <data name="Settings_OpenAIDescription" xml:space="preserve">
-    <value>OpenAI API 설정을 구성하여 호출 세부 정보에서 '설명' 기능을 활성화합니다.
-API 호출에서 '설명'을 클릭하면 시스템이 구성된 OpenAI 모델을 사용하여 토큰 수가 왜 그런지, 비용이 어떻게 계산되는지, 수치에 영향을 주는 요인들을 자세히 분석한 내용을 생성합니다.</value>
+  <data name="Settings_ExplainDescription" xml:space="preserve">
+    <value>호출 세부 정보의 '설명'은 호출의 토큰과 비용에 대한 설명을 AI에 요청합니다. 여기에서 AI를 선택하세요. 호출의 수치와 요청 및 응답의 처음 500자가 전송됩니다. 사용자 본인의 키가 사용되며, 설명할 때마다 제공업체가 요금을 청구합니다.</value>
   </data>
   <data name="Settings_PlaceholderInfo" xml:space="preserve">
     <value>프롬프트 템플릿에는 자리 표시자를 포함할 수 있습니다:</value>
@@ -326,7 +325,7 @@ API 호출에서 '설명'을 클릭하면 시스템이 구성된 OpenAI 모델�
     <value>동적 값용.</value>
   </data>
   <data name="Settings_ApiKey" xml:space="preserve">
-    <value>OpenAI API 키:</value>
+    <value>API 키:</value>
   </data>
   <data name="Settings_Model" xml:space="preserve">
     <value>설명 모델:</value>
@@ -459,7 +458,7 @@ netsh winhttp reset proxy</value>
     <value>전체 화면 종료</value>
   </data>
   <data name="Main_ExplainTooltip" xml:space="preserve">
-    <value>OpenAI를 사용하여 이 호출의 토큰 사용량과 비용을 설명합니다</value>
+    <value>설정에서 선택한 AI를 사용하여 이 호출의 토큰 사용량과 비용을 설명합니다</value>
   </data>
   <data name="Main_CopyError" xml:space="preserve">
     <value>텍스트를 복사하지 못했습니다:
@@ -489,27 +488,27 @@ netsh winhttp reset proxy</value>
 {0}</value>
   </data>
   <data name="Explanation_ApiError" xml:space="preserve">
-    <value>OpenAI에서 오류를 반환했습니다({0}):
+    <value>{0}에서 오류를 반환했습니다({1}):
+
+{2}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>{0}에서 설명을 반환하지 않았습니다.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>{0}의 응답을 읽을 수 없습니다:
 
 {1}</value>
   </data>
-  <data name="Explanation_Empty" xml:space="preserve">
-    <value>OpenAI에서 설명을 반환하지 않았습니다.</value>
-  </data>
-  <data name="Explanation_Unreadable" xml:space="preserve">
-    <value>OpenAI의 응답을 읽을 수 없습니다:
-
-{0}</value>
-  </data>
   <data name="Explanation_Timeout" xml:space="preserve">
-    <value>OpenAI가 제시간에 응답하지 않았습니다:
+    <value>{0}이(가) 제시간에 응답하지 않았습니다:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Explanation_NetworkError" xml:space="preserve">
-    <value>OpenAI에 연결할 수 없습니다:
+    <value>{0}에 연결할 수 없습니다:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Export_ExcelFiles" xml:space="preserve">
     <value>Excel 파일</value>
@@ -683,5 +682,14 @@ netsh winhttp reset proxy</value>
   </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>예</value>
+  </data>
+  <data name="Settings_ExplainProvider" xml:space="preserve">
+    <value>AI 제공업체:</value>
+  </data>
+  <data name="Settings_RestorePrompt" xml:space="preserve">
+    <value>기본 프롬프트 복원</value>
+  </data>
+  <data name="Settings_RestorePromptConfirm" xml:space="preserve">
+    <value>현재 프롬프트가 기본 프롬프트로 바뀝니다. 계속하시겠습니까?</value>
   </data>
 </root>
