@@ -530,6 +530,9 @@ When you click 'Explain' on any API call, the system uses your configured OpenAI
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(semicolon-separated; changes apply on restart)</value>
   </data>
+  <data name="Main_PortInUseError" xml:space="preserve">
+    <value>Port 8888 is already in use by another program. Close it and try again.</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>The Windows proxy could not be set, so AI calls would not be recorded.</value>
   </data>

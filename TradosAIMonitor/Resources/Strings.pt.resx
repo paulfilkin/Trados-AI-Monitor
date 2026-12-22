@@ -533,6 +533,9 @@ Ao clicar em "Explicar" numa chamada API, o sistema utiliza o modelo OpenAI conf
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(separados por ponto e vírgula; alterações aplicam-se ao reiniciar)</value>
   </data>
+  <data name="Main_PortInUseError" xml:space="preserve">
+    <value>A porta 8888 já está a ser utilizada por outro programa. Feche-o e tente novamente.</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>Não foi possível definir o proxy do Windows, pelo que as chamadas de IA não seriam registadas.</value>
   </data>

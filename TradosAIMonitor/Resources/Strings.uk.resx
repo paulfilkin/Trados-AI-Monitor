@@ -533,6 +533,9 @@
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(розділені крапкою з комою; зміни застосовуються після перезапуску)</value>
   </data>
+  <data name="Main_PortInUseError" xml:space="preserve">
+    <value>Порт 8888 уже використовується іншою програмою. Закрийте її та спробуйте ще раз.</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>Не вдалося встановити проксі Windows, тому виклики ШІ не записуватимуться.</value>
   </data>

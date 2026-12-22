@@ -533,6 +533,9 @@
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(以分号分隔；更改在重启后生效)</value>
   </data>
+  <data name="Main_PortInUseError" xml:space="preserve">
+    <value>端口 8888 已被其他程序占用。请关闭该程序，然后重试。</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>无法设置 Windows 代理，因此不会记录 AI 调用。</value>
   </data>

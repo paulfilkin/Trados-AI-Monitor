@@ -533,6 +533,9 @@ Quando fai clic su "Spiega" in una chiamata API, il sistema utilizza il modello 
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(separati da punto e virgola; le modifiche si applicano al riavvio)</value>
   </data>
+  <data name="Main_PortInUseError" xml:space="preserve">
+    <value>La porta 8888 è già utilizzata da un altro programma. Chiudilo e riprova.</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>Impossibile impostare il proxy di Windows, quindi le chiamate IA non verrebbero registrate.</value>
   </data>

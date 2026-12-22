@@ -533,6 +533,9 @@
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(מופרדים בנקודה-פסיק; השינויים ייכנסו לתוקף בהפעלה מחדש)</value>
   </data>
+  <data name="Main_PortInUseError" xml:space="preserve">
+    <value>פורט 8888 כבר נמצא בשימוש על ידי תוכנה אחרת. יש לסגור אותה ולנסות שוב.</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>לא ניתן היה להגדיר את הפרוקסי של Windows, ולכן קריאות AI לא יתועדו.</value>
   </data>

@@ -533,6 +533,9 @@ Cuando haga clic en "Explicar" en cualquier llamada API, el sistema usará el mo
   <data name="Settings_ProxyBypassHint" xml:space="preserve">
     <value>(separados por punto y coma; los cambios se aplican al reiniciar)</value>
   </data>
+  <data name="Main_PortInUseError" xml:space="preserve">
+    <value>Otro programa ya está usando el puerto 8888. Ciérrelo e inténtelo de nuevo.</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>No se pudo configurar el proxy de Windows, por lo que las llamadas de IA no se registrarían.</value>
   </data>
