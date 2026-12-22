@@ -625,6 +625,8 @@ OnBeforeTunnelConnect:
 - Error - Exceptions
 - Fatal - Critical startup failures
 
+**What stays out of the log:** No text from a request, a response, an explanation or a reference is written, because users send their logs when they ask for support.
+
 **API key:** The log says only whether a key is entered. No part of the key and not its length is written, because users send their logs when they ask for support.
 
 **Layout:**
