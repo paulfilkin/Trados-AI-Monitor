@@ -65,7 +65,9 @@ namespace TradosAIMonitor.Data
                     Provider TEXT NOT NULL DEFAULT 'openai',
                     CacheWriteTokens INTEGER NOT NULL DEFAULT 0,
                     ServiceTier TEXT,
-                    IsExplanation INTEGER NOT NULL DEFAULT 0
+                    IsExplanation INTEGER NOT NULL DEFAULT 0,
+                    IsRefused INTEGER NOT NULL DEFAULT 0,
+                    StatusCode INTEGER
                 );
 
                 CREATE INDEX IF NOT EXISTS idx_timestamp ON ApiCalls(Timestamp);
@@ -197,6 +199,23 @@ namespace TradosAIMonitor.Data
                 LogManager.Info("Database migrated: Added IsExplanation column to ApiCalls");
             }
 
+            // Check if IsRefused column exists in ApiCalls
+            checkCallsCommand.CommandText = "SELECT COUNT(*) FROM pragma_table_info('ApiCalls') WHERE name = 'IsRefused'";
+
+            if ((long)checkCallsCommand.ExecuteScalar()! == 0)
+            {
+                // One transaction, or a failure in between would leave the refused calls unmarked for good
+                using var transaction = connection.BeginTransaction();
+                var alterCommand = connection.CreateCommand();
+                alterCommand.CommandText = @"
+                    ALTER TABLE ApiCalls ADD COLUMN IsRefused INTEGER NOT NULL DEFAULT 0;
+                    ALTER TABLE ApiCalls ADD COLUMN StatusCode INTEGER;";
+                alterCommand.ExecuteNonQuery();
+                int refused = MarkRefusedCalls(connection);
+                transaction.Commit();
+                LogManager.Info($"Database migrated: Added IsRefused and StatusCode columns to ApiCalls, and marked {refused} calls as refused");
+            }
+
             // Check which columns exist in AppSettings
             var checkSettingsCommand = connection.CreateCommand();
             checkSettingsCommand.CommandText = "PRAGMA table_info(AppSettings)";
@@ -255,6 +274,37 @@ namespace TradosAIMonitor.Data
 
             MoveOldPrices(connection);
             MoveOpenAIAccount(connection);
+        }
+
+        /// <summary>
+        /// Earlier versions stored a refused call as one that used nothing. This finds them by the error in the response, and returns how many there were.
+        /// </summary>
+        private static int MarkRefusedCalls(SqliteConnection connection)
+        {
+            var refused = new List<(long Id, int? StatusCode)>();
+            var readCommand = connection.CreateCommand();
+            readCommand.CommandText = "SELECT Id, FullResponse FROM ApiCalls WHERE PromptTokens + CompletionTokens + TotalTokens = 0 AND FullResponse IS NOT NULL";
+            using (var reader = readCommand.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    var response = reader.GetString(1);
+                    // Only Google's errors name the status, so the others stay without it
+                    if (Refusal.IsError(response))
+                        refused.Add((reader.GetInt64(0), Refusal.StatusIn(response)));
+                }
+            }
+
+            foreach (var (id, statusCode) in refused)
+            {
+                var updateCommand = connection.CreateCommand();
+                updateCommand.CommandText = "UPDATE ApiCalls SET IsRefused = 1, StatusCode = @status WHERE Id = @id";
+                updateCommand.Parameters.AddWithValue("@id", id);
+                updateCommand.Parameters.AddWithValue("@status", (object?)statusCode ?? DBNull.Value);
+                updateCommand.ExecuteNonQuery();
+            }
+
+            return refused.Count;
         }
 
         /// <summary>
@@ -633,7 +683,7 @@ namespace TradosAIMonitor.Data
         }
 
         /// <summary>
-        /// The models the user has called, with the number of calls to each.
+        /// The models the user has called, with the number of calls to each. Refused calls are left out, because they need no price.
         /// </summary>
         public List<CalledModel> GetCalledModels()
         {
@@ -643,7 +693,7 @@ namespace TradosAIMonitor.Data
             connection.Open();
 
             var command = connection.CreateCommand();
-            command.CommandText = "SELECT Provider, Model, COUNT(*) FROM ApiCalls GROUP BY Provider, Model";
+            command.CommandText = "SELECT Provider, Model, COUNT(*) FROM ApiCalls WHERE IsRefused = 0 GROUP BY Provider, Model";
 
             using var reader = command.ExecuteReader();
             while (reader.Read())
@@ -661,10 +711,10 @@ namespace TradosAIMonitor.Data
             command.CommandText = @"
                 INSERT INTO ApiCalls (Timestamp, Provider, Model, PromptTokens, CachedTokens, CompletionTokens, 
                                      TotalTokens, Cost, PriceMissing, RequestSummary, FullRequest, FullResponse, Reference1, Reference2,
-                                     CacheWriteTokens, ServiceTier, IsExplanation)
+                                     CacheWriteTokens, ServiceTier, IsExplanation, IsRefused, StatusCode)
                 VALUES (@timestamp, @provider, @model, @promptTokens, @cachedTokens, @completionTokens, 
                        @totalTokens, @cost, @priceMissing, @summary, @request, @response, @ref1, @ref2,
-                       @cacheWriteTokens, @serviceTier, @isExplanation);
+                       @cacheWriteTokens, @serviceTier, @isExplanation, @isRefused, @statusCode);
                 SELECT last_insert_rowid();
             ";
 
@@ -685,6 +735,8 @@ namespace TradosAIMonitor.Data
             command.Parameters.AddWithValue("@cacheWriteTokens", data.CacheWriteTokens);
             command.Parameters.AddWithValue("@serviceTier", (object?)data.ServiceTier ?? DBNull.Value);
             command.Parameters.AddWithValue("@isExplanation", data.IsExplanation ? 1 : 0);
+            command.Parameters.AddWithValue("@isRefused", data.IsRefused ? 1 : 0);
+            command.Parameters.AddWithValue("@statusCode", (object?)data.StatusCode ?? DBNull.Value);
 
             var newId = (long?)command.ExecuteScalar();
             if (newId.HasValue)
@@ -706,7 +758,7 @@ namespace TradosAIMonitor.Data
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier, IsExplanation
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier, IsExplanation, IsRefused, StatusCode
                 FROM (SELECT * FROM ApiCalls ORDER BY Timestamp DESC, Id DESC LIMIT @limit)
                 ORDER BY Timestamp ASC, Id ASC
             ";
@@ -731,7 +783,9 @@ namespace TradosAIMonitor.Data
                     ProviderId = reader.GetString(12),
                     CacheWriteTokens = reader.GetInt32(13),
                     ServiceTier = reader.IsDBNull(14) ? null : reader.GetString(14),
-                    IsExplanation = reader.GetInt32(15) == 1
+                    IsExplanation = reader.GetInt32(15) == 1,
+                    IsRefused = reader.GetInt32(16) == 1,
+                    StatusCode = reader.IsDBNull(17) ? null : reader.GetInt32(17)
                 });
             }
 
@@ -745,7 +799,7 @@ namespace TradosAIMonitor.Data
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier, IsExplanation
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier, IsExplanation, IsRefused, StatusCode
                 FROM ApiCalls
                 WHERE Id = @id
             ";
@@ -772,7 +826,9 @@ namespace TradosAIMonitor.Data
                     ProviderId = reader.GetString(14),
                     CacheWriteTokens = reader.GetInt32(15),
                     ServiceTier = reader.IsDBNull(16) ? null : reader.GetString(16),
-                    IsExplanation = reader.GetInt32(17) == 1
+                    IsExplanation = reader.GetInt32(17) == 1,
+                    IsRefused = reader.GetInt32(18) == 1,
+                    StatusCode = reader.IsDBNull(19) ? null : reader.GetInt32(19)
                 };
             }
 
@@ -788,7 +844,7 @@ namespace TradosAIMonitor.Data
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier, IsExplanation
+                SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, FullRequest, FullResponse, Reference1, Reference2, PriceMissing, Provider, CacheWriteTokens, ServiceTier, IsExplanation, IsRefused, StatusCode
                 FROM ApiCalls
                 ORDER BY Timestamp ASC
             ";
@@ -814,7 +870,9 @@ namespace TradosAIMonitor.Data
                     ProviderId = reader.GetString(14),
                     CacheWriteTokens = reader.GetInt32(15),
                     ServiceTier = reader.IsDBNull(16) ? null : reader.GetString(16),
-                    IsExplanation = reader.GetInt32(17) == 1
+                    IsExplanation = reader.GetInt32(17) == 1,
+                    IsRefused = reader.GetInt32(18) == 1,
+                    StatusCode = reader.IsDBNull(19) ? null : reader.GetInt32(19)
                 };
 
                 calls.Add(call);
@@ -876,14 +934,14 @@ namespace TradosAIMonitor.Data
         /// <summary>
         /// The total cost leaves out the calls with no price.
         /// </summary>
-        public (int TotalCalls, int TotalTokens, double TotalCost, int CallsWithoutPrice) GetStatistics()
+        public (int TotalCalls, int TotalTokens, double TotalCost, int CallsWithoutPrice, int RefusedCalls) GetStatistics()
         {
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
             var command = connection.CreateCommand();
             command.CommandText = @"
-                SELECT COUNT(*), SUM(TotalTokens), SUM(Cost), SUM(PriceMissing)
+                SELECT COUNT(*), SUM(TotalTokens), SUM(Cost), SUM(PriceMissing), SUM(IsRefused)
                 FROM ApiCalls
             ";
 
@@ -894,11 +952,12 @@ namespace TradosAIMonitor.Data
                     reader.IsDBNull(0) ? 0 : reader.GetInt32(0),
                     reader.IsDBNull(1) ? 0 : reader.GetInt32(1),
                     reader.IsDBNull(2) ? 0.0 : reader.GetDouble(2),
-                    reader.IsDBNull(3) ? 0 : reader.GetInt32(3)
+                    reader.IsDBNull(3) ? 0 : reader.GetInt32(3),
+                    reader.IsDBNull(4) ? 0 : reader.GetInt32(4)
                 );
             }
 
-            return (0, 0, 0.0, 0);
+            return (0, 0, 0.0, 0, 0);
         }
 
         /// <summary>
@@ -1060,6 +1119,26 @@ namespace TradosAIMonitor.Data
         /// Null when the model had no price, so the cost is not known.
         /// </summary>
         public double? Cost { get; set; } = 0.0;
+
+        /// <summary>
+        /// Whether the provider refused the call, which then used nothing and cost nothing.
+        /// </summary>
+        public bool IsRefused { get; set; }
+
+        /// <summary>
+        /// The HTTP status of the response. Null when it is not known, as for a call that an earlier version recorded.
+        /// </summary>
+        public int? StatusCode { get; set; }
+
+        /// <summary>
+        /// What stands in place of the cost of a refused call.
+        /// </summary>
+        public string RefusedText => StatusCode.HasValue ? string.Format(Strings.Main_RefusedStatus, StatusCode) : Strings.Main_Refused;
+
+        /// <summary>
+        /// The cost as the list shows it.
+        /// </summary>
+        public string CostText => IsRefused ? RefusedText : Cost.HasValue ? Cost.Value.ToString("$0.0000", CultureInfo.InvariantCulture) : Strings.Main_NoPrice;
 
         public string? RequestSummary { get; set; }
         public string? FullRequest { get; set; }

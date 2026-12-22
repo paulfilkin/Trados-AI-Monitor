@@ -163,6 +163,7 @@ TradosAIMonitor/
 │   ├── TokenRates.cs               # What tokens cost, the rates of a tier, and the cost of a call
 │   ├── Provider.cs                 # The AI services whose calls are recorded
 │   ├── ProxySnapshot.cs            # Proxy state capture/restore
+│   ├── Refusal.cs                  # Reads why a provider refused a call
 │   ├── WindowPlacement.cs          # Main window size and position at startup
 │   └── WinHttpCleanup.cs           # Clears a WinHTTP proxy left by an earlier version
 │
@@ -280,7 +281,7 @@ OnBeforeTunnelConnect():
 1. `OnRequest()` - Captures request body, stores in `e.UserData`
 2. `OnResponse()` - Retrieves request from `e.UserData`, captures response
 3. Finds the format of the call from its address (`Provider.FormatOf`), and skips an address that has none
-4. `ProcessCall()` - Reads the call with `ChatCompletion.Read`, calculates cost
+4. `ProcessCall()` - Reads the call with `ReadCall`, which uses `ChatCompletion.Read` and calculates the cost
 5. `DatabaseManager.LogApiCall()` - Persists to SQLite
 6. `ApiCallLogged` event - Updates UI
 
@@ -349,6 +350,15 @@ OnBeforeTunnelConnect():
 
 **Streamed Chat Completions:** The usage is read from the last part that has it. OpenAI sends it only when the request sets `stream_options.include_usage`. Without it the call is not recorded, and the log names the model, because it would show as costing nothing.
 
+**Refused Calls:** A response with an HTTP status of 400 or above is a refusal, such as 429 (over the limit), 404 (no such model) or 401 (wrong key). It used nothing and cost nothing. Only its request is read (`ChatCompletion.ReadRefused`), because the response can be empty or a web page.
+- `ApiCalls` stores that the call was refused, and the status. `Refusal.ReasonIn` reads the provider's reason from the stored response when it is shown. OpenAI and Anthropic put the error in an object, Google in a list
+- The reason never goes in the log. A message about a wrong key can hold part of the key
+- The list, the details and the Excel export show "Refused (429)" in place of the cost. The details and the export also show the reason
+- Refused calls count in the number of calls. The average leaves them out, and a line under the totals says how many there were
+- They do not count on the Prices page, so a model whose calls were all refused is not listed as needing a price
+- Explain does not send them to the AI. It says that there is nothing to explain
+- An error that comes partway through a streamed response has the status 200. It is not treated as a refusal
+
 **Proxy Lifecycle:**
 - `Start()` - Takes snapshot → Configures proxy → Sets Windows proxy → Waits 2s for propagation
 - `Stop()` - Restores original proxy state → Detaches handlers → Disposes server. Returns false if the state could not be restored, and the window tells the user
@@ -380,7 +390,9 @@ CREATE TABLE ApiCalls (
     Provider TEXT NOT NULL DEFAULT 'openai', -- Provider.Id
     CacheWriteTokens INTEGER NOT NULL DEFAULT 0,
     ServiceTier TEXT,        -- From the response. Empty when it did not say
-    IsExplanation INTEGER NOT NULL DEFAULT 0 -- 1 when Explain made the call
+    IsExplanation INTEGER NOT NULL DEFAULT 0, -- 1 when Explain made the call
+    IsRefused INTEGER NOT NULL DEFAULT 0, -- 1 when the provider refused the call
+    StatusCode INTEGER       -- The HTTP status. Empty when it is not known
 );
 
 CREATE INDEX idx_timestamp ON ApiCalls(Timestamp);
@@ -444,6 +456,8 @@ CREATE TABLE ExplainAccounts (
 
 **Moving the OpenAI Key:** Earlier versions could explain only with OpenAI, and kept its key and model in `AppSettings`. `MoveOpenAIAccount` moves them to `ExplainAccounts`, leaves OpenAI chosen, and removes the two columns, in one transaction. It replaces the saved prompt with the new default only if it is the earlier default, unedited.
 
+**Marking Earlier Refused Calls:** Earlier versions stored a refused call as one that used nothing. When `MigrateDatabase` adds the `IsRefused` and `StatusCode` columns, `MarkRefusedCalls` marks the calls that have no tokens and an error in the response, in the same transaction. Only Google's errors name the status, so the others show "Refused" without a number.
+
 **Installed Prices:** `DefaultPricing.cs` holds the prices the application is installed with, and their version, which is the date they were checked, with a letter when they changed again on the same day. At startup a newer version is added to `PriceList` without asking. It leaves a price alone if that was fetched after the installed ones were checked. The user's own prices and the recorded costs do not change. When `MigrateDatabase` adds the `CacheWritePrice` column to an earlier database, it clears the stored version, so the installed prices are added again with their extra rates.
 
 **Finding a Price:** A price belongs to a provider and a model, because two providers can charge differently for the same model. `PriceBook.Find()` looks for the exact model name of that provider, then for the name without a trailing date (`gpt-5.5-2026-04-23`, then `gpt-5.5`). Anthropic writes the date without hyphens (`claude-haiku-4-5-20251001`). For each name the user's own price comes before the list. A price of zero means that the model is free.
@@ -483,7 +497,7 @@ CREATE TABLE ExplainAccounts (
 - `GetPrices()` - The price list and the user's own prices, as a `PriceBook`
 - `SaveOwnPrice()`, `DeleteOwnPrice()` - The user's own price of a model
 - `UpdatePriceList()` - Saves a fetched price list, all or none
-- `GetCalledModels()` - The models called, with the number of calls
+- `GetCalledModels()` - The models called, with the number of calls that were not refused
 - `ClearAllData()` - Reset: deletes every call and keeps the prices and settings
 
 ### 4. ProxySnapshot.cs - State Management

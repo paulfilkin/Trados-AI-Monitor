@@ -683,6 +683,24 @@ Su configuración de proxy se restaurará al cerrar la aplicación.</value>
   <data name="Export_Explanation" xml:space="preserve">
     <value>Explicación</value>
   </data>
+  <data name="Main_Refused" xml:space="preserve">
+    <value>Rechazada</value>
+  </data>
+  <data name="Main_RefusedStatus" xml:space="preserve">
+    <value>Rechazada ({0})</value>
+  </data>
+  <data name="Main_RefusedCalls" xml:space="preserve">
+    <value>Llamadas rechazadas: {0}. No tienen costo y no se incluyen en el promedio.</value>
+  </data>
+  <data name="Main_RefusedNotExplained" xml:space="preserve">
+    <value>El proveedor de IA rechazó esta llamada. No utilizó tokens, por lo que no hay nada que explicar. Los detalles de la llamada muestran el motivo.</value>
+  </data>
+  <data name="Main_Reason" xml:space="preserve">
+    <value>Motivo:</value>
+  </data>
+  <data name="Export_Reason" xml:space="preserve">
+    <value>Motivo</value>
+  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Sí</value>
   </data>

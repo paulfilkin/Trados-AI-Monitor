@@ -682,6 +682,24 @@ Ihre Proxy-Einstellungen werden wiederhergestellt, wenn die Anwendung geschlosse
   <data name="Export_Explanation" xml:space="preserve">
     <value>Erklärung</value>
   </data>
+  <data name="Main_Refused" xml:space="preserve">
+    <value>Abgelehnt</value>
+  </data>
+  <data name="Main_RefusedStatus" xml:space="preserve">
+    <value>Abgelehnt ({0})</value>
+  </data>
+  <data name="Main_RefusedCalls" xml:space="preserve">
+    <value>Abgelehnte Aufrufe: {0}. Sie kosten nichts und sind nicht im Durchschnitt enthalten.</value>
+  </data>
+  <data name="Main_RefusedNotExplained" xml:space="preserve">
+    <value>Der KI-Anbieter hat diesen Aufruf abgelehnt. Er hat keine Tokens verbraucht, daher gibt es nichts zu erklären. Der Grund steht in den Aufrufdetails.</value>
+  </data>
+  <data name="Main_Reason" xml:space="preserve">
+    <value>Grund:</value>
+  </data>
+  <data name="Export_Reason" xml:space="preserve">
+    <value>Grund</value>
+  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Ja</value>
   </data>

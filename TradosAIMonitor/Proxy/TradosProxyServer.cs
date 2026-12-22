@@ -284,12 +284,17 @@ namespace TradosAIMonitor.Proxy
 
                 LogManager.Info($"Processing a call in the {format} format");
 
-                if (e.HttpClient.Response.HasBody)
+                int statusCode = e.HttpClient.Response.StatusCode;
+
+                // A refusal can come without a body
+                if (e.HttpClient.Response.HasBody || Refusal.IsRefusal(statusCode))
                 {
-                    string responseBody = MessageText.Decode(await e.GetResponseBody(), e.HttpClient.Response.ContentType);
+                    string responseBody = e.HttpClient.Response.HasBody
+                        ? MessageText.Decode(await e.GetResponseBody(), e.HttpClient.Response.ContentType)
+                        : "";
                     string requestBody = e.UserData as string ?? "";
 
-                    await ProcessCall(provider, format, requestBody, responseBody);
+                    await ProcessCall(provider, format, requestBody, responseBody, statusCode);
                 }
             }
             catch (Exception ex)
@@ -299,48 +304,63 @@ namespace TradosAIMonitor.Proxy
             }
         }
 
-        private async Task ProcessCall(Provider provider, CallFormat format, string requestJson, string responseJson)
+        /// <summary>
+        /// Reads a call, with its cost. Null when it is not to be recorded.
+        /// </summary>
+        public static ApiCallData? ReadCall(PricingManager pricingManager, Provider provider, CallFormat format, string requestJson, string responseJson, int statusCode)
+        {
+            bool isRefused = Refusal.IsRefusal(statusCode);
+            var call = isRefused ? ChatCompletion.ReadRefused(requestJson, format) : ChatCompletion.Read(requestJson, responseJson, format);
+
+            LogManager.Info($"Model: {call.Model}");
+
+            if (call.Usage == null)
+            {
+                // Recording it would show it as costing nothing
+                LogManager.Warn($"A streamed or background call to '{call.Model}' did not report its usage, so it is not recorded");
+                return null;
+            }
+
+            // Calculate cost (from all of the usage: cached tokens, cache writes and the tier have prices of their own)
+            double? cost = pricingManager.CalculateCost(provider.Id, call.Model, call.Usage);
+
+            // Create API call data
+            return new ApiCallData
+            {
+                Timestamp = DateTime.Now,
+                ProviderId = provider.Id,
+                Model = call.Model,
+                PromptTokens = call.Usage.PromptTokens,
+                CachedTokens = call.Usage.CachedTokens,
+                CacheWriteTokens = call.Usage.CacheWriteTokens,
+                ServiceTier = call.Usage.ServiceTier,
+                CompletionTokens = call.Usage.CompletionTokens,
+                TotalTokens = call.Usage.TotalTokens,
+                Cost = cost,
+                IsRefused = isRefused,
+                StatusCode = statusCode,
+                RequestSummary = call.RequestSummary,
+                FullRequest = requestJson,
+                FullResponse = responseJson
+            };
+        }
+
+        private async Task ProcessCall(Provider provider, CallFormat format, string requestJson, string responseJson, int statusCode)
         {
             try
             {
                 LogManager.Info("ProcessCall started");
 
-                var call = ChatCompletion.Read(requestJson, responseJson, format);
-
-                LogManager.Info($"Model: {call.Model}");
-
-                if (call.Usage == null)
-                {
-                    // Recording it would show it as costing nothing
-                    LogManager.Warn($"A streamed or background call to '{call.Model}' did not report its usage, so it is not recorded");
+                if (ReadCall(_pricingManager, provider, format, requestJson, responseJson, statusCode) is not { } apiCallData)
                     return;
-                }
-
-                // Calculate cost (from all of the usage: cached tokens, cache writes and the tier have prices of their own)
-                double? cost = _pricingManager.CalculateCost(provider.Id, call.Model, call.Usage);
-
-                // Create API call data
-                var apiCallData = new ApiCallData
-                {
-                    Timestamp = DateTime.Now,
-                    ProviderId = provider.Id,
-                    Model = call.Model,
-                    PromptTokens = call.Usage.PromptTokens,
-                    CachedTokens = call.Usage.CachedTokens,
-                    CacheWriteTokens = call.Usage.CacheWriteTokens,
-                    ServiceTier = call.Usage.ServiceTier,
-                    CompletionTokens = call.Usage.CompletionTokens,
-                    TotalTokens = call.Usage.TotalTokens,
-                    Cost = cost,
-                    RequestSummary = call.RequestSummary,
-                    FullRequest = requestJson,
-                    FullResponse = responseJson
-                };
 
                 // Log to database
                 await Task.Run(() => _dbManager.LogApiCall(apiCallData));
 
-                LogManager.Info($"Logged to database - Tokens: {call.Usage.TotalTokens}, Cost: {(cost.HasValue ? $"${cost:F4}" : "no price")}");
+                // The reason for a refusal stays out of the log: it can hold part of the key
+                LogManager.Info(apiCallData.IsRefused
+                    ? $"Logged to database - Refused with status {statusCode}"
+                    : $"Logged to database - Tokens: {apiCallData.TotalTokens}, Cost: {(apiCallData.Cost.HasValue ? $"${apiCallData.Cost:F4}" : "no price")}");
 
                 // Raise event for UI update
                 ApiCallLogged?.Invoke(this, new ApiCallLoggedEventArgs(apiCallData));
