@@ -260,6 +260,8 @@ OnBeforeTunnelConnect():
 5. `DatabaseManager.LogApiCall()` - Persists to SQLite
 6. `ApiCallLogged` event - Updates UI
 
+**Character Set:** `MessageText.Decode` reads the bytes as UTF-8 unless the message names another character set. The library's own `GetRequestBodyAsString()` and `GetResponseBodyAsString()` assume ISO-8859-1 when none is named, which stored "ü" as "Ã¼". The messages passed on are not changed.
+
 **Token Extraction:**
 ```json
 {
@@ -322,6 +324,8 @@ CREATE TABLE AppSettings (
     ExplanationPrompt TEXT
 );
 ```
+
+**Database Version:** `PRAGMA user_version`. 1 means that calls stored by version 1.3.2 and earlier have had their characters corrected (`RepairMisreadCalls`). It runs once, in one transaction, when the database is opened. Missing columns are added separately, by `MigrateDatabase`.
 
 **Default Pricing (as of Nov 2025):**
 ```
@@ -589,7 +593,7 @@ OnBeforeTunnelConnect:
 
 **Connection String:** `Data Source={path}`
 
-**Schema Version:** 1.0 (no migration system yet)
+**Schema Version:** see Database Version under DatabaseManager.cs
 
 ### Logging
 

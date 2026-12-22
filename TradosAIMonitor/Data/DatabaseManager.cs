@@ -15,7 +15,20 @@ namespace TradosAIMonitor.Data
         public const string CurrentDefaultPricingVersion = "2025-11-30";
         public const string DefaultProxyBypassList = "*.adobe.com;*.adobe.io;*.adobelogin.com;*.services.adobe.com;<local>";
 
-        public DatabaseManager()
+        public DatabaseManager() : this(DefaultPath())
+        {
+        }
+
+        // The tests give a path of their own, so that they never open the user's database
+        public DatabaseManager(string dbPath)
+        {
+            _dbPath = dbPath;
+            _connectionString = $"Data Source={_dbPath}";
+
+            InitializeDatabase();
+        }
+
+        private static string DefaultPath()
         {
             string appDataPath = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -23,10 +36,7 @@ namespace TradosAIMonitor.Data
             );
             Directory.CreateDirectory(appDataPath);
 
-            _dbPath = Path.Combine(appDataPath, "tradosai.db");
-            _connectionString = $"Data Source={_dbPath}";
-
-            InitializeDatabase();
+            return Path.Combine(appDataPath, "tradosai.db");
         }
 
         private void InitializeDatabase()
@@ -78,6 +88,7 @@ namespace TradosAIMonitor.Data
 
             // Run migrations for existing databases
             MigrateDatabase(connection);
+            RepairMisreadCalls(connection);
 
             // Insert default pricing if table is empty
             var checkCommand = connection.CreateCommand();
@@ -164,6 +175,75 @@ namespace TradosAIMonitor.Data
 
                 LogManager.Info("Database migrated: Added ProxyBypassList column to AppSettings");
             }
+        }
+
+        /// <summary>
+        /// Version 1.3.2 and earlier stored UTF-8 text as if it were ISO-8859-1. This corrects those calls, once.
+        /// </summary>
+        private static void RepairMisreadCalls(SqliteConnection connection)
+        {
+            // The database's own version number, 0 until something sets it, says whether this has been done
+            var versionCommand = connection.CreateCommand();
+            versionCommand.CommandText = "PRAGMA user_version";
+            if ((long)versionCommand.ExecuteScalar()! >= 1)
+                return;
+
+            // The repair and the new version number are saved together or not at all
+            using var transaction = connection.BeginTransaction();
+
+            var ids = new List<long>();
+            var idCommand = connection.CreateCommand();
+            idCommand.CommandText = "SELECT Id FROM ApiCalls";
+            using (var reader = idCommand.ExecuteReader())
+            {
+                while (reader.Read())
+                    ids.Add(reader.GetInt64(0));
+            }
+
+            int repaired = 0;
+            foreach (var id in ids)
+            {
+                if (RepairMisreadCall(connection, id))
+                    repaired++;
+            }
+
+            var setVersionCommand = connection.CreateCommand();
+            setVersionCommand.CommandText = "PRAGMA user_version = 1";
+            setVersionCommand.ExecuteNonQuery();
+            transaction.Commit();
+
+            if (repaired > 0)
+                LogManager.Info($"Database migrated: corrected the characters in {repaired} recorded calls");
+        }
+
+        private static bool RepairMisreadCall(SqliteConnection connection, long id)
+        {
+            var before = new string[3];
+            var readCommand = connection.CreateCommand();
+            readCommand.CommandText = "SELECT RequestSummary, FullRequest, FullResponse FROM ApiCalls WHERE Id = @id";
+            readCommand.Parameters.AddWithValue("@id", id);
+            using (var reader = readCommand.ExecuteReader())
+            {
+                reader.Read();
+                for (int i = 0; i < before.Length; i++)
+                    before[i] = reader.IsDBNull(i) ? "" : reader.GetString(i);
+            }
+
+            var after = before.Select(MessageText.RepairMisreadUtf8).ToArray();
+            if (after.SequenceEqual(before))
+                return false;
+
+            var updateCommand = connection.CreateCommand();
+            updateCommand.CommandText = @"
+                UPDATE ApiCalls
+                SET RequestSummary = @summary, FullRequest = @request, FullResponse = @response
+                WHERE Id = @id";
+            updateCommand.Parameters.AddWithValue("@id", id);
+            updateCommand.Parameters.AddWithValue("@summary", after[0]);
+            updateCommand.Parameters.AddWithValue("@request", after[1]);
+            updateCommand.Parameters.AddWithValue("@response", after[2]);
+            updateCommand.ExecuteNonQuery();
+            return true;
         }
 
         private void InsertDefaultPricing(SqliteConnection connection)

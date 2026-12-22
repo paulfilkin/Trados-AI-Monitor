@@ -243,7 +243,7 @@ namespace TradosAIMonitor.Proxy
                 // Read and store request body for later processing
                 if (e.HttpClient.Request.HasBody)
                 {
-                    string requestBody = await e.GetRequestBodyAsString();
+                    string requestBody = MessageText.Decode(await e.GetRequestBody(), e.HttpClient.Request.ContentType);
                     e.UserData = requestBody;
                 }
             }
@@ -278,7 +278,7 @@ namespace TradosAIMonitor.Proxy
 
                 if (e.HttpClient.Response.HasBody)
                 {
-                    string responseBody = await e.GetResponseBodyAsString();
+                    string responseBody = MessageText.Decode(await e.GetResponseBody(), e.HttpClient.Response.ContentType);
                     string requestBody = e.UserData as string ?? "";
 
                     await ProcessOpenAICall(requestBody, responseBody);
