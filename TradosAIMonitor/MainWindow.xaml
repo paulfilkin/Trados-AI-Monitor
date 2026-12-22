@@ -444,9 +444,9 @@
                 <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="0">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*" MinWidth="250"/>
+                            <ColumnDefinition Width="6*" MinWidth="250"/>
                             <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="3*" MinWidth="300"/>
+                            <ColumnDefinition Width="5*" MinWidth="300"/>
                         </Grid.ColumnDefinitions>
 
                         <!-- API Calls List -->
@@ -494,24 +494,26 @@
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{x:Static res:Strings.Main_Ref1Column}" 
                                                       Binding="{Binding Reference1, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" 
-                                                      Width="80"/>
+                                                      Width="62"/>
                                     <DataGridTextColumn Header="{x:Static res:Strings.Main_Ref2Column}" 
                                                       Binding="{Binding Reference2, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" 
-                                                      Width="80"/>
+                                                      Width="62"/>
                                     <DataGridTextColumn Header="{x:Static res:Strings.Main_DateTimeColumn}" ElementStyle="{StaticResource LeftToRightCell}" 
                                                       Binding="{Binding Timestamp, StringFormat='dd/MM/yyyy HH:mm:ss'}" 
-                                                      Width="130"
+                                                      Width="126"
                                                       SortMemberPath="Timestamp"/>
                                     <DataGridTextColumn Header="{x:Static res:Strings.Main_ModelColumn}" ElementStyle="{StaticResource LeftToRightCell}" 
                                                       Binding="{Binding Model}" 
-                                                      Width="90"/>
+                                                      Width="*"
+                                                      MinWidth="80"/>
                                     <DataGridTextColumn Header="{x:Static res:Strings.Main_TokensColumn}" ElementStyle="{StaticResource LeftToRightCell}" 
                                                       Binding="{Binding TotalTokens}" 
-                                                      Width="60"/>
+                                                      Width="Auto"
+                                                      MinWidth="50"/>
                                     <DataGridTextColumn Header="{x:Static res:Strings.Main_CostColumn}" ElementStyle="{StaticResource LeftToRightCell}" 
                                                       Binding="{Binding Cost, StringFormat='$0.0000', TargetNullValue={x:Static res:Strings.Main_NoPrice}}" 
                                                       Width="Auto"
-                                                      MinWidth="70"/>
+                                                      MinWidth="60"/>
                                 </DataGrid.Columns>
 
                                 <DataGrid.ColumnHeaderStyle>
