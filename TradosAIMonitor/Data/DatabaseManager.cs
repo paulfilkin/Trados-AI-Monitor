@@ -622,6 +622,9 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             }
         }
 
+        /// <summary>
+        /// The latest calls, oldest first.
+        /// </summary>
         public List<ApiCallData> GetRecentCalls(int limit = 100)
         {
             var calls = new List<ApiCallData>();
@@ -632,9 +635,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             var command = connection.CreateCommand();
             command.CommandText = @"
                 SELECT Id, Timestamp, Model, PromptTokens, CachedTokens, CompletionTokens, TotalTokens, Cost, RequestSummary, Reference1, Reference2, PriceMissing
-                FROM ApiCalls
-                ORDER BY Timestamp ASC
-                LIMIT @limit
+                FROM (SELECT * FROM ApiCalls ORDER BY Timestamp DESC, Id DESC LIMIT @limit)
+                ORDER BY Timestamp ASC, Id ASC
             ";
             command.Parameters.AddWithValue("@limit", limit);
 
