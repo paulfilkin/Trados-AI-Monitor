@@ -54,6 +54,15 @@ namespace TradosAIMonitor.Tests
             Assert.Equal(0.0, new PricingManager(file.Open()).CalculateCost("no-such-model", 0, 0));
         }
 
+        [Theory]
+        [InlineData("gpt-4o", true)]
+        [InlineData("my-own-model", false)]
+        [InlineData("", false)]
+        public void Only_an_installed_model_has_a_price_to_go_back_to(string model, bool expected)
+        {
+            Assert.Equal(expected, new ModelPricingData { ApiModelId = model }.HasInstalledPrice);
+        }
+
         [Fact]
         public void A_dated_name_uses_the_price_of_the_name_without_the_date()
         {

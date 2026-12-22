@@ -946,6 +946,11 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
     public class ModelPricingData
     {
+        /// <summary>
+        /// Whether the application is installed with a price for the model, so there is one to go back to.
+        /// </summary>
+        public bool HasInstalledPrice => DefaultPricing.Models.Any(model => model.ApiModelId == ApiModelId);
+
         public string ApiModelId { get; set; } = "";
         public string ModelName { get; set; } = "";
         public double InputPrice { get; set; }
