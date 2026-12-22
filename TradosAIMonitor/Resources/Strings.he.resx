@@ -258,9 +258,6 @@
   <data name="Menu_Settings" xml:space="preserve">
     <value>הגדרות</value>
   </data>
-  <data name="Menu_Language" xml:space="preserve">
-    <value>_שפה</value>
-  </data>
   <data name="About_Title" xml:space="preserve">
     <value>אודות Trados AI Monitor</value>
   </data>
@@ -300,63 +297,6 @@
   <data name="About_Error" xml:space="preserve">
     <value>שגיאה</value>
   </data>
-  <data name="Language_Title" xml:space="preserve">
-    <value>בחר שפה</value>
-  </data>
-  <data name="Language_SelectLanguage" xml:space="preserve">
-    <value>בחר שפה</value>
-  </data>
-  <data name="Language_Subtitle" xml:space="preserve">
-    <value>בחר את השפה המועדפת עליך</value>
-  </data>
-  <data name="Language_English" xml:space="preserve">
-    <value>English</value>
-  </data>
-  <data name="Language_Arabic" xml:space="preserve">
-    <value>العربية</value>
-  </data>
-  <data name="Language_German" xml:space="preserve">
-    <value>Deutsch</value>
-  </data>
-  <data name="Language_Spanish" xml:space="preserve">
-    <value>Español</value>
-  </data>
-  <data name="Language_French" xml:space="preserve">
-    <value>Français</value>
-  </data>
-  <data name="Language_Hebrew" xml:space="preserve">
-    <value>עברית</value>
-  </data>
-  <data name="Language_Italian" xml:space="preserve">
-    <value>Italiano</value>
-  </data>
-  <data name="Language_Japanese" xml:space="preserve">
-    <value>日本語</value>
-  </data>
-  <data name="Language_Korean" xml:space="preserve">
-    <value>한국어</value>
-  </data>
-  <data name="Language_Portuguese" xml:space="preserve">
-    <value>Português</value>
-  </data>
-  <data name="Language_Ukrainian" xml:space="preserve">
-    <value>Українська</value>
-  </data>
-  <data name="Language_ChineseSimplified" xml:space="preserve">
-    <value>简体中文</value>
-  </data>
-  <data name="Language_Changed" xml:space="preserve">
-    <value>השפה שונתה</value>
-  </data>
-  <data name="Language_Success" xml:space="preserve">
-    <value>השפה שונתה</value>
-  </data>
-  <data name="Language_RestartPrompt" xml:space="preserve">
-    <value>היישום צריך להיפתח מחדש כדי להחיל את שינוי השפה. להפעיל מחדש עכשיו?</value>
-  </data>
-  <data name="Language_RestartTitle" xml:space="preserve">
-    <value>נדרש אתחול</value>
-  </data>
   <data name="Explanation_Title" xml:space="preserve">
     <value>הסבר על שימוש בטוקנים</value>
   </data>
@@ -384,9 +324,6 @@
   <data name="Settings_CheckUpdates" xml:space="preserve">
     <value>בדוק עדכונים:</value>
   </data>
-  <data name="Settings_PricingLink" xml:space="preserve">
-    <value>תמחור OpenAI API</value>
-  </data>
   <data name="Settings_OpenAIHeader" xml:space="preserve">
     <value>הגדרות הסבר של OpenAI</value>
   </data>
@@ -408,15 +345,6 @@
   </data>
   <data name="Settings_PromptTemplate" xml:space="preserve">
     <value>תבנית פרומפט:</value>
-  </data>
-  <data name="Settings_AddModel" xml:space="preserve">
-    <value>הוסף מודל</value>
-  </data>
-  <data name="Settings_DeleteModel" xml:space="preserve">
-    <value>מחק מודל</value>
-  </data>
-  <data name="Settings_Close" xml:space="preserve">
-    <value>סגור</value>
   </data>
   <data name="Settings_DeleteConfirm" xml:space="preserve">
     <value>האם אתה בטוח שברצונך למחוק את התמחור עבור '{0}'?</value>
@@ -445,9 +373,6 @@
   <data name="Common_Cancel" xml:space="preserve">
     <value>ביטול</value>
   </data>
-  <data name="Common_OK" xml:space="preserve">
-    <value>אישור</value>
-  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>כן</value>
   </data>
@@ -456,9 +381,6 @@
   </data>
   <data name="Common_Error" xml:space="preserve">
     <value>שגיאה</value>
-  </data>
-  <data name="Common_Success" xml:space="preserve">
-    <value>הצלחה</value>
   </data>
   <data name="Main_LanguageRestartMessage" xml:space="preserve">
     <value>השפה שונתה. האם ברצונך להפעיל את היישום מחדש כעת?</value>

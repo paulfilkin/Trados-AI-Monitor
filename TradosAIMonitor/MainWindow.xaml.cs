@@ -651,15 +651,6 @@ namespace TradosAIMonitor
             UpdateStatistics();
         }
 
-        private void LanguageMenuItem_Click(object sender, RoutedEventArgs e)
-        {
-            var languageWindow = new LanguageWindow
-            {
-                Owner = this
-            };
-            languageWindow.ShowDialog();
-        }
-
         private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             // Don't show message during initialization

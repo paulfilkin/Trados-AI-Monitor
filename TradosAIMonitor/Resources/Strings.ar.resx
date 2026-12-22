@@ -256,9 +256,6 @@
   <data name="Menu_Settings" xml:space="preserve">
     <value>الإعدادات</value>
   </data>
-  <data name="Menu_Language" xml:space="preserve">
-    <value>اللغة_</value>
-  </data>
   <data name="About_Title" xml:space="preserve">
     <value>حول Trados AI Monitor</value>
   </data>
@@ -298,63 +295,6 @@
   <data name="About_Error" xml:space="preserve">
     <value>خطأ</value>
   </data>
-  <data name="Language_Title" xml:space="preserve">
-    <value>اختر اللغة</value>
-  </data>
-  <data name="Language_SelectLanguage" xml:space="preserve">
-    <value>اختر اللغة</value>
-  </data>
-  <data name="Language_Subtitle" xml:space="preserve">
-    <value>اختر لغتك المفضّلة</value>
-  </data>
-  <data name="Language_English" xml:space="preserve">
-    <value>English</value>
-  </data>
-  <data name="Language_Arabic" xml:space="preserve">
-    <value>العربية</value>
-  </data>
-  <data name="Language_German" xml:space="preserve">
-    <value>Deutsch</value>
-  </data>
-  <data name="Language_Spanish" xml:space="preserve">
-    <value>Español</value>
-  </data>
-  <data name="Language_French" xml:space="preserve">
-    <value>Français</value>
-  </data>
-  <data name="Language_Hebrew" xml:space="preserve">
-    <value>עברית</value>
-  </data>
-  <data name="Language_Italian" xml:space="preserve">
-    <value>Italiano</value>
-  </data>
-  <data name="Language_Japanese" xml:space="preserve">
-    <value>日本語</value>
-  </data>
-  <data name="Language_Korean" xml:space="preserve">
-    <value>한국어</value>
-  </data>
-  <data name="Language_Portuguese" xml:space="preserve">
-    <value>Português</value>
-  </data>
-  <data name="Language_Ukrainian" xml:space="preserve">
-    <value>Українська</value>
-  </data>
-  <data name="Language_ChineseSimplified" xml:space="preserve">
-    <value>简体中文</value>
-  </data>
-  <data name="Language_Changed" xml:space="preserve">
-    <value>تم تغيير اللغة</value>
-  </data>
-  <data name="Language_Success" xml:space="preserve">
-    <value>تم تغيير اللغة</value>
-  </data>
-  <data name="Language_RestartPrompt" xml:space="preserve">
-    <value>يجب إعادة تشغيل التطبيق لتطبيق تغيير اللغة. هل تريد إعادة التشغيل الآن؟</value>
-  </data>
-  <data name="Language_RestartTitle" xml:space="preserve">
-    <value>مطلوب إعادة تشغيل</value>
-  </data>
   <data name="Explanation_Title" xml:space="preserve">
     <value>شرح استخدام الرموز (Tokens)</value>
   </data>
@@ -382,9 +322,6 @@
   <data name="Settings_CheckUpdates" xml:space="preserve">
     <value>التحقق من وجود تحديثات:</value>
   </data>
-  <data name="Settings_PricingLink" xml:space="preserve">
-    <value>تسعير OpenAI API</value>
-  </data>
   <data name="Settings_OpenAIHeader" xml:space="preserve">
     <value>إعدادات شرح OpenAI</value>
   </data>
@@ -406,15 +343,6 @@
   </data>
   <data name="Settings_PromptTemplate" xml:space="preserve">
     <value>قالب المطالبة:</value>
-  </data>
-  <data name="Settings_AddModel" xml:space="preserve">
-    <value>إضافة نموذج</value>
-  </data>
-  <data name="Settings_DeleteModel" xml:space="preserve">
-    <value>حذف نموذج</value>
-  </data>
-  <data name="Settings_Close" xml:space="preserve">
-    <value>إغلاق</value>
   </data>
   <data name="Settings_DeleteConfirm" xml:space="preserve">
     <value>هل أنت متأكد أنك تريد حذف التسعير لـ '{0}'؟</value>
@@ -443,9 +371,6 @@
   <data name="Common_Cancel" xml:space="preserve">
     <value>إلغاء</value>
   </data>
-  <data name="Common_OK" xml:space="preserve">
-    <value>موافق</value>
-  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>نعم</value>
   </data>
@@ -454,9 +379,6 @@
   </data>
   <data name="Common_Error" xml:space="preserve">
     <value>خطأ</value>
-  </data>
-  <data name="Common_Success" xml:space="preserve">
-    <value>نجاح</value>
   </data>
   <data name="Main_LanguageRestartMessage" xml:space="preserve">
     <value>تم تغيير اللغة. هل ترغب في إعادة تشغيل التطبيق الآن؟</value>

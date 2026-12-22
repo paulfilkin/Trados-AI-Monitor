@@ -256,9 +256,6 @@ Just use Trados Studio normally - all OpenAI calls will be captured.</value>
   <data name="Menu_Settings" xml:space="preserve">
     <value>Settings</value>
   </data>
-  <data name="Menu_Language" xml:space="preserve">
-    <value>_Language</value>
-  </data>
   <data name="About_Title" xml:space="preserve">
     <value>About Trados AI Monitor</value>
   </data>
@@ -298,63 +295,6 @@ Just use Trados Studio normally - all OpenAI calls will be captured.</value>
   <data name="About_Error" xml:space="preserve">
     <value>Error</value>
   </data>
-  <data name="Language_Title" xml:space="preserve">
-    <value>Select Language</value>
-  </data>
-  <data name="Language_SelectLanguage" xml:space="preserve">
-    <value>Select Language</value>
-  </data>
-  <data name="Language_Subtitle" xml:space="preserve">
-    <value>Choose your preferred language</value>
-  </data>
-  <data name="Language_English" xml:space="preserve">
-    <value>English</value>
-  </data>
-  <data name="Language_Arabic" xml:space="preserve">
-    <value>العربية</value>
-  </data>
-  <data name="Language_German" xml:space="preserve">
-    <value>Deutsch</value>
-  </data>
-  <data name="Language_Spanish" xml:space="preserve">
-    <value>Español</value>
-  </data>
-  <data name="Language_French" xml:space="preserve">
-    <value>Français</value>
-  </data>
-  <data name="Language_Hebrew" xml:space="preserve">
-    <value>עברית</value>
-  </data>
-  <data name="Language_Italian" xml:space="preserve">
-    <value>Italiano</value>
-  </data>
-  <data name="Language_Japanese" xml:space="preserve">
-    <value>日本語</value>
-  </data>
-  <data name="Language_Korean" xml:space="preserve">
-    <value>한국어</value>
-  </data>
-  <data name="Language_Portuguese" xml:space="preserve">
-    <value>Português</value>
-  </data>
-  <data name="Language_Ukrainian" xml:space="preserve">
-    <value>Українська</value>
-  </data>
-  <data name="Language_ChineseSimplified" xml:space="preserve">
-    <value>简体中文</value>
-  </data>
-  <data name="Language_Changed" xml:space="preserve">
-    <value>Language changed</value>
-  </data>
-  <data name="Language_Success" xml:space="preserve">
-    <value>Language Changed</value>
-  </data>
-  <data name="Language_RestartPrompt" xml:space="preserve">
-    <value>The application needs to restart for the language change to take effect. Restart now?</value>
-  </data>
-  <data name="Language_RestartTitle" xml:space="preserve">
-    <value>Restart Required</value>
-  </data>
   <data name="Explanation_Title" xml:space="preserve">
     <value>Token Usage Explanation</value>
   </data>
@@ -382,9 +322,6 @@ Just use Trados Studio normally - all OpenAI calls will be captured.</value>
   <data name="Settings_CheckUpdates" xml:space="preserve">
     <value>Check for updates:</value>
   </data>
-  <data name="Settings_PricingLink" xml:space="preserve">
-    <value>OpenAI API Pricing</value>
-  </data>
   <data name="Settings_OpenAIHeader" xml:space="preserve">
     <value>OpenAI Explanation Settings</value>
   </data>
@@ -406,15 +343,6 @@ When you click 'Explain' on any API call, the system uses your configured OpenAI
   </data>
   <data name="Settings_PromptTemplate" xml:space="preserve">
     <value>Prompt Template:</value>
-  </data>
-  <data name="Settings_AddModel" xml:space="preserve">
-    <value>Add Model</value>
-  </data>
-  <data name="Settings_DeleteModel" xml:space="preserve">
-    <value>Delete Model</value>
-  </data>
-  <data name="Settings_Close" xml:space="preserve">
-    <value>Close</value>
   </data>
   <data name="Settings_DeleteConfirm" xml:space="preserve">
     <value>Are you sure you want to delete the pricing for '{0}'?</value>
@@ -443,9 +371,6 @@ When you click 'Explain' on any API call, the system uses your configured OpenAI
   <data name="Common_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="Common_OK" xml:space="preserve">
-    <value>OK</value>
-  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Yes</value>
   </data>
@@ -454,9 +379,6 @@ When you click 'Explain' on any API call, the system uses your configured OpenAI
   </data>
   <data name="Common_Error" xml:space="preserve">
     <value>Error</value>
-  </data>
-  <data name="Common_Success" xml:space="preserve">
-    <value>Success</value>
   </data>
   <data name="Main_LanguageRestartMessage" xml:space="preserve">
     <value>Language changed. Would you like to restart the application now?</value>
