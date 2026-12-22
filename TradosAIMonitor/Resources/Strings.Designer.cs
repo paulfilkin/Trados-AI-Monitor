@@ -657,7 +657,7 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Monitor OpenAI API usage in real-time.
+        ///   Looks up a localized string similar to Monitor AI usage and cost in real time.
         /// </summary>
         public static string Main_Subtitle {
             get {
@@ -1629,6 +1629,42 @@ namespace TradosAIMonitor.Resources {
         public static string Prices_CacheWriteColumn {
             get {
                 return ResourceManager.GetString("Prices_CacheWriteColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Explain: {0}.
+        /// </summary>
+        public static string Main_ExplanationCall {
+            get {
+                return ResourceManager.GetString("Main_ExplanationCall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The totals include the calls Explain made. Calls: {0}, cost: {1}.
+        /// </summary>
+        public static string Main_ExplanationShare {
+            get {
+                return ResourceManager.GetString("Main_ExplanationShare", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Explanation.
+        /// </summary>
+        public static string Export_Explanation {
+            get {
+                return ResourceManager.GetString("Export_Explanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yes.
+        /// </summary>
+        public static string Common_Yes {
+            get {
+                return ResourceManager.GetString("Common_Yes", resourceCulture);
             }
         }
     }

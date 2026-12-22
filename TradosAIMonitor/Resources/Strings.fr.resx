@@ -124,7 +124,7 @@
     <value>Trados AI Monitor</value>
   </data>
   <data name="Main_Subtitle" xml:space="preserve">
-    <value>Surveiller l'utilisation de l'API OpenAI en temps réel</value>
+    <value>Surveiller l'utilisation et le coût de l'IA en temps réel</value>
   </data>
   <data name="Main_ProxyServer" xml:space="preserve">
     <value>Serveur proxy</value>
@@ -671,5 +671,17 @@ Vos paramètres de proxy seront rétablis à la fermeture de l’application.</v
   </data>
   <data name="Prices_CacheWriteColumn" xml:space="preserve">
     <value>Écriture en cache</value>
+  </data>
+  <data name="Main_ExplanationCall" xml:space="preserve">
+    <value>Expliquer : {0}</value>
+  </data>
+  <data name="Main_ExplanationShare" xml:space="preserve">
+    <value>Les totaux comprennent les appels effectués par « Expliquer ». Appels : {0}, coût : {1}</value>
+  </data>
+  <data name="Export_Explanation" xml:space="preserve">
+    <value>Explication</value>
+  </data>
+  <data name="Common_Yes" xml:space="preserve">
+    <value>Oui</value>
   </data>
 </root>

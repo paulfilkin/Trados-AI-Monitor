@@ -267,7 +267,7 @@ OnBeforeTunnelConnect():
 
 **Why Selective SSL:** Prevents certificate issues with other applications (TMS, web browsers, etc.). Only Trados Studio's traffic to an AI provider requires inspection.
 
-**Calling Program:** Other programs on the computer can call the same services. `CallingProgram.cs` takes the process ID that the library finds from the connection's port, and compares the name of that process with `SDLTradosStudio`. The program is looked up only for a provider's host. A connection from another program passes through without decryption, and the log names that program once. When the program can't be found, the connection also passes through and the log has a warning. The application's own Explain calls are not Studio's, so they are not recorded.
+**Calling Program:** Other programs on the computer can call the same services. `CallingProgram.cs` takes the process ID that the library finds from the connection's port, and compares the name of that process with `SDLTradosStudio`. The program is looked up only for a provider's host. A connection from another program passes through without decryption, and the log names that program once. When the program can't be found, the connection also passes through and the log has a warning. The application's own Explain calls are not Studio's, so they pass through too, and Explain records them itself.
 
 **Providers:** `Provider.cs` has one definition for each AI service: its ID, its name, its host and the address of the calls that use tokens. The proxy decrypts and records only what a definition covers, and only when Trados Studio makes the call. OpenAI is the only one. The ID is stored with each call and each price, so it must never change.
 
@@ -329,7 +329,8 @@ CREATE TABLE ApiCalls (
     PriceMissing INTEGER NOT NULL DEFAULT 0, -- 1 when the model, or the tier of the call, had no price
     Provider TEXT NOT NULL DEFAULT 'openai', -- Provider.Id
     CacheWriteTokens INTEGER NOT NULL DEFAULT 0,
-    ServiceTier TEXT         -- From the response. Empty when it did not say
+    ServiceTier TEXT,        -- From the response. Empty when it did not say
+    IsExplanation INTEGER NOT NULL DEFAULT 0 -- 1 when Explain made the call
 );
 
 CREATE INDEX idx_timestamp ON ApiCalls(Timestamp);
@@ -417,6 +418,7 @@ CREATE TABLE AppSettings (
 - `GetRecentCalls()` - The latest 100 calls, for the list
 - `GetAllCalls()` - Every call, for the export
 - `GetStatistics()` - Totals over every call
+- `GetExplanationStatistics()` - The part of the totals that is Explain's own calls
 - `UpdateReference()` - Saves the references the user types
 - `GetPrices()` - The price list and the user's own prices, as a `PriceBook`
 - `SaveOwnPrice()`, `DeleteOwnPrice()` - The user's own price of a model
@@ -1035,7 +1037,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 - Educational value (prompt engineering insights)
 - Optional (doesn't require API key for core functionality)
 
-**Implementation:** User provides own API key, customisable prompt template, uses same token calculation logic. The template gets the rates the call was charged at. When the call wrote to the cache or used another tier, `BuildPrompt` adds a sentence that says so.
+**Implementation:** User provides own API key, customisable prompt template, uses same token calculation logic. `ExplainTokenUsageAsync` records its own call with `IsExplanation` set, whether or not monitoring is on. The totals include these calls, and the main window shows their number and cost on a line of their own. The list and the details show the model as "Explain: " and its name, and the Excel export has a column for it. An explanation that fails is not recorded. Calls that Explain made in an earlier version are not marked, because they can't be told from Trados Studio's. The template gets the rates the call was charged at. When the call wrote to the cache or used another tier, `BuildPrompt` adds a sentence that says so.
 
 ---
 

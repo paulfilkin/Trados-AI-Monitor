@@ -124,7 +124,7 @@
     <value>Trados AI Monitor</value>
   </data>
   <data name="Main_Subtitle" xml:space="preserve">
-    <value>OpenAI APIの使用状況をリアルタイムで監視</value>
+    <value>AIの使用状況とコストをリアルタイムで監視</value>
   </data>
   <data name="Main_ProxyServer" xml:space="preserve">
     <value>プロキシサーバー</value>
@@ -671,5 +671,17 @@ netsh winhttp reset proxy</value>
   </data>
   <data name="Prices_CacheWriteColumn" xml:space="preserve">
     <value>キャッシュ書き込み</value>
+  </data>
+  <data name="Main_ExplanationCall" xml:space="preserve">
+    <value>説明: {0}</value>
+  </data>
+  <data name="Main_ExplanationShare" xml:space="preserve">
+    <value>合計には「説明」による呼び出しが含まれます。呼び出し: {0}、コスト: {1}</value>
+  </data>
+  <data name="Export_Explanation" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="Common_Yes" xml:space="preserve">
+    <value>はい</value>
   </data>
 </root>

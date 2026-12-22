@@ -272,6 +272,10 @@ namespace TradosAIMonitor
             TotalCostText.Text = CostText(nothingHasCost ? null : totalCost);
             AvgCostText.Text = CostText(nothingHasCost ? null : callsWithCost > 0 ? totalCost / callsWithCost : 0);
 
+            var (explanations, explanationCost) = _dbManager.GetExplanationStatistics();
+            ExplanationShareText.Text = string.Format(Strings.Main_ExplanationShare, explanations, CostText(explanationCost));
+            ExplanationShareText.Visibility = explanations > 0 ? Visibility.Visible : Visibility.Collapsed;
+
             if (callsWithoutPrice > 0)
             {
                 var models = _dbManager.GetCallsWithoutPrice().Select(call => call.Model).Distinct().OrderBy(model => model);
@@ -382,20 +386,22 @@ namespace TradosAIMonitor
         private void OnApiCallLogged(object? sender, ApiCallLoggedEventArgs e)
         {
             // Update UI on the UI thread
-            Dispatcher.Invoke(() =>
+            Dispatcher.Invoke(() => AddCall(e.CallData));
+        }
+
+        private void AddCall(ApiCallData call)
+        {
+            // Add to bottom of list
+            _apiCalls.Add(call);
+
+            // Keep only last 100 items in UI
+            while (_apiCalls.Count > 100)
             {
-                // Add to bottom of list
-                _apiCalls.Add(e.CallData);
+                _apiCalls.RemoveAt(0);
+            }
 
-                // Keep only last 100 items in UI
-                while (_apiCalls.Count > 100)
-                {
-                    _apiCalls.RemoveAt(0);
-                }
-
-                // Update statistics
-                UpdateStatistics();
-            });
+            // Update statistics
+            UpdateStatistics();
         }
 
         private void ApiCallsDataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -426,7 +432,7 @@ namespace TradosAIMonitor
 
             // Update metadata
             DetailTimeText.Text = callData.Timestamp.ToString("yyyy-MM-dd HH:mm:ss");
-            DetailModelText.Text = callData.Model;
+            DetailModelText.Text = callData.ModelText;
             DetailPromptTokensText.Text = string.Format(Strings.Main_TokenCount, callData.PromptTokens);
             DetailCachedTokensText.Text = string.Format(Strings.Main_TokenCount, callData.CachedTokens);
             DetailCacheWriteTokensText.Text = string.Format(Strings.Main_TokenCount, callData.CacheWriteTokens);
@@ -565,7 +571,7 @@ namespace TradosAIMonitor
                         LogManager.Info("MainWindow: Window loaded, starting API call");
 
                         // Call OpenAI API
-                        var explainer = new OpenAIExplainer(settings.OpenAIApiKey, settings.SelectedModel);
+                        var explainer = new OpenAIExplainer(settings.OpenAIApiKey, settings.SelectedModel, _dbManager);
 
                         var result = await explainer.ExplainTokenUsageAsync(
                             settings.ExplanationPrompt,
@@ -576,6 +582,9 @@ namespace TradosAIMonitor
 
                         // Update window - we're already on UI thread
                         loadingWindow.ExplanationTextBox.Text = result.Text;
+
+                        if (result.RecordedCall != null)
+                            AddCall(result.RecordedCall);
 
                         // Set cost summary
                         if (result.TotalTokens > 0)

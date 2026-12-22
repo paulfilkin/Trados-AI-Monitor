@@ -124,7 +124,7 @@
     <value>Trados AI Monitor</value>
   </data>
   <data name="Main_Subtitle" xml:space="preserve">
-    <value>实时监控 OpenAI API 使用情况</value>
+    <value>实时监控 AI 使用情况和成本</value>
   </data>
   <data name="Main_ProxyServer" xml:space="preserve">
     <value>代理服务器</value>
@@ -671,5 +671,17 @@ netsh winhttp reset proxy</value>
   </data>
   <data name="Prices_CacheWriteColumn" xml:space="preserve">
     <value>缓存写入</value>
+  </data>
+  <data name="Main_ExplanationCall" xml:space="preserve">
+    <value>解释：{0}</value>
+  </data>
+  <data name="Main_ExplanationShare" xml:space="preserve">
+    <value>总计包含“解释”功能发出的调用。调用：{0}，成本：{1}</value>
+  </data>
+  <data name="Export_Explanation" xml:space="preserve">
+    <value>解释</value>
+  </data>
+  <data name="Common_Yes" xml:space="preserve">
+    <value>是</value>
   </data>
 </root>
