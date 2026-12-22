@@ -315,18 +315,6 @@
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>已复制</value>
   </data>
-  <data name="Settings_Title" xml:space="preserve">
-    <value>设置 - 模型定价</value>
-  </data>
-  <data name="Settings_ModelPricingHeader" xml:space="preserve">
-    <value>模型定价配置</value>
-  </data>
-  <data name="Settings_CheckUpdates" xml:space="preserve">
-    <value>检查更新：</value>
-  </data>
-  <data name="Settings_OpenAIHeader" xml:space="preserve">
-    <value>OpenAI 说明设置</value>
-  </data>
   <data name="Settings_OpenAIDescription" xml:space="preserve">
     <value>配置 OpenAI API 设置以启用调用详细信息中的“说明”功能。
 当您在任何 API 调用上点击“说明”时，系统会使用您配置的 OpenAI 模型生成详细的分析，解释令牌数量的原因、成本的计算方式以及影响这些数值的因素。</value>
@@ -346,38 +334,11 @@
   <data name="Settings_PromptTemplate" xml:space="preserve">
     <value>提示模板：</value>
   </data>
-  <data name="Settings_DeleteConfirm" xml:space="preserve">
-    <value>确定要删除“{0}”的定价吗？</value>
-  </data>
-  <data name="Settings_DeleteTitle" xml:space="preserve">
-    <value>确认删除</value>
-  </data>
-  <data name="Settings_NoSelection" xml:space="preserve">
-    <value>请选择要删除的模型。</value>
-  </data>
-  <data name="Settings_NoSelectionTitle" xml:space="preserve">
-    <value>未选择</value>
-  </data>
-  <data name="Settings_NewModelId" xml:space="preserve">
-    <value>new-model-id</value>
-  </data>
-  <data name="Settings_NewModelName" xml:space="preserve">
-    <value>新模型</value>
-  </data>
-  <data name="Settings_CachedInputColumn" xml:space="preserve">
-    <value>缓存输入（$/每百万令牌）</value>
-  </data>
   <data name="Common_Close" xml:space="preserve">
     <value>关闭</value>
   </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>取消</value>
-  </data>
-  <data name="Common_Yes" xml:space="preserve">
-    <value>是</value>
-  </data>
-  <data name="Common_No" xml:space="preserve">
-    <value>否</value>
   </data>
   <data name="Common_Error" xml:space="preserve">
     <value>错误</value>
@@ -395,59 +356,8 @@
     <value>重置</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
-  <data name="Settings_OpenAIPricingLink" xml:space="preserve">
-    <value>OpenAI API 定价</value>
-  </data>
-  <data name="Settings_ApiModelIdColumn" xml:space="preserve">
-    <value>API 模型 ID</value>
-  </data>
-  <data name="Settings_DisplayNameColumn" xml:space="preserve">
-    <value>显示名称</value>
-  </data>
-  <data name="Settings_InputColumn" xml:space="preserve">
-    <value>输入（$/每百万令牌）</value>
-  </data>
-  <data name="Settings_OutputColumn" xml:space="preserve">
-    <value>输出（$/每百万令牌）</value>
-  </data>
-  <data name="Settings_LastCheckedColumn" xml:space="preserve">
-    <value>上次检查</value>
-  </data>
-  <data name="Settings_AddNewModel" xml:space="preserve">
-    <value>添加新模型</value>
-  </data>
-  <data name="Settings_DeleteSelected" xml:space="preserve">
-    <value>删除所选</value>
-  </data>
-  <data name="Settings_ResetToDefaults" xml:space="preserve">
-    <value>重置为默认值</value>
-  </data>
-  <data name="Settings_ResetConfirm" xml:space="preserve">
-    <value>这将删除所有自定义模型并恢复默认定价表。确定要继续吗？</value>
-  </data>
-  <data name="Settings_ResetConfirmTitle" xml:space="preserve">
-    <value>重置定价</value>
-  </data>
-  <data name="Settings_ResetComplete" xml:space="preserve">
-    <value>定价表已重置为默认值。</value>
-  </data>
   <data name="Settings_ResetCompleteTitle" xml:space="preserve">
     <value>重置完成</value>
-  </data>
-  <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>有新的默认定价可用（版本 {0}）。是否更新定价表？将添加新模型，您修改过的模型不会更改。</value>
-  </data>
-  <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
-    <value>有可用的定价更新</value>
-  </data>
-  <data name="Settings_ResetRowTooltip" xml:space="preserve">
-    <value>将此模型重置为默认值</value>
-  </data>
-  <data name="Settings_ResetRow" xml:space="preserve">
-    <value>重置</value>
-  </data>
-  <data name="Settings_DontAskAgain" xml:space="preserve">
-    <value>不再询问</value>
   </data>
   <data name="Settings_ProxyBypassHeader" xml:space="preserve">
     <value>代理绕过列表</value>
@@ -477,9 +387,6 @@ netsh winhttp reset proxy</value>
   <data name="Main_CallsWithoutPrice" xml:space="preserve">
     <value>没有价格的调用：{0}。这些调用未计入总成本和平均值。请在设置中输入以下模型的价格：{1}</value>
   </data>
-  <data name="Settings_ModelIdInUse" xml:space="preserve">
-    <value>模型 ID“{0}”已在表中。</value>
-  </data>
   <data name="Settings_FetchPrices" xml:space="preserve">
     <value>获取价格</value>
   </data>
@@ -495,7 +402,7 @@ netsh winhttp reset proxy</value>
     <value>无法读取价格列表，或其中包含无法使用的价格。</value>
   </data>
   <data name="Settings_PricesUpToDate" xml:space="preserve">
-    <value>表中的价格已是最新。</value>
+    <value>价格列表已更新。您使用的模型的价格没有变化。</value>
   </data>
   <data name="Settings_SourceColumn" xml:space="preserve">
     <value>来源</value>
@@ -510,22 +417,13 @@ netsh winhttp reset proxy</value>
     <value>价格更改</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>这些价格来自 {0} 价格列表，单位为美元/百万 token：输入 / 缓存输入 / 输出。请勾选要更新的模型。已记录的成本不会改变。</value>
+    <value>{0} 价格列表中有您使用的以下模型的新价格，单位为美元/百万令牌：输入 / 缓存输入 / 输出。您自己的价格和已记录的成本不会改变。</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>当前</value>
   </data>
   <data name="Prices_NewColumn" xml:space="preserve">
     <value>新</value>
-  </data>
-  <data name="Prices_NoteColumn" xml:space="preserve">
-    <value>备注</value>
-  </data>
-  <data name="Prices_NoteNew" xml:space="preserve">
-    <value>新模型</value>
-  </data>
-  <data name="Prices_NoteEdited" xml:space="preserve">
-    <value>由您编辑</value>
   </data>
   <data name="Prices_Apply" xml:space="preserve">
     <value>更新</value>
@@ -671,5 +569,74 @@ netsh winhttp reset proxy</value>
   </data>
   <data name="App_StartErrorTitle" xml:space="preserve">
     <value>启动错误</value>
+  </data>
+  <data name="Settings_PricesPage" xml:space="preserve">
+    <value>价格</value>
+  </data>
+  <data name="Settings_ProxyPage" xml:space="preserve">
+    <value>代理</value>
+  </data>
+  <data name="Prices_SearchHint" xml:space="preserve">
+    <value>搜索所有模型</value>
+  </data>
+  <data name="Prices_AllProviders" xml:space="preserve">
+    <value>所有提供商</value>
+  </data>
+  <data name="Prices_ProviderColumn" xml:space="preserve">
+    <value>提供商</value>
+  </data>
+  <data name="Prices_CallsColumn" xml:space="preserve">
+    <value>调用</value>
+  </data>
+  <data name="Prices_InputColumn" xml:space="preserve">
+    <value>输入</value>
+  </data>
+  <data name="Prices_CachedColumn" xml:space="preserve">
+    <value>缓存输入</value>
+  </data>
+  <data name="Prices_OutputColumn" xml:space="preserve">
+    <value>输出</value>
+  </data>
+  <data name="Prices_Used" xml:space="preserve">
+    <value>您调用过或输入过价格的模型。搜索可查找任何其他模型。</value>
+  </data>
+  <data name="Prices_NoneUsed" xml:space="preserve">
+    <value>尚未记录任何调用。请搜索以查找模型。</value>
+  </data>
+  <data name="Prices_Found" xml:space="preserve">
+    <value>找到的模型：{0}</value>
+  </data>
+  <data name="Prices_EnterFor" xml:space="preserve">
+    <value>输入 {0} 的价格</value>
+  </data>
+  <data name="Prices_NoPriceYet" xml:space="preserve">
+    <value>此模型没有价格，因此其调用没有成本。</value>
+  </data>
+  <data name="Prices_FromOwn" xml:space="preserve">
+    <value>您于 {0} 输入了此价格。</value>
+  </data>
+  <data name="Prices_FromInstalled" xml:space="preserve">
+    <value>此价格随应用程序安装，核对日期为 {0}。</value>
+  </data>
+  <data name="Prices_FromList" xml:space="preserve">
+    <value>此价格来自 {0} 价格列表，获取日期为 {1}。</value>
+  </data>
+  <data name="Prices_OfficialLink" xml:space="preserve">
+    <value>官方价格</value>
+  </data>
+  <data name="Prices_UseOwn" xml:space="preserve">
+    <value>使用我自己的价格</value>
+  </data>
+  <data name="Prices_RemoveOwn" xml:space="preserve">
+    <value>移除我的价格</value>
+  </data>
+  <data name="Prices_EntryHint" xml:space="preserve">
+    <value>单位为美元/百万令牌。如果缓存令牌与输入价格相同，请将缓存输入价格留空。价格为 0 表示该模型免费。</value>
+  </data>
+  <data name="Prices_Invalid" xml:space="preserve">
+    <value>请以 0 到 10000 之间的数字输入“输入”和“输出”价格，例如 1.25。</value>
+  </data>
+  <data name="Prices_SaveQuestion" xml:space="preserve">
+    <value>是否保存您为 {0} 输入的价格？</value>
   </data>
 </root>

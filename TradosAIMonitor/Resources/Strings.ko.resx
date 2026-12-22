@@ -315,18 +315,6 @@ Trados AI Monitor 시작 실패:
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>복사됨</value>
   </data>
-  <data name="Settings_Title" xml:space="preserve">
-    <value>설정 - 모델 가격</value>
-  </data>
-  <data name="Settings_ModelPricingHeader" xml:space="preserve">
-    <value>모델 가격 구성</value>
-  </data>
-  <data name="Settings_CheckUpdates" xml:space="preserve">
-    <value>업데이트 확인:</value>
-  </data>
-  <data name="Settings_OpenAIHeader" xml:space="preserve">
-    <value>OpenAI 설명 설정</value>
-  </data>
   <data name="Settings_OpenAIDescription" xml:space="preserve">
     <value>OpenAI API 설정을 구성하여 호출 세부 정보에서 '설명' 기능을 활성화합니다.
 API 호출에서 '설명'을 클릭하면 시스템이 구성된 OpenAI 모델을 사용하여 토큰 수가 왜 그런지, 비용이 어떻게 계산되는지, 수치에 영향을 주는 요인들을 자세히 분석한 내용을 생성합니다.</value>
@@ -346,38 +334,11 @@ API 호출에서 '설명'을 클릭하면 시스템이 구성된 OpenAI 모델�
   <data name="Settings_PromptTemplate" xml:space="preserve">
     <value>프롬프트 템플릿:</value>
   </data>
-  <data name="Settings_DeleteConfirm" xml:space="preserve">
-    <value>'{0}'의 가격을 삭제하시겠습니까?</value>
-  </data>
-  <data name="Settings_DeleteTitle" xml:space="preserve">
-    <value>삭제 확인</value>
-  </data>
-  <data name="Settings_NoSelection" xml:space="preserve">
-    <value>삭제할 모델을 선택하세요.</value>
-  </data>
-  <data name="Settings_NoSelectionTitle" xml:space="preserve">
-    <value>선택 없음</value>
-  </data>
-  <data name="Settings_NewModelId" xml:space="preserve">
-    <value>new-model-id</value>
-  </data>
-  <data name="Settings_NewModelName" xml:space="preserve">
-    <value>새 모델</value>
-  </data>
-  <data name="Settings_CachedInputColumn" xml:space="preserve">
-    <value>캐시된 입력 ($/100만 토큰)</value>
-  </data>
   <data name="Common_Close" xml:space="preserve">
     <value>닫기</value>
   </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>취소</value>
-  </data>
-  <data name="Common_Yes" xml:space="preserve">
-    <value>예</value>
-  </data>
-  <data name="Common_No" xml:space="preserve">
-    <value>아니요</value>
   </data>
   <data name="Common_Error" xml:space="preserve">
     <value>오류</value>
@@ -395,59 +356,8 @@ API 호출에서 '설명'을 클릭하면 시스템이 구성된 OpenAI 모델�
     <value>초기화</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
-  <data name="Settings_OpenAIPricingLink" xml:space="preserve">
-    <value>OpenAI API 요금</value>
-  </data>
-  <data name="Settings_ApiModelIdColumn" xml:space="preserve">
-    <value>API 모델 ID</value>
-  </data>
-  <data name="Settings_DisplayNameColumn" xml:space="preserve">
-    <value>표시 이름</value>
-  </data>
-  <data name="Settings_InputColumn" xml:space="preserve">
-    <value>입력 ($/100만 토큰)</value>
-  </data>
-  <data name="Settings_OutputColumn" xml:space="preserve">
-    <value>출력 ($/100만 토큰)</value>
-  </data>
-  <data name="Settings_LastCheckedColumn" xml:space="preserve">
-    <value>마지막 확인</value>
-  </data>
-  <data name="Settings_AddNewModel" xml:space="preserve">
-    <value>새 모델 추가</value>
-  </data>
-  <data name="Settings_DeleteSelected" xml:space="preserve">
-    <value>선택 항목 삭제</value>
-  </data>
-  <data name="Settings_ResetToDefaults" xml:space="preserve">
-    <value>기본값으로 재설정</value>
-  </data>
-  <data name="Settings_ResetConfirm" xml:space="preserve">
-    <value>모든 사용자 정의 모델이 삭제되고 기본 가격표로 복원됩니다. 계속하시겠습니까?</value>
-  </data>
-  <data name="Settings_ResetConfirmTitle" xml:space="preserve">
-    <value>가격 재설정</value>
-  </data>
-  <data name="Settings_ResetComplete" xml:space="preserve">
-    <value>가격표가 기본값으로 재설정되었습니다.</value>
-  </data>
   <data name="Settings_ResetCompleteTitle" xml:space="preserve">
     <value>재설정 완료</value>
-  </data>
-  <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>업데이트된 기본 가격이 있습니다(버전 {0}). 가격표를 업데이트하시겠습니까? 새 모델이 추가되며, 수정한 모델은 변경되지 않습니다.</value>
-  </data>
-  <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
-    <value>가격 업데이트 사용 가능</value>
-  </data>
-  <data name="Settings_ResetRowTooltip" xml:space="preserve">
-    <value>이 모델을 기본값으로 재설정</value>
-  </data>
-  <data name="Settings_ResetRow" xml:space="preserve">
-    <value>재설정</value>
-  </data>
-  <data name="Settings_DontAskAgain" xml:space="preserve">
-    <value>다시 묻지 않음</value>
   </data>
   <data name="Settings_ProxyBypassHeader" xml:space="preserve">
     <value>프록시 우회 목록</value>
@@ -477,9 +387,6 @@ netsh winhttp reset proxy</value>
   <data name="Main_CallsWithoutPrice" xml:space="preserve">
     <value>가격이 없는 호출: {0}. 총 비용과 평균에 포함되지 않습니다. 설정에서 다음 모델의 가격을 입력하세요: {1}</value>
   </data>
-  <data name="Settings_ModelIdInUse" xml:space="preserve">
-    <value>모델 ID '{0}'이(가) 이미 표에 있습니다.</value>
-  </data>
   <data name="Settings_FetchPrices" xml:space="preserve">
     <value>가격 가져오기</value>
   </data>
@@ -495,7 +402,7 @@ netsh winhttp reset proxy</value>
     <value>가격 목록을 읽을 수 없거나 사용할 수 없는 가격이 포함되어 있습니다.</value>
   </data>
   <data name="Settings_PricesUpToDate" xml:space="preserve">
-    <value>표의 가격이 최신 상태입니다.</value>
+    <value>가격 목록이 업데이트되었습니다. 사용 중인 모델의 가격은 그대로입니다.</value>
   </data>
   <data name="Settings_SourceColumn" xml:space="preserve">
     <value>출처</value>
@@ -510,22 +417,13 @@ netsh winhttp reset proxy</value>
     <value>가격 변경</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>이 가격은 {0} 가격 목록에서 가져온 것입니다. 단위는 백만 토큰당 미국 달러이며 입력 / 캐시된 입력 / 출력 순입니다. 업데이트할 모델을 선택하세요. 이미 기록된 비용은 변경되지 않습니다.</value>
+    <value>{0} 가격 목록에 사용 중인 다음 모델의 새 가격이 있습니다. 단위는 백만 토큰당 미국 달러이며 입력 / 캐시된 입력 / 출력 순입니다. 직접 입력한 가격과 이미 기록된 비용은 변경되지 않습니다.</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>현재</value>
   </data>
   <data name="Prices_NewColumn" xml:space="preserve">
     <value>신규</value>
-  </data>
-  <data name="Prices_NoteColumn" xml:space="preserve">
-    <value>참고</value>
-  </data>
-  <data name="Prices_NoteNew" xml:space="preserve">
-    <value>새 모델</value>
-  </data>
-  <data name="Prices_NoteEdited" xml:space="preserve">
-    <value>직접 편집함</value>
   </data>
   <data name="Prices_Apply" xml:space="preserve">
     <value>업데이트</value>
@@ -671,5 +569,74 @@ netsh winhttp reset proxy</value>
   </data>
   <data name="App_StartErrorTitle" xml:space="preserve">
     <value>시작 오류</value>
+  </data>
+  <data name="Settings_PricesPage" xml:space="preserve">
+    <value>가격</value>
+  </data>
+  <data name="Settings_ProxyPage" xml:space="preserve">
+    <value>프록시</value>
+  </data>
+  <data name="Prices_SearchHint" xml:space="preserve">
+    <value>모든 모델 검색</value>
+  </data>
+  <data name="Prices_AllProviders" xml:space="preserve">
+    <value>모든 제공업체</value>
+  </data>
+  <data name="Prices_ProviderColumn" xml:space="preserve">
+    <value>제공업체</value>
+  </data>
+  <data name="Prices_CallsColumn" xml:space="preserve">
+    <value>호출</value>
+  </data>
+  <data name="Prices_InputColumn" xml:space="preserve">
+    <value>입력</value>
+  </data>
+  <data name="Prices_CachedColumn" xml:space="preserve">
+    <value>캐시된 입력</value>
+  </data>
+  <data name="Prices_OutputColumn" xml:space="preserve">
+    <value>출력</value>
+  </data>
+  <data name="Prices_Used" xml:space="preserve">
+    <value>호출했거나 가격을 입력한 모델입니다. 다른 모델은 검색하여 찾을 수 있습니다.</value>
+  </data>
+  <data name="Prices_NoneUsed" xml:space="preserve">
+    <value>아직 기록된 호출이 없습니다. 검색하여 모델을 찾으세요.</value>
+  </data>
+  <data name="Prices_Found" xml:space="preserve">
+    <value>찾은 모델: {0}</value>
+  </data>
+  <data name="Prices_EnterFor" xml:space="preserve">
+    <value>{0} 가격 입력</value>
+  </data>
+  <data name="Prices_NoPriceYet" xml:space="preserve">
+    <value>이 모델에는 가격이 없어 호출 비용이 계산되지 않습니다.</value>
+  </data>
+  <data name="Prices_FromOwn" xml:space="preserve">
+    <value>이 가격은 {0}에 직접 입력했습니다.</value>
+  </data>
+  <data name="Prices_FromInstalled" xml:space="preserve">
+    <value>이 가격은 애플리케이션과 함께 설치되었으며 {0}에 확인되었습니다.</value>
+  </data>
+  <data name="Prices_FromList" xml:space="preserve">
+    <value>이 가격은 {0} 가격 목록에서 {1}에 가져온 것입니다.</value>
+  </data>
+  <data name="Prices_OfficialLink" xml:space="preserve">
+    <value>공식 가격</value>
+  </data>
+  <data name="Prices_UseOwn" xml:space="preserve">
+    <value>내 가격 사용</value>
+  </data>
+  <data name="Prices_RemoveOwn" xml:space="preserve">
+    <value>내 가격 제거</value>
+  </data>
+  <data name="Prices_EntryHint" xml:space="preserve">
+    <value>백만 토큰당 미국 달러입니다. 캐시된 토큰의 가격이 입력과 같으면 캐시된 입력 가격을 비워 두세요. 가격 0은 모델이 무료임을 의미합니다.</value>
+  </data>
+  <data name="Prices_Invalid" xml:space="preserve">
+    <value>입력 및 출력 가격을 0에서 10000 사이의 숫자로 입력하세요(예: 1.25).</value>
+  </data>
+  <data name="Prices_SaveQuestion" xml:space="preserve">
+    <value>{0}에 입력한 가격을 저장하시겠습니까?</value>
   </data>
 </root>

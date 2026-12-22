@@ -315,18 +315,6 @@ Error al iniciar la monitorización</value>
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>Copiado</value>
   </data>
-  <data name="Settings_Title" xml:space="preserve">
-    <value>Configuración - Precios de modelos</value>
-  </data>
-  <data name="Settings_ModelPricingHeader" xml:space="preserve">
-    <value>Configuración de precios de modelos</value>
-  </data>
-  <data name="Settings_CheckUpdates" xml:space="preserve">
-    <value>Buscar actualizaciones:</value>
-  </data>
-  <data name="Settings_OpenAIHeader" xml:space="preserve">
-    <value>Configuración de explicación de OpenAI</value>
-  </data>
   <data name="Settings_OpenAIDescription" xml:space="preserve">
     <value>Configure los ajustes de la API de OpenAI para habilitar la función "Explicar" en los Detalles de llamada.
 Cuando haga clic en "Explicar" en cualquier llamada API, el sistema usará el modelo de OpenAI configurado para generar un desglose detallado que explique por qué los recuentos de tokens son los que son, cómo se calculan los costes y los factores que influyen en las cifras.</value>
@@ -346,38 +334,11 @@ Cuando haga clic en "Explicar" en cualquier llamada API, el sistema usará el mo
   <data name="Settings_PromptTemplate" xml:space="preserve">
     <value>Plantilla del prompt:</value>
   </data>
-  <data name="Settings_DeleteConfirm" xml:space="preserve">
-    <value>¿Está seguro de que desea eliminar el precio de '{0}'?</value>
-  </data>
-  <data name="Settings_DeleteTitle" xml:space="preserve">
-    <value>Confirmar eliminación</value>
-  </data>
-  <data name="Settings_NoSelection" xml:space="preserve">
-    <value>Seleccione un modelo para eliminar.</value>
-  </data>
-  <data name="Settings_NoSelectionTitle" xml:space="preserve">
-    <value>Sin selección</value>
-  </data>
-  <data name="Settings_NewModelId" xml:space="preserve">
-    <value>new-model-id</value>
-  </data>
-  <data name="Settings_NewModelName" xml:space="preserve">
-    <value>Nuevo modelo</value>
-  </data>
-  <data name="Settings_CachedInputColumn" xml:space="preserve">
-    <value>Entrada en caché ($/1M tokens)</value>
-  </data>
   <data name="Common_Close" xml:space="preserve">
     <value>Cerrar</value>
   </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>Cancelar</value>
-  </data>
-  <data name="Common_Yes" xml:space="preserve">
-    <value>Sí</value>
-  </data>
-  <data name="Common_No" xml:space="preserve">
-    <value>No</value>
   </data>
   <data name="Common_Error" xml:space="preserve">
     <value>Error</value>
@@ -395,59 +356,8 @@ Cuando haga clic en "Explicar" en cualquier llamada API, el sistema usará el mo
     <value>Restablecer</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
-  <data name="Settings_OpenAIPricingLink" xml:space="preserve">
-    <value>Precios de la API de OpenAI</value>
-  </data>
-  <data name="Settings_ApiModelIdColumn" xml:space="preserve">
-    <value>ID del modelo API</value>
-  </data>
-  <data name="Settings_DisplayNameColumn" xml:space="preserve">
-    <value>Nombre para mostrar</value>
-  </data>
-  <data name="Settings_InputColumn" xml:space="preserve">
-    <value>Entrada ($/1M tokens)</value>
-  </data>
-  <data name="Settings_OutputColumn" xml:space="preserve">
-    <value>Salida ($/1M tokens)</value>
-  </data>
-  <data name="Settings_LastCheckedColumn" xml:space="preserve">
-    <value>Última comprobación</value>
-  </data>
-  <data name="Settings_AddNewModel" xml:space="preserve">
-    <value>Añadir nuevo modelo</value>
-  </data>
-  <data name="Settings_DeleteSelected" xml:space="preserve">
-    <value>Eliminar seleccionado</value>
-  </data>
-  <data name="Settings_ResetToDefaults" xml:space="preserve">
-    <value>Restablecer valores predeterminados</value>
-  </data>
-  <data name="Settings_ResetConfirm" xml:space="preserve">
-    <value>Esto eliminará todos los modelos personalizados y restaurará la tabla de precios predeterminada. ¿Está seguro?</value>
-  </data>
-  <data name="Settings_ResetConfirmTitle" xml:space="preserve">
-    <value>Restablecer precios</value>
-  </data>
-  <data name="Settings_ResetComplete" xml:space="preserve">
-    <value>La tabla de precios se ha restablecido a los valores predeterminados.</value>
-  </data>
   <data name="Settings_ResetCompleteTitle" xml:space="preserve">
     <value>Restablecimiento completado</value>
-  </data>
-  <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>Hay precios predeterminados actualizados disponibles (versión {0}). ¿Desea actualizar su tabla de precios? Se añaden los modelos nuevos y no se cambian los modelos que ha modificado.</value>
-  </data>
-  <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
-    <value>Actualizaciones de precios disponibles</value>
-  </data>
-  <data name="Settings_ResetRowTooltip" xml:space="preserve">
-    <value>Restablecer este modelo a los valores predeterminados</value>
-  </data>
-  <data name="Settings_ResetRow" xml:space="preserve">
-    <value>Restab.</value>
-  </data>
-  <data name="Settings_DontAskAgain" xml:space="preserve">
-    <value>No volver a preguntar</value>
   </data>
   <data name="Settings_ProxyBypassHeader" xml:space="preserve">
     <value>Lista de omisión de proxy</value>
@@ -477,9 +387,6 @@ netsh winhttp reset proxy</value>
   <data name="Main_CallsWithoutPrice" xml:space="preserve">
     <value>Llamadas sin precio: {0}. No se incluyen en el costo total ni en el promedio. Introduzca un precio en Configuración para: {1}</value>
   </data>
-  <data name="Settings_ModelIdInUse" xml:space="preserve">
-    <value>El ID de modelo «{0}» ya está en la tabla.</value>
-  </data>
   <data name="Settings_FetchPrices" xml:space="preserve">
     <value>Obtener precios</value>
   </data>
@@ -495,7 +402,7 @@ netsh winhttp reset proxy</value>
     <value>La lista de precios no se pudo leer o contiene un precio que no se puede usar.</value>
   </data>
   <data name="Settings_PricesUpToDate" xml:space="preserve">
-    <value>Los precios de la tabla están actualizados.</value>
+    <value>La lista de precios se ha actualizado. Los precios de los modelos que usa son los mismos.</value>
   </data>
   <data name="Settings_SourceColumn" xml:space="preserve">
     <value>Origen</value>
@@ -510,22 +417,13 @@ netsh winhttp reset proxy</value>
     <value>Cambios de precios</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>Estos precios proceden de la lista de precios de {0}. Están en dólares estadounidenses por millón de tokens: entrada / entrada en caché / salida. Marque los modelos que desea actualizar. Los costos ya registrados no cambian.</value>
+    <value>La lista de precios de {0} tiene precios nuevos para estos modelos que usted usa. Están en dólares estadounidenses por millón de tokens: entrada / entrada en caché / salida. Sus propios precios y los costos ya registrados no cambian.</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>Actual</value>
   </data>
   <data name="Prices_NewColumn" xml:space="preserve">
     <value>Nuevo</value>
-  </data>
-  <data name="Prices_NoteColumn" xml:space="preserve">
-    <value>Nota</value>
-  </data>
-  <data name="Prices_NoteNew" xml:space="preserve">
-    <value>Nuevo modelo</value>
-  </data>
-  <data name="Prices_NoteEdited" xml:space="preserve">
-    <value>Modificado por usted</value>
   </data>
   <data name="Prices_Apply" xml:space="preserve">
     <value>Actualizar</value>
@@ -671,5 +569,74 @@ Su configuración de proxy se restaurará al cerrar la aplicación.</value>
   </data>
   <data name="App_StartErrorTitle" xml:space="preserve">
     <value>Error de inicio</value>
+  </data>
+  <data name="Settings_PricesPage" xml:space="preserve">
+    <value>Precios</value>
+  </data>
+  <data name="Settings_ProxyPage" xml:space="preserve">
+    <value>Proxy</value>
+  </data>
+  <data name="Prices_SearchHint" xml:space="preserve">
+    <value>Buscar en todos los modelos</value>
+  </data>
+  <data name="Prices_AllProviders" xml:space="preserve">
+    <value>Todos los proveedores</value>
+  </data>
+  <data name="Prices_ProviderColumn" xml:space="preserve">
+    <value>Proveedor</value>
+  </data>
+  <data name="Prices_CallsColumn" xml:space="preserve">
+    <value>Llamadas</value>
+  </data>
+  <data name="Prices_InputColumn" xml:space="preserve">
+    <value>Entrada</value>
+  </data>
+  <data name="Prices_CachedColumn" xml:space="preserve">
+    <value>Entrada en caché</value>
+  </data>
+  <data name="Prices_OutputColumn" xml:space="preserve">
+    <value>Salida</value>
+  </data>
+  <data name="Prices_Used" xml:space="preserve">
+    <value>Los modelos a los que ha llamado o para los que ha introducido un precio. Use la búsqueda para encontrar cualquier otro modelo.</value>
+  </data>
+  <data name="Prices_NoneUsed" xml:space="preserve">
+    <value>Aún no se ha registrado ninguna llamada. Use la búsqueda para encontrar un modelo.</value>
+  </data>
+  <data name="Prices_Found" xml:space="preserve">
+    <value>Modelos encontrados: {0}</value>
+  </data>
+  <data name="Prices_EnterFor" xml:space="preserve">
+    <value>Introducir un precio para {0}</value>
+  </data>
+  <data name="Prices_NoPriceYet" xml:space="preserve">
+    <value>No hay precio para este modelo, por lo que sus llamadas no tienen costo.</value>
+  </data>
+  <data name="Prices_FromOwn" xml:space="preserve">
+    <value>Introdujo este precio el {0}.</value>
+  </data>
+  <data name="Prices_FromInstalled" xml:space="preserve">
+    <value>Este precio se instaló con la aplicación y se comprobó el {0}.</value>
+  </data>
+  <data name="Prices_FromList" xml:space="preserve">
+    <value>Este precio procede de la lista de precios de {0}, obtenida el {1}.</value>
+  </data>
+  <data name="Prices_OfficialLink" xml:space="preserve">
+    <value>Precios oficiales</value>
+  </data>
+  <data name="Prices_UseOwn" xml:space="preserve">
+    <value>Usar mi propio precio</value>
+  </data>
+  <data name="Prices_RemoveOwn" xml:space="preserve">
+    <value>Quitar mi precio</value>
+  </data>
+  <data name="Prices_EntryHint" xml:space="preserve">
+    <value>Dólares estadounidenses por millón de tokens. Deje vacío el precio de entrada en caché si los tokens en caché cuestan lo mismo que la entrada. Un precio de 0 significa que el modelo es gratuito.</value>
+  </data>
+  <data name="Prices_Invalid" xml:space="preserve">
+    <value>Introduzca los precios de entrada y salida como números de 0 a 10000, por ejemplo 1.25.</value>
+  </data>
+  <data name="Prices_SaveQuestion" xml:space="preserve">
+    <value>¿Desea guardar el precio que ha escrito para {0}?</value>
   </data>
 </root>

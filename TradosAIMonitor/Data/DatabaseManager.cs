@@ -13,7 +13,6 @@ namespace TradosAIMonitor.Data
         private readonly string _connectionString;
         private readonly string _dbPath;
 
-        public const string CurrentDefaultPricingVersion = DefaultPricing.Version;
         public const string DefaultProxyBypassList = "*.adobe.com;*.adobe.io;*.adobelogin.com;*.services.adobe.com;<local>";
 
         public DatabaseManager() : this(DefaultPath())
@@ -68,16 +67,24 @@ namespace TradosAIMonitor.Data
                 CREATE INDEX IF NOT EXISTS idx_timestamp ON ApiCalls(Timestamp);
                 CREATE INDEX IF NOT EXISTS idx_model ON ApiCalls(Model);
 
-                CREATE TABLE IF NOT EXISTS ModelPricing (
-                    Provider TEXT NOT NULL DEFAULT 'openai',
+                CREATE TABLE IF NOT EXISTS PriceList (
+                    Provider TEXT NOT NULL,
                     ApiModelId TEXT NOT NULL,
-                    ModelName TEXT NOT NULL,
                     InputPrice REAL NOT NULL,
                     CachedInputPrice REAL,
                     OutputPrice REAL NOT NULL,
-                    LastChecked TEXT NOT NULL,
-                    IsUserModified INTEGER DEFAULT 0,
+                    Date TEXT NOT NULL,
                     Source TEXT,
+                    PRIMARY KEY (Provider, ApiModelId)
+                );
+
+                CREATE TABLE IF NOT EXISTS OwnPrices (
+                    Provider TEXT NOT NULL,
+                    ApiModelId TEXT NOT NULL,
+                    InputPrice REAL NOT NULL,
+                    CachedInputPrice REAL,
+                    OutputPrice REAL NOT NULL,
+                    Date TEXT NOT NULL,
                     PRIMARY KEY (Provider, ApiModelId)
                 );
 
@@ -96,16 +103,6 @@ namespace TradosAIMonitor.Data
             MigrateDatabase(connection);
             RepairMisreadCalls(connection);
 
-            // Insert default pricing if table is empty
-            var checkCommand = connection.CreateCommand();
-            checkCommand.CommandText = "SELECT COUNT(*) FROM ModelPricing";
-            var count = (long)checkCommand.ExecuteScalar()!;
-
-            if (count == 0)
-            {
-                InsertDefaultPricing(connection);
-            }
-
             // Insert default settings if table is empty
             var settingsCheckCommand = connection.CreateCommand();
             settingsCheckCommand.CommandText = "SELECT COUNT(*) FROM AppSettings";
@@ -115,43 +112,12 @@ namespace TradosAIMonitor.Data
             {
                 InsertDefaultSettings(connection);
             }
+
+            UpdateInstalledPrices(connection);
         }
 
         private void MigrateDatabase(SqliteConnection connection)
         {
-            // Check if IsUserModified column exists in ModelPricing
-            var checkCommand = connection.CreateCommand();
-            checkCommand.CommandText = "PRAGMA table_info(ModelPricing)";
-
-            bool hasIsUserModified = false;
-            bool hasSource = false;
-
-            using (var reader = checkCommand.ExecuteReader())
-            {
-                while (reader.Read())
-                {
-                    var columnName = reader.GetString(1);
-                    if (columnName == "IsUserModified") hasIsUserModified = true;
-                    if (columnName == "Source") hasSource = true;
-                }
-            }
-
-            if (!hasIsUserModified)
-            {
-                var alterCommand = connection.CreateCommand();
-                alterCommand.CommandText = "ALTER TABLE ModelPricing ADD COLUMN IsUserModified INTEGER DEFAULT 0";
-                alterCommand.ExecuteNonQuery();
-                LogManager.Info("Database migrated: Added IsUserModified column to ModelPricing");
-            }
-
-            if (!hasSource)
-            {
-                var alterCommand = connection.CreateCommand();
-                alterCommand.CommandText = "ALTER TABLE ModelPricing ADD COLUMN Source TEXT";
-                alterCommand.ExecuteNonQuery();
-                LogManager.Info("Database migrated: Added Source column to ModelPricing");
-            }
-
             // Check if PriceMissing column exists in ApiCalls
             var checkCallsCommand = connection.CreateCommand();
             checkCallsCommand.CommandText = "SELECT COUNT(*) FROM pragma_table_info('ApiCalls') WHERE name = 'PriceMissing'";
@@ -170,7 +136,18 @@ namespace TradosAIMonitor.Data
                 LogManager.Info("Database migrated: Added PriceMissing column to ApiCalls");
             }
 
-            AddProvider(connection);
+            // Check if Provider column exists in ApiCalls
+            checkCallsCommand.CommandText = "SELECT COUNT(*) FROM pragma_table_info('ApiCalls') WHERE name = 'Provider'";
+
+            if ((long)checkCallsCommand.ExecuteScalar()! == 0)
+            {
+                // Earlier versions recorded only OpenAI's calls
+                var alterCommand = connection.CreateCommand();
+                alterCommand.CommandText = "ALTER TABLE ApiCalls ADD COLUMN Provider TEXT NOT NULL DEFAULT 'openai'";
+                alterCommand.ExecuteNonQuery();
+                LogManager.Info("Database migrated: Added Provider column to ApiCalls");
+            }
+
 
             // Check which columns exist in AppSettings
             var checkSettingsCommand = connection.CreateCommand();
@@ -211,48 +188,67 @@ namespace TradosAIMonitor.Data
 
                 LogManager.Info("Database migrated: Added ProxyBypassList column to AppSettings");
             }
+
+            MoveOldPrices(connection);
         }
 
         /// <summary>
-        /// Earlier versions recorded only OpenAI's calls and prices, and did not store the provider.
+        /// Earlier versions kept every price in one table, ModelPricing. This moves them to OwnPrices and PriceList and removes the table.
+        /// All of them were OpenAI's.
         /// </summary>
-        private static void AddProvider(SqliteConnection connection)
+        private static void MoveOldPrices(SqliteConnection connection)
         {
             var checkCommand = connection.CreateCommand();
-            checkCommand.CommandText = "SELECT COUNT(*) FROM pragma_table_info('ApiCalls') WHERE name = 'Provider'";
-            if ((long)checkCommand.ExecuteScalar()! > 0)
-                return;
+            checkCommand.CommandText = "SELECT COUNT(*), COALESCE(SUM(name = 'IsUserModified'), 0) FROM pragma_table_info('ModelPricing')";
+            bool hasIsUserModified;
+            using (var reader = checkCommand.ExecuteReader())
+            {
+                reader.Read();
+                if (reader.GetInt64(0) == 0)
+                    return;
+                // The first versions did not record which prices the user had entered
+                hasIsUserModified = reader.GetInt64(1) > 0;
+            }
 
-            // SQLite cannot change a primary key, so the price table is made again.
-            // One transaction, so that a failure leaves both tables as they were.
+            // The prices are moved and the table is removed together or not at all
             using var transaction = connection.BeginTransaction();
-            var command = connection.CreateCommand();
-            command.CommandText = @"
-                ALTER TABLE ApiCalls ADD COLUMN Provider TEXT NOT NULL DEFAULT 'openai';
+            var readCommand = connection.CreateCommand();
+            // A row at zero was waiting for its price, and one with the placeholder ID was never finished
+            readCommand.CommandText = $@"
+                SELECT ApiModelId, InputPrice, CachedInputPrice, OutputPrice, LastChecked, {(hasIsUserModified ? "COALESCE(IsUserModified, 0)" : "0")}
+                FROM ModelPricing
+                WHERE InputPrice + OutputPrice > 0 AND ApiModelId <> 'new-model-id'";
 
-                CREATE TABLE ModelPricingWithProvider (
-                    Provider TEXT NOT NULL DEFAULT 'openai',
-                    ApiModelId TEXT NOT NULL,
-                    ModelName TEXT NOT NULL,
-                    InputPrice REAL NOT NULL,
-                    CachedInputPrice REAL,
-                    OutputPrice REAL NOT NULL,
-                    LastChecked TEXT NOT NULL,
-                    IsUserModified INTEGER DEFAULT 0,
-                    Source TEXT,
-                    PRIMARY KEY (Provider, ApiModelId)
-                );
+            var prices = new List<ModelPrice>();
+            using (var reader = readCommand.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    prices.Add(new ModelPrice(
+                        Provider.OpenAI.Id,
+                        reader.GetString(0),
+                        reader.GetDouble(1),
+                        reader.IsDBNull(2) ? null : reader.GetDouble(2),
+                        reader.GetDouble(3),
+                        null,
+                        DateTime.Parse(reader.GetString(4), CultureInfo.InvariantCulture),
+                        reader.GetInt64(5) == 1));
+                }
+            }
 
-                INSERT INTO ModelPricingWithProvider
-                    (Provider, ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source)
-                SELECT 'openai', ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source
-                FROM ModelPricing;
+            // A row where the user changed only the name has the installed price
+            var own = prices.Where(price => price.IsOwn && DefaultPricing.Find(price.ProviderId, price.ApiModelId)?.CostsTheSameAs(price) != true).ToList();
+            foreach (var price in own)
+                SaveOwnPrice(connection, price);
+            // The installed prices are added next. The dates of the earlier ones say when they were installed, not when they were checked
+            SaveListedPrices(connection, prices.Where(price => !price.IsOwn && DefaultPricing.Find(price.ProviderId, price.ApiModelId) == null));
 
-                DROP TABLE ModelPricing;
-                ALTER TABLE ModelPricingWithProvider RENAME TO ModelPricing;";
-            command.ExecuteNonQuery();
+            var dropCommand = connection.CreateCommand();
+            // Without a version, the installed prices are added to the list next
+            dropCommand.CommandText = "DROP TABLE ModelPricing; UPDATE AppSettings SET DefaultPricingVersion = NULL";
+            dropCommand.ExecuteNonQuery();
             transaction.Commit();
-            LogManager.Info("Database migrated: Added the provider to ApiCalls and ModelPricing");
+            LogManager.Info($"Database migrated: moved {own.Count} prices that the user entered to OwnPrices");
         }
 
         /// <summary>
@@ -324,34 +320,29 @@ namespace TradosAIMonitor.Data
             return true;
         }
 
-        private void InsertDefaultPricing(SqliteConnection connection)
+        /// <summary>
+        /// Puts the installed prices in the price list, once for each version of them.
+        /// </summary>
+        private static void UpdateInstalledPrices(SqliteConnection connection)
         {
-            foreach (var model in DefaultPricing.Models)
+            var checkCommand = connection.CreateCommand();
+            checkCommand.CommandText = "SELECT (SELECT COUNT(*) FROM PriceList), (SELECT DefaultPricingVersion FROM AppSettings WHERE Id = 1)";
+            using (var reader = checkCommand.ExecuteReader())
             {
-                InsertDefaultModel(connection, model);
+                reader.Read();
+                if (reader.GetInt64(0) > 0 && !reader.IsDBNull(1) && string.CompareOrdinal(reader.GetString(1), DefaultPricing.Version) >= 0)
+                    return;
             }
 
-            // Set the version when inserting defaults
+            using var transaction = connection.BeginTransaction();
+            SaveListedPrices(connection, DefaultPricing.Prices);
+
             var versionCommand = connection.CreateCommand();
             versionCommand.CommandText = "UPDATE AppSettings SET DefaultPricingVersion = @version WHERE Id = 1";
-            versionCommand.Parameters.AddWithValue("@version", CurrentDefaultPricingVersion);
+            versionCommand.Parameters.AddWithValue("@version", DefaultPricing.Version);
             versionCommand.ExecuteNonQuery();
-        }
-
-        private static void InsertDefaultModel(SqliteConnection connection, DefaultModelPricing model)
-        {
-            var insertCommand = connection.CreateCommand();
-            insertCommand.CommandText = @"
-                INSERT INTO ModelPricing (Provider, ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified)
-                VALUES (@provider, @id, @name, @input, @cached, @output, @date, 0)";
-            insertCommand.Parameters.AddWithValue("@provider", Provider.OpenAI.Id);
-            insertCommand.Parameters.AddWithValue("@id", model.ApiModelId);
-            insertCommand.Parameters.AddWithValue("@name", model.ModelName);
-            insertCommand.Parameters.AddWithValue("@input", model.InputPrice);
-            insertCommand.Parameters.AddWithValue("@cached", model.CachedInputPrice.HasValue ? model.CachedInputPrice.Value : DBNull.Value);
-            insertCommand.Parameters.AddWithValue("@output", model.OutputPrice);
-            insertCommand.Parameters.AddWithValue("@date", CurrentDefaultPricingVersion);
-            insertCommand.ExecuteNonQuery();
+            transaction.Commit();
+            LogManager.Info($"Installed prices of {DefaultPricing.Version} added to the price list");
         }
 
         private void InsertDefaultSettings(SqliteConnection connection)
@@ -387,259 +378,142 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                 VALUES (1, '', '', @prompt, @version, @bypass);
             ";
             insertCommand.Parameters.AddWithValue("@prompt", defaultPrompt);
-            insertCommand.Parameters.AddWithValue("@version", CurrentDefaultPricingVersion);
+            insertCommand.Parameters.AddWithValue("@version", DefaultPricing.Version);
             insertCommand.Parameters.AddWithValue("@bypass", DefaultProxyBypassList);
             insertCommand.ExecuteNonQuery();
         }
 
-        public List<ModelPricingData> GetAllPricing()
+        /// <summary>
+        /// Reads the price list and the user's own prices.
+        /// </summary>
+        public PriceBook GetPrices()
         {
-            var pricing = new List<ModelPricingData>();
-
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
+            return new PriceBook(
+                ReadPrices(connection, "SELECT Provider, ApiModelId, InputPrice, CachedInputPrice, OutputPrice, Date, NULL FROM OwnPrices", true),
+                ReadPrices(connection, "SELECT Provider, ApiModelId, InputPrice, CachedInputPrice, OutputPrice, Date, Source FROM PriceList", false));
+        }
+
+        private static List<ModelPrice> ReadPrices(SqliteConnection connection, string sql, bool isOwn)
+        {
+            var prices = new List<ModelPrice>();
             var command = connection.CreateCommand();
-            command.CommandText = "SELECT ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source, Provider FROM ModelPricing ORDER BY ApiModelId, Provider";
+            command.CommandText = sql;
 
             using var reader = command.ExecuteReader();
             while (reader.Read())
             {
-                pricing.Add(new ModelPricingData
-                {
-                    ApiModelId = reader.GetString(0),
-                    ModelName = reader.GetString(1),
-                    InputPrice = reader.GetDouble(2),
-                    CachedInputPrice = reader.IsDBNull(3) ? (double?)null : reader.GetDouble(3),
-                    OutputPrice = reader.GetDouble(4),
-                    LastChecked = DateTime.Parse(reader.GetString(5)),
-                    IsUserModified = !reader.IsDBNull(6) && reader.GetInt32(6) == 1,
-                    Source = reader.IsDBNull(7) ? null : reader.GetString(7),
-                    ProviderId = reader.GetString(8)
-                });
+                prices.Add(new ModelPrice(
+                    reader.GetString(0),
+                    reader.GetString(1),
+                    reader.GetDouble(2),
+                    reader.IsDBNull(3) ? null : reader.GetDouble(3),
+                    reader.GetDouble(4),
+                    reader.IsDBNull(6) ? null : reader.GetString(6),
+                    DateTime.Parse(reader.GetString(5), CultureInfo.InvariantCulture),
+                    isOwn));
             }
 
-            return pricing;
+            return prices;
         }
 
         /// <summary>
-        /// Finds the price of a provider's model. A dated name, such as gpt-5.5-2026-04-23, falls back to the name without the date.
+        /// Saves a price the user entered. It is used in place of the price list until it is removed.
         /// </summary>
-        public ModelPricingData? GetPricing(string providerId, string apiModelId)
+        public void SaveOwnPrice(ModelPrice price)
         {
-            var pricing = GetExactPricing(providerId, apiModelId);
-            if (pricing is { HasPrice: true })
-                return pricing;
-
-            var undatedId = PriceList.WithoutDate(apiModelId);
-            pricing = undatedId == apiModelId ? null : GetExactPricing(providerId, undatedId);
-            return pricing is { HasPrice: true } ? pricing : null;
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+            SaveOwnPrice(connection, price);
         }
 
-        private ModelPricingData? GetExactPricing(string providerId, string apiModelId)
+        private static void SaveOwnPrice(SqliteConnection connection, ModelPrice price)
+        {
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+                INSERT OR REPLACE INTO OwnPrices (Provider, ApiModelId, InputPrice, CachedInputPrice, OutputPrice, Date)
+                VALUES (@provider, @id, @input, @cached, @output, @date)";
+            AddPriceParameters(command, price);
+            command.ExecuteNonQuery();
+        }
+
+        public void DeleteOwnPrice(string providerId, string apiModelId)
         {
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
             var command = connection.CreateCommand();
-            command.CommandText = "SELECT ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source, Provider FROM ModelPricing WHERE Provider = @provider AND ApiModelId = @id";
+            command.CommandText = "DELETE FROM OwnPrices WHERE Provider = @provider AND ApiModelId = @id";
             command.Parameters.AddWithValue("@provider", providerId);
             command.Parameters.AddWithValue("@id", apiModelId);
 
-            using var reader = command.ExecuteReader();
-            if (reader.Read())
-            {
-                return new ModelPricingData
-                {
-                    ApiModelId = reader.GetString(0),
-                    ModelName = reader.GetString(1),
-                    InputPrice = reader.GetDouble(2),
-                    CachedInputPrice = reader.IsDBNull(3) ? (double?)null : reader.GetDouble(3),
-                    OutputPrice = reader.GetDouble(4),
-                    LastChecked = DateTime.Parse(reader.GetString(5)),
-                    IsUserModified = !reader.IsDBNull(6) && reader.GetInt32(6) == 1,
-                    Source = reader.IsDBNull(7) ? null : reader.GetString(7),
-                    ProviderId = reader.GetString(8)
-                };
-            }
-
-            return null;
-        }
-
-        public void ResetPricingToDefaults()
-        {
-            using var connection = new SqliteConnection(_connectionString);
-            connection.Open();
-
-            // Clear all existing pricing
-            var deleteCommand = connection.CreateCommand();
-            deleteCommand.CommandText = "DELETE FROM ModelPricing";
-            deleteCommand.ExecuteNonQuery();
-
-            // Insert defaults
-            InsertDefaultPricing(connection);
-
-            LogManager.Info("Pricing reset to defaults");
-        }
-
-        public void ApplyDefaultPricingUpdates()
-        {
-            using var connection = new SqliteConnection(_connectionString);
-            connection.Open();
-
-            var previousVersion = GetDefaultPricingVersion() ?? DefaultPricing.FirstVersion;
-
-            foreach (var model in DefaultPricing.Models)
-            {
-                // Check if model exists
-                var checkCommand = connection.CreateCommand();
-                checkCommand.CommandText = "SELECT IsUserModified FROM ModelPricing WHERE Provider = @provider AND ApiModelId = @id";
-                checkCommand.Parameters.AddWithValue("@provider", Provider.OpenAI.Id);
-                checkCommand.Parameters.AddWithValue("@id", model.ApiModelId);
-
-                var result = checkCommand.ExecuteScalar();
-
-                if (result == null)
-                {
-                    // Model doesn't exist - user may have deleted it, don't re-add
-                    // unless it is new since the prices the user has
-                    if (string.Compare(model.AddedIn, previousVersion, StringComparison.Ordinal) > 0)
-                        InsertDefaultModel(connection, model);
-
-                    continue;
-                }
-
-                var isUserModified = Convert.ToInt32(result) == 1;
-
-                if (!isUserModified)
-                {
-                    // Update pricing for unmodified models, unless their price was fetched after these were checked
-                    var updateCommand = connection.CreateCommand();
-                    updateCommand.CommandText = @"
-                        UPDATE ModelPricing 
-                        SET InputPrice = @input, CachedInputPrice = @cached, OutputPrice = @output, LastChecked = @date, Source = NULL
-                        WHERE Provider = @provider AND ApiModelId = @id AND LastChecked <= @date";
-                    updateCommand.Parameters.AddWithValue("@provider", Provider.OpenAI.Id);
-                    updateCommand.Parameters.AddWithValue("@id", model.ApiModelId);
-                    updateCommand.Parameters.AddWithValue("@input", model.InputPrice);
-                    updateCommand.Parameters.AddWithValue("@cached", model.CachedInputPrice.HasValue ? model.CachedInputPrice.Value : DBNull.Value);
-                    updateCommand.Parameters.AddWithValue("@output", model.OutputPrice);
-                    updateCommand.Parameters.AddWithValue("@date", CurrentDefaultPricingVersion);
-                    updateCommand.ExecuteNonQuery();
-                }
-            }
-
-            // Update version
-            SetDefaultPricingVersion(CurrentDefaultPricingVersion);
-
-            LogManager.Info("Default pricing updates applied");
-        }
-
-        public string? GetDefaultPricingVersion()
-        {
-            using var connection = new SqliteConnection(_connectionString);
-            connection.Open();
-
-            var command = connection.CreateCommand();
-            command.CommandText = "SELECT DefaultPricingVersion FROM AppSettings WHERE Id = 1";
-
-            var result = command.ExecuteScalar();
-            return result == DBNull.Value ? null : result?.ToString();
-        }
-
-        public void SetDefaultPricingVersion(string version)
-        {
-            using var connection = new SqliteConnection(_connectionString);
-            connection.Open();
-
-            var command = connection.CreateCommand();
-            command.CommandText = "UPDATE AppSettings SET DefaultPricingVersion = @version WHERE Id = 1";
-            command.Parameters.AddWithValue("@version", version);
-            command.ExecuteNonQuery();
-        }
-
-        public bool HasDefaultPricingUpdatesAvailable()
-        {
-            var currentVersion = GetDefaultPricingVersion();
-            return string.IsNullOrEmpty(currentVersion) ||
-                   string.Compare(currentVersion, CurrentDefaultPricingVersion, StringComparison.Ordinal) < 0;
-        }
-
-        public void UpsertPricing(ModelPricingData pricing)
-        {
-            using var connection = new SqliteConnection(_connectionString);
-            connection.Open();
-
-            var command = connection.CreateCommand();
-            command.CommandText = @"
-                INSERT INTO ModelPricing (Provider, ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified)
-                VALUES (@provider, @id, @name, @input, @cached, @output, @date, 1)
-                ON CONFLICT(Provider, ApiModelId) DO UPDATE SET
-                    ModelName = @name,
-                    InputPrice = @input,
-                    CachedInputPrice = @cached,
-                    OutputPrice = @output,
-                    LastChecked = @date,
-                    IsUserModified = 1,
-                    Source = NULL";
-
-            command.Parameters.AddWithValue("@provider", pricing.ProviderId);
-            command.Parameters.AddWithValue("@id", pricing.ApiModelId);
-            command.Parameters.AddWithValue("@name", pricing.ModelName);
-            command.Parameters.AddWithValue("@input", pricing.InputPrice);
-            command.Parameters.AddWithValue("@cached", pricing.CachedInputPrice.HasValue ? pricing.CachedInputPrice.Value : DBNull.Value);
-            command.Parameters.AddWithValue("@output", pricing.OutputPrice);
-            command.Parameters.AddWithValue("@date", pricing.LastChecked.ToString("yyyy-MM-dd"));
-
             command.ExecuteNonQuery();
         }
 
         /// <summary>
-        /// Saves prices from a public list, all or none. The name the user sees for a model is kept.
+        /// Updates the price list, all or none. A model that is not among the prices keeps the one it has.
         /// </summary>
-        public void ApplyListedPrices(IEnumerable<ListedPrice> prices, string source, DateTime date)
+        public void UpdatePriceList(IEnumerable<ModelPrice> prices)
         {
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
             using var transaction = connection.BeginTransaction();
+            SaveListedPrices(connection, prices);
+            transaction.Commit();
+        }
 
+        private static void SaveListedPrices(SqliteConnection connection, IEnumerable<ModelPrice> prices)
+        {
             foreach (var price in prices)
             {
                 var command = connection.CreateCommand();
+                // An installed price does not replace one that was fetched after it was checked
                 command.CommandText = @"
-                    INSERT INTO ModelPricing (Provider, ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source)
-                    VALUES (@provider, @id, @id, @input, @cached, @output, @date, 0, @source)
+                    INSERT INTO PriceList (Provider, ApiModelId, InputPrice, CachedInputPrice, OutputPrice, Date, Source)
+                    VALUES (@provider, @id, @input, @cached, @output, @date, @source)
                     ON CONFLICT(Provider, ApiModelId) DO UPDATE SET
                         InputPrice = @input,
                         CachedInputPrice = @cached,
                         OutputPrice = @output,
-                        LastChecked = @date,
-                        IsUserModified = 0,
-                        Source = @source";
-                command.Parameters.AddWithValue("@provider", price.ProviderId);
-                command.Parameters.AddWithValue("@id", price.ApiModelId);
-                command.Parameters.AddWithValue("@input", price.InputPrice);
-                command.Parameters.AddWithValue("@cached", price.CachedInputPrice.HasValue ? price.CachedInputPrice.Value : DBNull.Value);
-                command.Parameters.AddWithValue("@output", price.OutputPrice);
-                command.Parameters.AddWithValue("@date", date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
-                command.Parameters.AddWithValue("@source", source);
+                        Date = @date,
+                        Source = @source
+                    WHERE Date <= @date";
+                AddPriceParameters(command, price);
+                command.Parameters.AddWithValue("@source", (object?)price.Source ?? DBNull.Value);
                 command.ExecuteNonQuery();
             }
-
-            transaction.Commit();
         }
 
-        public void DeletePricing(string providerId, string apiModelId)
+        private static void AddPriceParameters(SqliteCommand command, ModelPrice price)
         {
+            command.Parameters.AddWithValue("@provider", price.ProviderId);
+            command.Parameters.AddWithValue("@id", price.ApiModelId);
+            command.Parameters.AddWithValue("@input", price.InputPrice);
+            command.Parameters.AddWithValue("@cached", price.CachedInputPrice.HasValue ? price.CachedInputPrice.Value : DBNull.Value);
+            command.Parameters.AddWithValue("@output", price.OutputPrice);
+            command.Parameters.AddWithValue("@date", price.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>
+        /// The models the user has called, with the number of calls to each.
+        /// </summary>
+        public List<CalledModel> GetCalledModels()
+        {
+            var models = new List<CalledModel>();
+
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
             var command = connection.CreateCommand();
-            command.CommandText = "DELETE FROM ModelPricing WHERE Provider = @provider AND ApiModelId = @id";
-            command.Parameters.AddWithValue("@provider", providerId);
-            command.Parameters.AddWithValue("@id", apiModelId);
+            command.CommandText = "SELECT Provider, Model, COUNT(*) FROM ApiCalls GROUP BY Provider, Model";
 
-            command.ExecuteNonQuery();
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+                models.Add(new CalledModel(reader.GetString(0), reader.GetString(1), reader.GetInt32(2)));
+
+            return models;
         }
 
         public void LogApiCall(ApiCallData data)
@@ -954,35 +828,9 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             command.CommandText = "DELETE FROM ApiCalls";
             command.ExecuteNonQuery();
         }
-
-        public void ResetModelToDefault(string providerId, string apiModelId)
-        {
-            var defaultModel = DefaultPricing.Find(providerId, apiModelId);
-
-            if (defaultModel == null)
-                return; // Not a default model, can't reset
-
-            using var connection = new SqliteConnection(_connectionString);
-            connection.Open();
-
-            var command = connection.CreateCommand();
-            command.CommandText = @"
-        UPDATE ModelPricing 
-        SET ModelName = @name, InputPrice = @input, CachedInputPrice = @cached, 
-            OutputPrice = @output, LastChecked = @date, IsUserModified = 0, Source = NULL
-        WHERE Provider = @provider AND ApiModelId = @id";
-            command.Parameters.AddWithValue("@provider", providerId);
-            command.Parameters.AddWithValue("@id", defaultModel.ApiModelId);
-            command.Parameters.AddWithValue("@name", defaultModel.ModelName);
-            command.Parameters.AddWithValue("@input", defaultModel.InputPrice);
-            command.Parameters.AddWithValue("@cached", defaultModel.CachedInputPrice.HasValue ? defaultModel.CachedInputPrice.Value : DBNull.Value);
-            command.Parameters.AddWithValue("@output", defaultModel.OutputPrice);
-            command.Parameters.AddWithValue("@date", CurrentDefaultPricingVersion);
-            command.ExecuteNonQuery();
-
-            LogManager.Info($"Reset model {apiModelId} to defaults");
-        }
     }
+
+    public record CalledModel(string ProviderId, string ApiModelId, int Calls);
 
     public class ApiCallData
     {
@@ -1010,42 +858,6 @@ Keep the explanation practical and to the point and DO NOT offer further assista
         public string? FullResponse { get; set; }
         public string Reference1 { get; set; } = "";
         public string Reference2 { get; set; } = "";
-    }
-
-    public class ModelPricingData
-    {
-        /// <summary>
-        /// Whether the application is installed with a price for the model, so there is one to go back to.
-        /// </summary>
-        public bool HasInstalledPrice => DefaultPricing.Find(ProviderId, ApiModelId) != null;
-
-        /// <summary>
-        /// The Id of the Provider the price is for.
-        /// </summary>
-        public required string ProviderId { get; set; }
-
-        public string ApiModelId { get; set; } = "";
-        public string ModelName { get; set; } = "";
-        public double InputPrice { get; set; }
-        public double? CachedInputPrice { get; set; }
-        public double OutputPrice { get; set; }
-        public DateTime LastChecked { get; set; }
-        public bool IsUserModified { get; set; }
-
-        /// <summary>
-        /// The public list the price came from. Null for an installed price or one the user entered.
-        /// </summary>
-        public string? Source { get; set; }
-
-        /// <summary>
-        /// A new row starts at zero, so a model with both prices at zero has not been given a price yet.
-        /// </summary>
-        public bool HasPrice => InputPrice > 0 || OutputPrice > 0;
-
-        /// <summary>
-        /// The row was added in the Settings window now open, so its API model ID can still be entered.
-        /// </summary>
-        public bool IsNew { get; set; }
     }
 
     public class AppSettingsData

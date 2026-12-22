@@ -65,61 +65,98 @@ namespace TradosAIMonitor.Tests
             Assert.Equal("Ã¼", file.Open().GetCallById(id)!.FullRequest);
         }
 
-        // The tables as they were before the provider was stored
-        private const string WithoutProvider = @"
+        // The tables as they were when all prices were in one, without the two columns that came later
+        private const string OneTable = @"
             ALTER TABLE ApiCalls DROP COLUMN Provider;
-            CREATE TABLE Earlier (
+            DROP TABLE PriceList;
+            DROP TABLE OwnPrices;
+            CREATE TABLE ModelPricing (
                 ApiModelId TEXT PRIMARY KEY, ModelName TEXT NOT NULL, InputPrice REAL NOT NULL, CachedInputPrice REAL,
-                OutputPrice REAL NOT NULL, LastChecked TEXT NOT NULL, IsUserModified INTEGER DEFAULT 0, Source TEXT);
-            INSERT INTO Earlier
-                SELECT ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source FROM ModelPricing;
-            DROP TABLE ModelPricing;
-            ALTER TABLE Earlier RENAME TO ModelPricing;";
+                OutputPrice REAL NOT NULL, LastChecked TEXT NOT NULL, IsUserModified INTEGER DEFAULT 0);
+            INSERT INTO ModelPricing VALUES
+                ('gpt-4o', 'GPT-4o', 2.5, 1.25, 10, '2026-01-02', 0),
+                ('gpt-5', 'GPT-5', 88, NULL, 88, '2099-01-02', 0),
+                ('retired', 'Retired', 6, NULL, 7, '2026-01-02', 0),
+                ('gpt-4.1', 'GPT-4.1', 9, NULL, 9, '2026-01-02', 1),
+                ('mine', 'Mine', 3, 0.5, 4, '2026-01-02', 1),
+                ('gpt-5-mini', 'Only the name was changed', 0.25, 0.025, 2, '2026-01-02', 1),
+                ('waiting', 'Waiting for a price', 0, NULL, 0, '2026-01-02', 1),
+                ('new-model-id', 'New Model', 1, NULL, 2, '2026-01-02', 1);";
 
-        private static object[] Describe(DatabaseManager database)
+        private static (string, double, double?, double, DateTime)[] OwnPrices(DatabaseManager database)
         {
-            return database.GetAllPricing()
-                .Select(price => (object)(price.ProviderId, price.ApiModelId, price.ModelName, price.InputPrice, price.CachedInputPrice,
-                    (price.OutputPrice, price.LastChecked, price.IsUserModified, price.Source)))
+            return database.GetPrices().Own
+                .OrderBy(price => price.ApiModelId, StringComparer.Ordinal)
+                .Select(price => (price.ApiModelId, price.InputPrice, price.CachedInputPrice, price.OutputPrice, price.Date))
                 .ToArray();
         }
 
         [Fact]
-        public void An_earlier_database_keeps_its_calls_and_prices_and_they_become_OpenAIs()
+        public void An_earlier_database_keeps_its_calls_and_the_users_prices()
         {
             using var file = new TemporaryDatabase();
+            var id = Store(file.Open(), "request", "response");
+            file.Execute(OneTable);
+
             var database = file.Open();
-            var id = Store(database, "request", "response");
-            database.UpsertPricing(new ModelPricingData { ProviderId = Provider.OpenAI.Id, ApiModelId = "mine", ModelName = "Mine", InputPrice = 3, OutputPrice = 4, LastChecked = new DateTime(2026, 1, 2) });
-            database.ApplyListedPrices(new[] { new ListedPrice(Provider.OpenAI.Id, "listed", 1, 0.1, 2) }, "LiteLLM", new DateTime(2026, 3, 4));
-            var before = Describe(database);
-            file.Execute(WithoutProvider);
 
-            database = file.Open();
-
-            Assert.Equal(before, Describe(database));
+            var date = new DateTime(2026, 1, 2);
+            var expected = new (string, double, double?, double, DateTime)[] { ("gpt-4.1", 9, null, 9, date), ("mine", 3, 0.5, 4, date) };
+            Assert.Equal(expected, OwnPrices(database));
             var call = database.GetCallById(id)!;
             Assert.Equal((Provider.OpenAI.Id, "gpt-4o", "request", "response"), (call.ProviderId, call.Model, call.FullRequest, call.FullResponse));
-            Assert.Equal(before, Describe(file.Open()));
+            // The installed prices replace the earlier ones in the list, and one that is not installed any more stays
+            var prices = database.GetPrices();
+            Assert.Equal(1.25, prices.Find(Provider.OpenAI.Id, "gpt-5")!.InputPrice);
+            Assert.Equal(6, prices.Find(Provider.OpenAI.Id, "retired")!.InputPrice);
+            Assert.Null(prices.Find(Provider.OpenAI.Id, "waiting"));
+            Assert.Null(prices.Find(Provider.OpenAI.Id, "new-model-id"));
+            // The second start has nothing to move
+            Assert.Equal(expected, OwnPrices(file.Open()));
         }
 
         [Fact]
-        public void A_failed_update_leaves_the_database_as_it_was()
+        public void The_first_versions_did_not_record_the_users_prices()
         {
             using var file = new TemporaryDatabase();
-            var database = file.Open();
-            var id = Store(database, "request", "response");
-            var before = Describe(database);
-            // The name the update uses is taken, so it fails after it has changed the calls
-            file.Execute(WithoutProvider + "CREATE TABLE ModelPricingWithProvider (Id INTEGER)");
+            file.Open();
+            file.Execute(OneTable + "ALTER TABLE ModelPricing DROP COLUMN IsUserModified;");
+
+            var prices = file.Open().GetPrices();
+
+            Assert.Empty(prices.Own);
+            Assert.Equal(3, prices.Find(Provider.OpenAI.Id, "mine")!.InputPrice);
+        }
+
+        [Fact]
+        public void A_failed_move_leaves_the_prices_as_they_were()
+        {
+            using var file = new TemporaryDatabase();
+            file.Open();
+            // The date of the last price cannot be saved in the list, so the move fails after it has saved the user's prices
+            file.Execute(OneTable + @"
+                CREATE TABLE PriceList (Provider TEXT, ApiModelId TEXT, InputPrice REAL, CachedInputPrice REAL, OutputPrice REAL,
+                    Date TEXT CHECK (Date <> '2020-01-01'), Source TEXT, PRIMARY KEY (Provider, ApiModelId));
+                UPDATE ModelPricing SET LastChecked = '2020-01-01' WHERE ApiModelId = 'retired'");
 
             Assert.Throws<SqliteException>(() => file.Open());
 
-            // This would fail if the column had been added
-            file.Execute("DROP TABLE ModelPricingWithProvider; ALTER TABLE ApiCalls ADD COLUMN Provider TEXT; ALTER TABLE ApiCalls DROP COLUMN Provider");
-            database = file.Open();
-            Assert.Equal(before, Describe(database));
-            Assert.Equal("request", database.GetCallById(id)!.FullRequest);
+            file.Execute("UPDATE ModelPricing SET LastChecked = '2026-01-02'");
+            Assert.Equal(new[] { "gpt-4.1", "mine" }, OwnPrices(file.Open()).Select(price => price.Item1));
+        }
+
+        [Fact]
+        public void Called_models_are_counted_for_each_provider()
+        {
+            using var file = new TemporaryDatabase();
+            var database = file.Open();
+            Store(database, "", "");
+            Store(database, "", "");
+            database.LogApiCall(new ApiCallData { ProviderId = "other", Model = "gpt-4o" });
+
+            Assert.Equal(
+                new[] { new CalledModel(Provider.OpenAI.Id, "gpt-4o", 2), new CalledModel("other", "gpt-4o", 1) },
+                database.GetCalledModels().OrderByDescending(model => model.Calls));
         }
 
         [Fact]

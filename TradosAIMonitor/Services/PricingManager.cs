@@ -21,7 +21,7 @@ namespace TradosAIMonitor.Services
             if (promptTokens == 0 && completionTokens == 0)
                 return 0.0;
 
-            var pricing = _dbManager.GetPricing(providerId, apiModelId);
+            var pricing = _dbManager.GetPrices().Find(providerId, apiModelId);
 
             if (pricing == null)
             {
@@ -54,9 +54,10 @@ namespace TradosAIMonitor.Services
         /// </summary>
         public void PriceRecordedCalls()
         {
+            var prices = _dbManager.GetPrices();
             foreach (var model in _dbManager.GetCallsWithoutPrice().GroupBy(call => (call.ProviderId, call.Model)))
             {
-                if (_dbManager.GetPricing(model.Key.ProviderId, model.Key.Model) == null)
+                if (prices.Find(model.Key.ProviderId, model.Key.Model) == null)
                     continue;
 
                 foreach (var call in model)

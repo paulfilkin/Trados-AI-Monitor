@@ -11,27 +11,9 @@ using TradosAIMonitor.Data;
 namespace TradosAIMonitor.Services
 {
     /// <summary>
-    /// A price from the public list, in US dollars per million tokens.
+    /// A model the user has called whose price would change. Current is null when it has none now.
     /// </summary>
-    public record ListedPrice(string ProviderId, string ApiModelId, double InputPrice, double? CachedInputPrice, double OutputPrice);
-
-    /// <summary>
-    /// A difference between the public list and the user's table. Current is null for a model the table does not have.
-    /// </summary>
-    public class PriceChange
-    {
-        public PriceChange(ModelPricingData? current, ListedPrice listed)
-        {
-            Current = current;
-            Listed = listed;
-            // A price the user has edited changes only if they choose it
-            IsSelected = current is not { IsUserModified: true };
-        }
-
-        public ModelPricingData? Current { get; }
-        public ListedPrice Listed { get; }
-        public bool IsSelected { get; set; }
-    }
+    public record PriceChange(string ApiModelId, ModelPrice? Current, ModelPrice New);
 
     /// <summary>
     /// The LiteLLM price list: https://github.com/BerriAI/litellm, MIT licence.
@@ -41,9 +23,6 @@ namespace TradosAIMonitor.Services
         public const string SourceName = "LiteLLM";
 
         private const string Address = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json";
-
-        // Far above any real price. A larger one means the list is not in dollars per token any more
-        private const double HighestPrice = 10_000;
 
         private static readonly HttpClient Client = new()
         {
@@ -62,16 +41,16 @@ namespace TradosAIMonitor.Services
         /// <summary>
         /// Reads the models whose calls the application records. Throws InvalidDataException if any of them has a price that cannot be used.
         /// </summary>
-        public static List<ListedPrice> Read(string json)
+        public static List<ModelPrice> Read(string json, DateTime date)
         {
-            var prices = new Dictionary<string, ListedPrice>();
+            var prices = new Dictionary<string, ModelPrice>();
 
             try
             {
                 using var document = JsonDocument.Parse(json);
                 foreach (var entry in document.RootElement.EnumerateObject())
                 {
-                    if (IsRecorded(entry) && ReadPrice(entry) is { } price)
+                    if (IsRecorded(entry) && ReadPrice(entry, date) is { } price)
                         prices[price.ApiModelId] = price;
                 }
             }
@@ -101,28 +80,21 @@ namespace TradosAIMonitor.Services
         }
 
         /// <summary>
-        /// Lists the models that are new or have a different price.
+        /// Lists the models in use whose price would change with a new list. The user's own prices never do.
         /// </summary>
-        public static List<PriceChange> Compare(IEnumerable<ModelPricingData> table, IEnumerable<ListedPrice> list)
+        public static List<PriceChange> Compare(PriceBook prices, IEnumerable<ModelPrice> list, IEnumerable<CalledModel> called)
         {
-            var current = table.ToDictionary(pricing => (pricing.ProviderId, pricing.ApiModelId));
+            var updated = prices.With(list);
 
-            return list
-                .Select(listed => new PriceChange(current.GetValueOrDefault((listed.ProviderId, listed.ApiModelId)), listed))
-                .Where(change => change.Current == null || !IsSamePrice(change.Current, change.Listed))
+            return called
+                .Select(model => (
+                    model.ApiModelId,
+                    Current: prices.Find(model.ProviderId, model.ApiModelId),
+                    New: updated.Find(model.ProviderId, model.ApiModelId)))
+                .Where(model => model.New != null && (model.Current == null || !model.Current.CostsTheSameAs(model.New)))
+                .Select(model => new PriceChange(model.ApiModelId, model.Current, model.New!))
+                .OrderBy(change => change.ApiModelId, StringComparer.Ordinal)
                 .ToList();
-        }
-
-        private static bool IsSamePrice(ModelPricingData current, ListedPrice listed)
-        {
-            return IsSame(current.InputPrice, listed.InputPrice)
-                && IsSame(current.CachedInputPrice, listed.CachedInputPrice)
-                && IsSame(current.OutputPrice, listed.OutputPrice);
-        }
-
-        private static bool IsSame(double? first, double? second)
-        {
-            return first.HasValue == second.HasValue && Math.Abs((first ?? 0) - (second ?? 0)) < 0.00001;
         }
 
         private static bool IsRecorded(JsonProperty entry)
@@ -143,14 +115,15 @@ namespace TradosAIMonitor.Services
             return element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
         }
 
-        private static ListedPrice? ReadPrice(JsonProperty entry)
+        private static ModelPrice? ReadPrice(JsonProperty entry, DateTime date)
         {
             var input = PerMillion(entry, "input_cost_per_token");
             var output = PerMillion(entry, "output_cost_per_token");
             if (input is null or 0 || output is null or 0)
                 return null; // The list has no price for it
 
-            return new ListedPrice(Provider.OpenAI.Id, entry.Name, input.Value, PerMillion(entry, "cache_read_input_token_cost"), output.Value);
+            return new ModelPrice(
+                Provider.OpenAI.Id, entry.Name, input.Value, PerMillion(entry, "cache_read_input_token_cost"), output.Value, SourceName, date, false);
         }
 
         private static double? PerMillion(JsonProperty entry, string name)
@@ -159,7 +132,8 @@ namespace TradosAIMonitor.Services
                 return null;
 
             if (value.ValueKind != JsonValueKind.Number || !value.TryGetDouble(out var perToken)
-                || !(perToken >= 0 && perToken * 1_000_000 <= HighestPrice))
+                // A larger price means the list is not in dollars per token any more
+                || !(perToken >= 0 && perToken * 1_000_000 <= PriceText.Highest))
                 throw new InvalidDataException($"The price list has a price for '{entry.Name}' that cannot be used");
 
             // The list has values such as 2.4999999999999998e-06

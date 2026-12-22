@@ -17,7 +17,7 @@ TradosAIMonitor.sln
 TradosAIMonitor/        the application
   App.xaml.cs           startup, proxy snapshot, watchdog launch, clean-up on exit
   MainWindow            the call list, statistics, export
-  SettingsWindow        prices, API key for Explain, proxy bypass list
+  SettingsWindow        the Prices, Explain and Proxy pages
   Data/                 DatabaseManager: SQLite schema, migrations, default prices
   Proxy/                TradosProxyServer: interception and usage parsing
   Services/             proxy snapshot, heartbeat, pricing, Explain, logging
@@ -38,7 +38,7 @@ dotnet build "TradosAIMonitor.sln" -warnaserror
 dotnet test "TradosAIMonitor.sln"
 ```
 
-- The tests cover the watchdog's decisions, the main window's size and position, recognising a leftover WinHTTP proxy, the address the proxy listens on, the hosts it decrypts, storing the provider of calls and prices, reading the text and the usage of a call, repairing calls stored with the wrong characters, prices and the calls that have none, reading a fetched price list, the Excel export, and the direction and the completeness of each language.  Nothing else has tests yet.
+- The tests cover the watchdog's decisions, the main window's size and position, recognising a leftover WinHTTP proxy, the address the proxy listens on, the hosts it decrypts, storing the provider of calls and prices, reading the text and the usage of a call, repairing calls stored with the wrong characters, prices and the calls that have none, the user's own prices and moving the earlier ones, the models the Prices page lists, reading and comparing a fetched price list, the Excel export, and the direction and the completeness of each language.  Nothing else has tests yet.
 - The application's project references `Watchdog` and `ProxyCleanup`, so a build or a publish puts both beside it.
 - A single-file publish needs each helper published into the same folder afterwards.  `.github/workflows/release.yml` has the commands.
 - The version is in `TradosAIMonitor/TradosAIMonitor.csproj` and `TradosAIMonitor/TradosAIMonitor.iss`.
