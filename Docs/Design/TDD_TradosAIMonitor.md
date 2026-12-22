@@ -24,12 +24,12 @@
 
 ## Executive Summary
 
-Trados AI Monitor is a production-ready Windows application that intercepts and monitors OpenAI API calls made by Trados Studio translation software. It provides real-time visibility into token consumption, cost tracking, and usage analytics without requiring external tools.
+Trados AI Monitor is a Windows application that shows what Trados Studio's OpenAI API calls cost. It runs a local proxy, reads the token usage from each response, works out the cost and stores the call.
 
 **Key Features:**
 - Real-time OpenAI API call interception via HTTP proxy
 - Token usage tracking (input, output, cached)
-- Cost calculation and session-based organisation
+- Cost calculation, with prices the user can edit or fetch
 - Excel export with full request/response data
 - AI-powered usage explanation via OpenAI API
 - 12-language localisation (including RTL languages)
@@ -126,23 +126,31 @@ TradosAIMonitor/
 ├── App.xaml[.cs]                   # Application entry point, startup logic
 ├── MainWindow.xaml[.cs]            # Primary UI, statistics dashboard
 ├── AboutWindow.xaml[.cs]           # About dialog
-├── LanguageWindow.xaml[.cs]        # Language selection UI
 ├── SettingsWindow.xaml[.cs]        # Settings and pricing configuration
-├── ExplanationWindow.xaml[.cs]     # AI explanation display
-├── AccessibilityHelper.cs          # Keyboard navigation support
+├── PriceChangesWindow.xaml[.cs]    # Fetched prices, for the user to accept
+├── Explanationwindow.xaml[.cs]     # AI explanation display
+├── CellModifiedConverter.cs        # Marks the prices the user has edited
+├── PriceSourceConverter.cs         # Shows where a price came from
 ├── LanguageManager.cs              # Localisation management
+├── LocalMessageBox.cs              # Message boxes in the direction of the language
+├── Settings.settings               # Sort column and direction of the call list
 │
 ├── Data/
-│   └── DatabaseManager.cs          # SQLite operations, schema management
+│   ├── DatabaseManager.cs          # SQLite operations, schema management
+│   └── DefaultPricing.cs           # The installed prices and their version
 │
 ├── Proxy/
 │   └── TradosProxyServer.cs        # HTTP proxy server, SSL interception
 │
 ├── Services/
+│   ├── ChatCompletion.cs           # Reads the model, text and usage of a call
+│   ├── ExcelExporter.cs            # Excel export
 │   ├── HeartbeatService.cs         # Watchdog heartbeat updates
 │   ├── LogonCleanup.cs             # Registers ProxyCleanup for the next logon
 │   ├── Logmanager.cs               # NLog wrapper
+│   ├── MessageText.cs              # Character sets and JSON formatting
 │   ├── Openaiexplainer.cs          # AI explanation feature
+│   ├── PriceList.cs                # Downloads and reads the public price list
 │   ├── PricingManager.cs           # Token cost calculations
 │   ├── ProxySnapshot.cs            # Proxy state capture/restore
 │   ├── WindowPlacement.cs          # Main window size and position at startup
@@ -196,7 +204,7 @@ ProxyCleanup/
 
 ### Tests (TradosAIMonitor.Tests.csproj)
 
-`tests/TradosAIMonitor.Tests/` holds the xUnit tests for the watchdog's decisions, the main window's size and position, recognising a leftover WinHTTP proxy, and the address the proxy listens on.
+`tests/TradosAIMonitor.Tests/` holds the xUnit tests. `CLAUDE.md` lists what they cover. `NoLogging.cs` keeps them from writing to the user's log, and `TemporaryDatabase.cs` gives each test a database of its own.
 
 ---
 
@@ -220,8 +228,8 @@ ProxyCleanup/
 
 **Shutdown Handlers:**
 - `Application_Exit` - Normal shutdown
-- `OnUnhandledException` - Unhandled exceptions (logs only, watchdog handles recovery)
-- `OnDispatcherUnhandledException` - UI thread exceptions
+- `OnUnhandledException` - Unhandled exceptions (logs and tells the user, watchdog handles recovery)
+- `OnDispatcherUnhandledException` - UI thread exceptions (logs, tells the user and carries on)
 - `OnProcessExit` - Process termination (Task Manager, shutdown)
 
 **Critical Sequence:**
@@ -231,11 +239,12 @@ ProxyCleanup/
 4. Launch watchdog
 5. Initialise language
 6. Delete a saved `license.key`, which contains the user's email address
-7. Show UI
+7. Clear a WinHTTP proxy left by an earlier version
+8. Show UI
 
 ### 2. TradosProxyServer.cs - HTTP Proxy
 
-**Technology:** Titanium.Web.Proxy v3.2.3
+**Technology:** Titanium.Web.Proxy
 
 **Address:** 127.0.0.1:8888 (hardcoded). The proxy listens on this address only, so other devices on the network cannot connect to it.
 
@@ -284,7 +293,7 @@ OnBeforeTunnelConnect():
 
 ### 3. DatabaseManager.cs - Data Persistence
 
-**Technology:** SQLite (Microsoft.Data.Sqlite v9.0.10)
+**Technology:** SQLite (Microsoft.Data.Sqlite)
 
 **Database Location:** `%APPDATA%\TradosAIMonitor\tradosai.db`
 
@@ -315,7 +324,7 @@ CREATE TABLE ModelPricing (
     ApiModelId TEXT PRIMARY KEY,
     ModelName TEXT NOT NULL,
     InputPrice REAL NOT NULL,           -- Per million tokens
-    CachedInputPrice REAL,              -- Per million tokens (50% discount)
+    CachedInputPrice REAL,              -- Per million tokens. Empty: cached tokens cost the input price
     OutputPrice REAL NOT NULL,          -- Per million tokens
     LastChecked TEXT NOT NULL,
     IsUserModified INTEGER DEFAULT 0,
@@ -326,7 +335,9 @@ CREATE TABLE AppSettings (
     Id INTEGER PRIMARY KEY CHECK (Id = 1),
     OpenAIApiKey TEXT,
     SelectedModel TEXT,
-    ExplanationPrompt TEXT
+    ExplanationPrompt TEXT,
+    DefaultPricingVersion TEXT,         -- The installed prices the user last took or refused
+    ProxyBypassList TEXT
 );
 ```
 
@@ -349,9 +360,12 @@ The calculation uses the standard rate for short inputs. Higher rates for long i
 
 **Key Operations:**
 - `LogApiCall()` - Inserts API call record with full JSON
-- `GetApiCalls()` - Retrieves calls with date filtering
-- `GetSessionStats()` - Aggregates by session (app start to stop)
-- `UpdatePricing()` - Allows user customisation
+- `GetRecentCalls()` - The latest 100 calls, for the list
+- `GetAllCalls()` - Every call, for the export
+- `GetStatistics()` - Totals over every call
+- `UpdateReference()` - Saves the references the user types
+- `UpsertPricing()` - Saves a price from Settings
+- `ClearAllData()` - Reset: deletes every call and keeps the prices and settings
 
 ### 4. ProxySnapshot.cs - State Management
 
@@ -395,16 +409,10 @@ HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings
 
 **Implementation:**
 ```csharp
-private Timer _timer;
-
 public void Start()
 {
-    _timer = new Timer(_ => UpdateHeartbeat(), null, 0, _updateIntervalMs);
-}
-
-private void UpdateHeartbeat()
-{
-    File.WriteAllText(_heartbeatFilePath, DateTime.UtcNow.ToString("O"));
+    UpdateHeartbeat();                            // writes the time to the file
+    _heartbeatTimer.Change(0, _updateIntervalMs);
 }
 ```
 
@@ -496,13 +504,13 @@ else
 
 **Implementation:**
 ```csharp
-public static void ChangeLanguage(string culture)
-{
-    Thread.CurrentThread.CurrentUICulture = new CultureInfo(culture);
-    Properties.Settings.Default.Language = culture;
-    Properties.Settings.Default.Save();
-}
+LanguageManager.Initialize();        // at startup: the saved language, or that of Windows
+LanguageManager.SetLanguage("de");   // sets the culture and saves it
 ```
+
+**Saved In:** `%APPDATA%\TradosAIMonitor\language.txt`
+
+**Chinese:** `CodeOf()` gives `zh-CN` for every form of Chinese, because Simplified is the only translation. The other languages use their two-letter code.
 
 **Resource Files:** All in `Resources/` directory with pattern `Strings.{culture}.resx`
 
@@ -589,11 +597,9 @@ OnBeforeTunnelConnect:
 
 **Evidence:** This limitation affects all proxy tools (Fiddler, Charles, etc.)
 
-**Technical Cause:** Windows `WinHttpOpen()` and `WinInetConnect()` read proxy settings once at initialisation.
-
 **Solution Attempted:** Broadcasting `INTERNET_OPTION_SETTINGS_CHANGED` helps but doesn't force running apps to reload.
 
-**User Documentation:** Application clearly states "Restart Trados Studio after starting monitor."
+**User Documentation:** The application does not tell the user.
 
 ---
 
@@ -609,7 +615,7 @@ OnBeforeTunnelConnect:
 
 ### Logging
 
-**Technology:** NLog v6.0.6
+**Technology:** NLog
 
 **Location:** `%APPDATA%\TradosAIMonitor\logs\`
 
@@ -657,8 +663,8 @@ OnBeforeTunnelConnect:
 ### XAML Binding
 
 ```xml
-<TextBlock Text="{x:Static resources:Strings.MainWindow_Title}" />
-<Button Content="{x:Static resources:Strings.Common_Start}" />
+<TextBlock Text="{x:Static res:Strings.Main_CallDetails}" />
+<Button Content="{x:Static res:Strings.Main_Export}" />
 ```
 
 ### C# Usage
@@ -666,15 +672,18 @@ OnBeforeTunnelConnect:
 ```csharp
 using TradosAIMonitor.Resources;
 
-string message = Strings.About_Title;
-MessageBox.Show(Strings.Error_DatabaseConnection);
+LocalMessageBox.Show(
+    string.Format(Strings.Export_Error, ex.Message),
+    Strings.Common_Error,
+    MessageBoxButton.OK,
+    MessageBoxImage.Error);
 ```
 
 ### Language Switching
 
 ```csharp
-LanguageManager.ChangeLanguage("de");
-// Requires application restart to apply to all windows
+LanguageManager.SetLanguage("de");
+// The application has to restart, and offers to
 ```
 
 ### RTL Languages
@@ -721,7 +730,9 @@ WPF does not take the direction from the language, so the application sets it:
 
 **Output Type:** WinExe (Windows application, no console)
 
-**Self-Contained:** Yes (includes .NET runtime)
+**Self-Contained:** The installer is made from a self-contained publish. The zip on GitHub is not self-contained and needs the .NET 10 Desktop Runtime.
+
+**Windows Forms:** `UseWindowsForms` is on because `SettingsWindow` uses it to find its monitor.
 
 ### Helper Programs
 
@@ -740,15 +751,13 @@ dotnet publish -c Release -r win-x64 --self-contained true
 - TradosAIMonitor.exe
 - Watchdog.exe and ProxyCleanup.exe, each with its `.dll` and `.runtimeconfig.json`
 - All dependencies (.dll files)
-- icon.ico, multifarious.png, TradosAIMonitor.png
 - NLog.config
+- LICENSE
 - All localised resource DLLs
 
 ### Inno Setup Installer
 
 **Script:** `TradosAIMonitor.iss`
-
-**Version:** 1.1.0
 
 **GUID:** `{E5355187-3764-43F6-ACD8-39E3A00686A1}`
 
@@ -760,7 +769,7 @@ dotnet publish -c Release -r win-x64 --self-contained true
 - Modern wizard UI
 - LZMA2 compression
 
-**Output:** `TradosAIMonitorSetup-1.1.0.exe`
+**Output:** `Releases\TradosAIMonitorSetup-<version>.exe`
 
 **Registry:**
 - Uninstall entry in user registry
@@ -768,20 +777,16 @@ dotnet publish -c Release -r win-x64 --self-contained true
 
 ### Version Management
 
-**Assembly Version:** Defined in `TradosAIMonitor.csproj`
+**Version:** In `TradosAIMonitor.csproj` and `TradosAIMonitor.iss`
 
-```xml
-<Version>1.1.0</Version>
-<Product>Trados AI Monitor</Product>
-<Copyright>Copyright © 2025 multifarious</Copyright>
-```
+**Release:** A version tag makes `.github/workflows/release.yml` publish the application and its helpers as single files, and attach them to a GitHub release as a zip.
 
 **Logged at Startup:**
 ```
 === APPLICATION STARTING ===
-Version: 1.1.0.0
-OS: Microsoft Windows NT 10.0.22631.0
-.NET: 8.0.10
+Version: <version>
+OS: <Windows version>
+.NET: <runtime version>
 ```
 
 ---
@@ -790,14 +795,14 @@ OS: Microsoft Windows NT 10.0.22631.0
 
 ### NuGet Packages
 
-| Package | Version | Purpose |
-|---------|---------|---------|
-| **ClosedXML** | 0.105.1 | Excel export |
-| **NLog** | 6.2.2 | Logging framework |
-| **NLog.Extensions.Logging** | 6.3.0 | .NET logging integration |
-| **Hardcodet.NotifyIcon.Wpf** | 2.0.1 | System tray icon |
-| **Titanium.Web.Proxy** | 3.2.3 | HTTP/HTTPS proxy |
-| **Microsoft.Data.Sqlite** | 10.0.16 | SQLite database |
+The versions are in `TradosAIMonitor.csproj`.
+
+| Package | Purpose |
+|---------|---------|
+| **ClosedXML** | Excel export |
+| **NLog** | Logging |
+| **Titanium.Web.Proxy** | HTTP/HTTPS proxy |
+| **Microsoft.Data.Sqlite** | SQLite database |
 
 ### Windows APIs (P/Invoke)
 
@@ -838,12 +843,14 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 - `OpenAIApiKey` - User's OpenAI API key for Explain feature
 - `SelectedModel` - Model to use for explanations (e.g., "gpt-4o-mini")
 - `ExplanationPrompt` - Customisable prompt template
+- `DefaultPricingVersion` - The installed prices the user last took or refused
+- `ProxyBypassList` - Hosts that do not go through the proxy
 
-### User Preferences (Properties.Settings)
+### User Preferences
 
-**Language:** Persisted via .NET Settings
+**Language:** `%APPDATA%\TradosAIMonitor\language.txt`
 
-**Location:** User application data directory
+**Sort order of the call list:** .NET settings (`Settings.settings`)
 
 ### NLog Configuration
 
@@ -916,7 +923,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 - Same limitation affects Fiddler, Charles, Burp Suite
 - Clear user documentation is simpler than unreliable workarounds
 
-**User Impact:** One-time restart requirement clearly communicated in UI.
+**User Impact:** Studio may have to be restarted after monitoring starts. The application does not say so.
 
 ### 5. Heartbeat-Based Crash Detection
 
@@ -942,16 +949,11 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 
 **Alternative Rejected:** Cloud database (complexity, privacy, costs), CSV files (poor query performance).
 
-### 7. Session-Based Organisation
+### 7. One List of Calls
 
-**Decision:** Group API calls by application run (session) rather than arbitrary time windows.
+**Decision:** Calls are kept in one list and are not grouped by project or by run of the application.
 
-**Rationale:**
-- Natural boundary for translation projects
-- Aligns with how translators work (start app → translate → close app)
-- Simplifies cost reporting
-
-**Implementation:** Session timestamp captured at proxy start, used for filtering.
+**Rationale:** The user marks calls with Reference 1 and Reference 2, and groups them in Excel after exporting.
 
 ### 8. 12-Language Localisation from Start
 
@@ -985,6 +987,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 |------|------|
 | Database | `%APPDATA%\TradosAIMonitor\tradosai.db` |
 | Logs | `%APPDATA%\TradosAIMonitor\logs\` |
+| Language | `%APPDATA%\TradosAIMonitor\language.txt` |
 | Snapshot | `%TEMP%\TradosProxy_Snapshot_{session}.json` |
 | Heartbeat | `%TEMP%\TradosProxy_Heartbeat_{session}.txt` |
 
@@ -1011,14 +1014,7 @@ HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce
 |------|----------|-------|
 | 8888 | HTTP/HTTPS | Local proxy server |
 
-### D. Exit Codes
-
-| Code | Meaning |
-|------|---------|
-| 0 | Normal shutdown |
-| -1 | Unhandled exception |
-
-### E. Known Limitations
+### D. Known Limitations
 
 1. **Proxy Caching:** Requires Trados Studio restart after starting monitor
 2. **Certificate Trust:** Users may see certificate warnings until root CA is trusted
@@ -1026,15 +1022,13 @@ HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce
 4. **Single Instance:** Only one monitor instance can run at a time (port 8888 conflict)
 5. **OpenAI Only:** Only monitors OpenAI API; does not capture other LLM providers
 
-### F. Future Considerations
+### E. Future Considerations
 
 1. **Multi-Provider Support:** Anthropic, Azure OpenAI, custom endpoints
 2. **Certificate Auto-Trust:** Silent root CA installation
-3. **Database Migration System:** Schema versioning for updates
-4. **Real-Time Dashboard:** Live updates without app restart requirement
-5. **Cost Alerts:** Configurable thresholds and notifications
-6. **Batch Export:** PDF reports, CSV exports
-7. **Usage Analytics:** Trends, models comparison, cost forecasting
+3. **Cost Alerts:** Configurable thresholds and notifications
+4. **Batch Export:** PDF reports, CSV exports
+5. **Usage Analytics:** Trends, models comparison, cost forecasting
 
 ---
 
@@ -1042,7 +1036,7 @@ HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 1.0 | 2025-11-18 | multifarious | Initial comprehensive documentation |
+| 1.0 | 2025-11-18 | multifarious | First version. Later changes are in the Git history |
 
 ---
 
