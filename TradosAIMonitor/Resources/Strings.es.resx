@@ -258,9 +258,6 @@ Error al iniciar la monitorización</value>
   <data name="Menu_Settings" xml:space="preserve">
     <value>Configuración</value>
   </data>
-  <data name="Menu_Language" xml:space="preserve">
-    <value>_Idioma</value>
-  </data>
   <data name="About_Title" xml:space="preserve">
     <value>Acerca de Trados AI Monitor</value>
   </data>
@@ -300,63 +297,6 @@ Error al iniciar la monitorización</value>
   <data name="About_Error" xml:space="preserve">
     <value>Error</value>
   </data>
-  <data name="Language_Title" xml:space="preserve">
-    <value>Seleccionar idioma</value>
-  </data>
-  <data name="Language_SelectLanguage" xml:space="preserve">
-    <value>Seleccionar idioma</value>
-  </data>
-  <data name="Language_Subtitle" xml:space="preserve">
-    <value>Elija su idioma preferido</value>
-  </data>
-  <data name="Language_English" xml:space="preserve">
-    <value>English</value>
-  </data>
-  <data name="Language_Arabic" xml:space="preserve">
-    <value>العربية</value>
-  </data>
-  <data name="Language_German" xml:space="preserve">
-    <value>Deutsch</value>
-  </data>
-  <data name="Language_Spanish" xml:space="preserve">
-    <value>Español</value>
-  </data>
-  <data name="Language_French" xml:space="preserve">
-    <value>Français</value>
-  </data>
-  <data name="Language_Hebrew" xml:space="preserve">
-    <value>עברית</value>
-  </data>
-  <data name="Language_Italian" xml:space="preserve">
-    <value>Italiano</value>
-  </data>
-  <data name="Language_Japanese" xml:space="preserve">
-    <value>日本語</value>
-  </data>
-  <data name="Language_Korean" xml:space="preserve">
-    <value>한국어</value>
-  </data>
-  <data name="Language_Portuguese" xml:space="preserve">
-    <value>Português</value>
-  </data>
-  <data name="Language_Ukrainian" xml:space="preserve">
-    <value>Українська</value>
-  </data>
-  <data name="Language_ChineseSimplified" xml:space="preserve">
-    <value>简体中文</value>
-  </data>
-  <data name="Language_Changed" xml:space="preserve">
-    <value>Idioma cambiado</value>
-  </data>
-  <data name="Language_Success" xml:space="preserve">
-    <value>Idioma cambiado</value>
-  </data>
-  <data name="Language_RestartPrompt" xml:space="preserve">
-    <value>La aplicación debe reiniciarse para aplicar el cambio de idioma. ¿Reiniciar ahora?</value>
-  </data>
-  <data name="Language_RestartTitle" xml:space="preserve">
-    <value>Reinicio requerido</value>
-  </data>
   <data name="Explanation_Title" xml:space="preserve">
     <value>Explicación del uso de tokens</value>
   </data>
@@ -384,9 +324,6 @@ Error al iniciar la monitorización</value>
   <data name="Settings_CheckUpdates" xml:space="preserve">
     <value>Buscar actualizaciones:</value>
   </data>
-  <data name="Settings_PricingLink" xml:space="preserve">
-    <value>Precios de la API de OpenAI</value>
-  </data>
   <data name="Settings_OpenAIHeader" xml:space="preserve">
     <value>Configuración de explicación de OpenAI</value>
   </data>
@@ -408,15 +345,6 @@ Cuando haga clic en "Explicar" en cualquier llamada API, el sistema usará el mo
   </data>
   <data name="Settings_PromptTemplate" xml:space="preserve">
     <value>Plantilla del prompt:</value>
-  </data>
-  <data name="Settings_AddModel" xml:space="preserve">
-    <value>Añadir modelo</value>
-  </data>
-  <data name="Settings_DeleteModel" xml:space="preserve">
-    <value>Eliminar modelo</value>
-  </data>
-  <data name="Settings_Close" xml:space="preserve">
-    <value>Cerrar</value>
   </data>
   <data name="Settings_DeleteConfirm" xml:space="preserve">
     <value>¿Está seguro de que desea eliminar el precio de '{0}'?</value>
@@ -445,9 +373,6 @@ Cuando haga clic en "Explicar" en cualquier llamada API, el sistema usará el mo
   <data name="Common_Cancel" xml:space="preserve">
     <value>Cancelar</value>
   </data>
-  <data name="Common_OK" xml:space="preserve">
-    <value>Aceptar</value>
-  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Sí</value>
   </data>
@@ -456,9 +381,6 @@ Cuando haga clic en "Explicar" en cualquier llamada API, el sistema usará el mo
   </data>
   <data name="Common_Error" xml:space="preserve">
     <value>Error</value>
-  </data>
-  <data name="Common_Success" xml:space="preserve">
-    <value>Éxito</value>
   </data>
   <data name="Main_LanguageRestartMessage" xml:space="preserve">
     <value>El idioma ha cambiado. ¿Desea reiniciar la aplicación ahora?</value>

@@ -236,24 +236,6 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to OK.
-        /// </summary>
-        public static string Common_OK {
-            get {
-                return ResourceManager.GetString("Common_OK", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Success.
-        /// </summary>
-        public static string Common_Success {
-            get {
-                return ResourceManager.GetString("Common_Success", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Yes.
         /// </summary>
         public static string Common_Yes {
@@ -313,177 +295,6 @@ namespace TradosAIMonitor.Resources {
         public static string Explanation_Title {
             get {
                 return ResourceManager.GetString("Explanation_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to العربية.
-        /// </summary>
-        public static string Language_Arabic {
-            get {
-                return ResourceManager.GetString("Language_Arabic", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Language changed.
-        /// </summary>
-        public static string Language_Changed {
-            get {
-                return ResourceManager.GetString("Language_Changed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 简体中文.
-        /// </summary>
-        public static string Language_ChineseSimplified {
-            get {
-                return ResourceManager.GetString("Language_ChineseSimplified", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to English.
-        /// </summary>
-        public static string Language_English {
-            get {
-                return ResourceManager.GetString("Language_English", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Français.
-        /// </summary>
-        public static string Language_French {
-            get {
-                return ResourceManager.GetString("Language_French", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Deutsch.
-        /// </summary>
-        public static string Language_German {
-            get {
-                return ResourceManager.GetString("Language_German", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to עברית.
-        /// </summary>
-        public static string Language_Hebrew {
-            get {
-                return ResourceManager.GetString("Language_Hebrew", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Italiano.
-        /// </summary>
-        public static string Language_Italian {
-            get {
-                return ResourceManager.GetString("Language_Italian", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 日本語.
-        /// </summary>
-        public static string Language_Japanese {
-            get {
-                return ResourceManager.GetString("Language_Japanese", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 한국어.
-        /// </summary>
-        public static string Language_Korean {
-            get {
-                return ResourceManager.GetString("Language_Korean", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Português.
-        /// </summary>
-        public static string Language_Portuguese {
-            get {
-                return ResourceManager.GetString("Language_Portuguese", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The application needs to restart for the language change to take effect. Restart now?.
-        /// </summary>
-        public static string Language_RestartPrompt {
-            get {
-                return ResourceManager.GetString("Language_RestartPrompt", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Restart Required.
-        /// </summary>
-        public static string Language_RestartTitle {
-            get {
-                return ResourceManager.GetString("Language_RestartTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Select Language.
-        /// </summary>
-        public static string Language_SelectLanguage {
-            get {
-                return ResourceManager.GetString("Language_SelectLanguage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Español.
-        /// </summary>
-        public static string Language_Spanish {
-            get {
-                return ResourceManager.GetString("Language_Spanish", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Choose your preferred language.
-        /// </summary>
-        public static string Language_Subtitle {
-            get {
-                return ResourceManager.GetString("Language_Subtitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Language Changed.
-        /// </summary>
-        public static string Language_Success {
-            get {
-                return ResourceManager.GetString("Language_Success", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Select Language.
-        /// </summary>
-        public static string Language_Title {
-            get {
-                return ResourceManager.GetString("Language_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Українська.
-        /// </summary>
-        public static string Language_Ukrainian {
-            get {
-                return ResourceManager.GetString("Language_Ukrainian", resourceCulture);
             }
         }
         
@@ -936,29 +747,11 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to _Language.
-        /// </summary>
-        public static string Menu_Language {
-            get {
-                return ResourceManager.GetString("Menu_Language", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Settings.
         /// </summary>
         public static string Menu_Settings {
             get {
                 return ResourceManager.GetString("Menu_Settings", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Add Model.
-        /// </summary>
-        public static string Settings_AddModel {
-            get {
-                return ResourceManager.GetString("Settings_AddModel", resourceCulture);
             }
         }
         
@@ -1008,29 +801,11 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Close.
-        /// </summary>
-        public static string Settings_Close {
-            get {
-                return ResourceManager.GetString("Settings_Close", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Are you sure you want to delete the pricing for &apos;{0}&apos;?.
         /// </summary>
         public static string Settings_DeleteConfirm {
             get {
                 return ResourceManager.GetString("Settings_DeleteConfirm", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Delete Model.
-        /// </summary>
-        public static string Settings_DeleteModel {
-            get {
-                return ResourceManager.GetString("Settings_DeleteModel", resourceCulture);
             }
         }
         
@@ -1194,15 +969,6 @@ namespace TradosAIMonitor.Resources {
         public static string Settings_PlaceholderList {
             get {
                 return ResourceManager.GetString("Settings_PlaceholderList", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to OpenAI API Pricing.
-        /// </summary>
-        public static string Settings_PricingLink {
-            get {
-                return ResourceManager.GetString("Settings_PricingLink", resourceCulture);
             }
         }
         

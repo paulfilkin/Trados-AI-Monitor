@@ -258,9 +258,6 @@
   <data name="Menu_Settings" xml:space="preserve">
     <value>设置</value>
   </data>
-  <data name="Menu_Language" xml:space="preserve">
-    <value>_语言</value>
-  </data>
   <data name="About_Title" xml:space="preserve">
     <value>关于 Trados AI Monitor</value>
   </data>
@@ -300,63 +297,6 @@
   <data name="About_Error" xml:space="preserve">
     <value>错误</value>
   </data>
-  <data name="Language_Title" xml:space="preserve">
-    <value>选择语言</value>
-  </data>
-  <data name="Language_SelectLanguage" xml:space="preserve">
-    <value>选择语言</value>
-  </data>
-  <data name="Language_Subtitle" xml:space="preserve">
-    <value>选择您偏好的语言</value>
-  </data>
-  <data name="Language_English" xml:space="preserve">
-    <value>English</value>
-  </data>
-  <data name="Language_Arabic" xml:space="preserve">
-    <value>العربية</value>
-  </data>
-  <data name="Language_German" xml:space="preserve">
-    <value>Deutsch</value>
-  </data>
-  <data name="Language_Spanish" xml:space="preserve">
-    <value>Español</value>
-  </data>
-  <data name="Language_French" xml:space="preserve">
-    <value>Français</value>
-  </data>
-  <data name="Language_Hebrew" xml:space="preserve">
-    <value>עברית</value>
-  </data>
-  <data name="Language_Italian" xml:space="preserve">
-    <value>Italiano</value>
-  </data>
-  <data name="Language_Japanese" xml:space="preserve">
-    <value>日本語</value>
-  </data>
-  <data name="Language_Korean" xml:space="preserve">
-    <value>한국어</value>
-  </data>
-  <data name="Language_Portuguese" xml:space="preserve">
-    <value>Português</value>
-  </data>
-  <data name="Language_Ukrainian" xml:space="preserve">
-    <value>Українська</value>
-  </data>
-  <data name="Language_ChineseSimplified" xml:space="preserve">
-    <value>简体中文</value>
-  </data>
-  <data name="Language_Changed" xml:space="preserve">
-    <value>语言已更改</value>
-  </data>
-  <data name="Language_Success" xml:space="preserve">
-    <value>语言已更改</value>
-  </data>
-  <data name="Language_RestartPrompt" xml:space="preserve">
-    <value>应用程序需要重新启动以使语言更改生效。现在重新启动吗？</value>
-  </data>
-  <data name="Language_RestartTitle" xml:space="preserve">
-    <value>需要重新启动</value>
-  </data>
   <data name="Explanation_Title" xml:space="preserve">
     <value>令牌使用说明</value>
   </data>
@@ -384,9 +324,6 @@
   <data name="Settings_CheckUpdates" xml:space="preserve">
     <value>检查更新：</value>
   </data>
-  <data name="Settings_PricingLink" xml:space="preserve">
-    <value>OpenAI API 定价</value>
-  </data>
   <data name="Settings_OpenAIHeader" xml:space="preserve">
     <value>OpenAI 说明设置</value>
   </data>
@@ -408,15 +345,6 @@
   </data>
   <data name="Settings_PromptTemplate" xml:space="preserve">
     <value>提示模板：</value>
-  </data>
-  <data name="Settings_AddModel" xml:space="preserve">
-    <value>添加模型</value>
-  </data>
-  <data name="Settings_DeleteModel" xml:space="preserve">
-    <value>删除模型</value>
-  </data>
-  <data name="Settings_Close" xml:space="preserve">
-    <value>关闭</value>
   </data>
   <data name="Settings_DeleteConfirm" xml:space="preserve">
     <value>确定要删除“{0}”的定价吗？</value>
@@ -445,9 +373,6 @@
   <data name="Common_Cancel" xml:space="preserve">
     <value>取消</value>
   </data>
-  <data name="Common_OK" xml:space="preserve">
-    <value>确定</value>
-  </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>是</value>
   </data>
@@ -456,9 +381,6 @@
   </data>
   <data name="Common_Error" xml:space="preserve">
     <value>错误</value>
-  </data>
-  <data name="Common_Success" xml:space="preserve">
-    <value>成功</value>
   </data>
   <data name="Main_LanguageRestartMessage" xml:space="preserve">
     <value>语言已更改。是否立即重新启动应用程序？</value>
