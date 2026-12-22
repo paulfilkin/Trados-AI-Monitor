@@ -117,7 +117,7 @@ namespace TradosAIMonitor.Data
 
                 CREATE TABLE IF NOT EXISTS ExplainAccounts (
                     Provider TEXT PRIMARY KEY,
-                    ApiKey TEXT NOT NULL,
+                    ProtectedKey TEXT NOT NULL,
                     Model TEXT NOT NULL
                 );
             ";
@@ -126,6 +126,7 @@ namespace TradosAIMonitor.Data
             // Run migrations for existing databases
             MigrateDatabase(connection);
             RepairMisreadCalls(connection);
+            RemoveLeftovers(connection);
 
             // Insert default settings if table is empty
             var settingsCheckCommand = connection.CreateCommand();
@@ -273,6 +274,7 @@ namespace TradosAIMonitor.Data
             }
 
             MoveOldPrices(connection);
+            ProtectKeys(connection);
             MoveOpenAIAccount(connection);
         }
 
@@ -308,6 +310,78 @@ namespace TradosAIMonitor.Data
         }
 
         /// <summary>
+        /// Earlier versions stored the keys as plain text. This encrypts them.
+        /// </summary>
+        private static void ProtectKeys(SqliteConnection connection)
+        {
+            var checkCommand = connection.CreateCommand();
+            checkCommand.CommandText = "SELECT COUNT(*) FROM pragma_table_info('ExplainAccounts') WHERE name = 'ApiKey'";
+            if ((long)checkCommand.ExecuteScalar()! == 0)
+                return;
+
+            // The column's name says whether the keys are encrypted, so both change together or not at all
+            using var transaction = connection.BeginTransaction();
+            var keys = new Dictionary<string, string>();
+            var readCommand = connection.CreateCommand();
+            readCommand.CommandText = "SELECT Provider, ApiKey FROM ExplainAccounts";
+            using (var reader = readCommand.ExecuteReader())
+            {
+                while (reader.Read())
+                    keys[reader.GetString(0)] = reader.GetString(1);
+            }
+
+            foreach (var (providerId, key) in keys)
+            {
+                var updateCommand = connection.CreateCommand();
+                updateCommand.CommandText = "UPDATE ExplainAccounts SET ApiKey = @key WHERE Provider = @provider";
+                updateCommand.Parameters.AddWithValue("@key", KeyProtection.Protect(key));
+                updateCommand.Parameters.AddWithValue("@provider", providerId);
+                updateCommand.ExecuteNonQuery();
+            }
+
+            var renameCommand = connection.CreateCommand();
+            renameCommand.CommandText = "ALTER TABLE ExplainAccounts RENAME COLUMN ApiKey TO ProtectedKey";
+            renameCommand.ExecuteNonQuery();
+            transaction.Commit();
+            LogManager.Info("Database migrated: Encrypted the API keys");
+        }
+
+        /// <summary>
+        /// Removes what earlier versions left in the file, once: keys in plain text and the texts of calls that the user had cleared.
+        /// </summary>
+        private static void RemoveLeftovers(SqliteConnection connection)
+        {
+            var versionCommand = connection.CreateCommand();
+            versionCommand.CommandText = "PRAGMA user_version";
+            if ((long)versionCommand.ExecuteScalar()! >= 2 || !TryRebuildFile(connection))
+                return;
+
+            versionCommand.CommandText = "PRAGMA user_version = 2";
+            versionCommand.ExecuteNonQuery();
+            LogManager.Info("Database migrated: removed deleted text from the file");
+        }
+
+        /// <summary>
+        /// Writes the file anew with only what is still stored. SQLite otherwise keeps deleted text until something else needs the space.
+        /// </summary>
+        private static bool TryRebuildFile(SqliteConnection connection)
+        {
+            try
+            {
+                var command = connection.CreateCommand();
+                command.CommandText = "VACUUM";
+                command.ExecuteNonQuery();
+                return true;
+            }
+            catch (SqliteException ex)
+            {
+                // It needs room for a second copy, and no other program using the file. The application works without it
+                LogManager.Error(ex, "The database file could not be rebuilt");
+                return false;
+            }
+        }
+
+        /// <summary>
         /// Earlier versions could explain only with OpenAI. This moves its key and model to ExplainAccounts and leaves OpenAI chosen.
         /// </summary>
         private static void MoveOpenAIAccount(SqliteConnection connection)
@@ -319,15 +393,20 @@ namespace TradosAIMonitor.Data
 
             // The key is moved and its column is removed together or not at all
             using var transaction = connection.BeginTransaction();
+            var keyCommand = connection.CreateCommand();
+            keyCommand.CommandText = "SELECT OpenAIApiKey FROM AppSettings WHERE Id = 1";
+            var key = keyCommand.ExecuteScalar() as string ?? "";
+
             var moveCommand = connection.CreateCommand();
             moveCommand.CommandText = @"
-                INSERT OR REPLACE INTO ExplainAccounts (Provider, ApiKey, Model)
-                    SELECT @provider, COALESCE(OpenAIApiKey, ''), COALESCE(SelectedModel, '') FROM AppSettings WHERE Id = 1;
+                INSERT OR REPLACE INTO ExplainAccounts (Provider, ProtectedKey, Model)
+                    SELECT @provider, @key, COALESCE(SelectedModel, '') FROM AppSettings WHERE Id = 1;
                 ALTER TABLE AppSettings DROP COLUMN OpenAIApiKey;
                 ALTER TABLE AppSettings DROP COLUMN SelectedModel;
                 ALTER TABLE AppSettings ADD COLUMN ExplainProvider TEXT;
                 UPDATE AppSettings SET ExplainProvider = @provider;";
             moveCommand.Parameters.AddWithValue("@provider", Provider.OpenAI.Id);
+            moveCommand.Parameters.AddWithValue("@key", KeyProtection.Protect(key));
             moveCommand.ExecuteNonQuery();
 
             // A prompt that the user has changed stays as it is
@@ -1021,11 +1100,11 @@ namespace TradosAIMonitor.Data
                 }
             }
 
-            command.CommandText = "SELECT Provider, ApiKey, Model FROM ExplainAccounts";
+            command.CommandText = "SELECT Provider, ProtectedKey, Model FROM ExplainAccounts";
             using (var reader = command.ExecuteReader())
             {
                 while (reader.Read())
-                    settings.ExplainAccounts[reader.GetString(0)] = new ExplainAccount(reader.GetString(1), reader.GetString(2));
+                    settings.ExplainAccounts[reader.GetString(0)] = new ExplainAccount(KeyProtection.Unprotect(reader.GetString(1)), reader.GetString(2));
             }
 
             return settings;
@@ -1054,9 +1133,9 @@ namespace TradosAIMonitor.Data
             foreach (var (providerId, account) in settings.ExplainAccounts)
             {
                 var accountCommand = connection.CreateCommand();
-                accountCommand.CommandText = "INSERT OR REPLACE INTO ExplainAccounts (Provider, ApiKey, Model) VALUES (@provider, @apiKey, @model)";
+                accountCommand.CommandText = "INSERT OR REPLACE INTO ExplainAccounts (Provider, ProtectedKey, Model) VALUES (@provider, @key, @model)";
                 accountCommand.Parameters.AddWithValue("@provider", providerId);
-                accountCommand.Parameters.AddWithValue("@apiKey", account.ApiKey);
+                accountCommand.Parameters.AddWithValue("@key", KeyProtection.Protect(account.ApiKey));
                 accountCommand.Parameters.AddWithValue("@model", account.Model);
                 accountCommand.ExecuteNonQuery();
             }
@@ -1069,9 +1148,14 @@ namespace TradosAIMonitor.Data
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
+            // Overwrites the texts, so they are gone even if the file can't be rebuilt
             var command = connection.CreateCommand();
-            command.CommandText = "DELETE FROM ApiCalls";
+            command.CommandText = @"
+                PRAGMA secure_delete = ON;
+                DELETE FROM ApiCalls;";
             command.ExecuteNonQuery();
+
+            TryRebuildFile(connection);
         }
     }
 

@@ -148,6 +148,7 @@ TradosAIMonitor/
 │   ├── ExcelExporter.cs            # Excel export
 │   ├── GeminiModel.cs              # Finds the Gemini model that answered a call
 │   ├── HeartbeatService.cs         # Watchdog heartbeat updates
+│   ├── KeyProtection.cs            # Encrypts the API keys
 │   ├── LogonCleanup.cs             # Registers ProxyCleanup for the next logon
 │   ├── Logmanager.cs               # NLog wrapper
 │   ├── MessageText.cs              # Character sets and JSON formatting
@@ -445,16 +446,20 @@ CREATE TABLE AppSettings (
 
 CREATE TABLE ExplainAccounts (
     Provider TEXT PRIMARY KEY,
-    ApiKey TEXT NOT NULL,
+    ProtectedKey TEXT NOT NULL,         -- Encrypted for the user's Windows account
     Model TEXT NOT NULL
 );
 ```
 
-**Database Version:** `PRAGMA user_version`. 1 means that calls stored by version 1.3.2 and earlier have had their characters corrected (`RepairMisreadCalls`). It runs once, in one transaction, when the database is opened. Missing columns are added separately, by `MigrateDatabase`.
+**Database Version:** `PRAGMA user_version`. 1 means that calls stored by version 1.3.2 and earlier have had their characters corrected (`RepairMisreadCalls`). It runs once, in one transaction, when the database is opened. 2 means that what earlier versions left in the file has been removed (`RemoveLeftovers`): keys in plain text and the texts of cleared calls. If that fails, the application starts all the same and tries again the next time. Missing columns are added separately, by `MigrateDatabase`.
 
 **Moving the Old Prices:** Earlier versions stored no provider, and kept every price in one table, `ModelPricing`. `MigrateDatabase` marks the calls as OpenAI's, the only provider recorded until then. `MoveOldPrices` moves the prices the user entered to `OwnPrices` and removes the table, in one transaction. A price of zero, a row that still has the placeholder ID of a new model, and a row where only the name was changed are not kept.
 
 **Moving the OpenAI Key:** Earlier versions could explain only with OpenAI, and kept its key and model in `AppSettings`. `MoveOpenAIAccount` moves them to `ExplainAccounts`, leaves OpenAI chosen, and removes the two columns, in one transaction. It replaces the saved prompt with the new default only if it is the earlier default, unedited.
+
+**Protecting the Keys:** `KeyProtection.cs` encrypts the API keys with Windows' data protection (DPAPI) for the user's account. A key that can't be decrypted, as in a database from another computer or account, counts as not entered. A key that can't be encrypted is not saved. Earlier versions stored them as plain text in the column `ApiKey`. `ProtectKeys` encrypts them and renames the column, in one transaction.
+
+**Deleted Text:** SQLite keeps deleted text in the file until something else needs the space. `ClearAllData` overwrites the calls (`secure_delete`) and then rebuilds the file (`VACUUM`), which also makes it smaller. The calls that are still stored are not encrypted, because any program that runs in the user's account could read them all the same.
 
 **Marking Earlier Refused Calls:** Earlier versions stored a refused call as one that used nothing. When `MigrateDatabase` adds the `IsRefused` and `StatusCode` columns, `MarkRefusedCalls` marks the calls that have no tokens and an error in the response, in the same transaction. Only Google's errors name the status, so the others show "Refused" without a number.
 
@@ -498,7 +503,7 @@ CREATE TABLE ExplainAccounts (
 - `SaveOwnPrice()`, `DeleteOwnPrice()` - The user's own price of a model
 - `UpdatePriceList()` - Saves a fetched price list, all or none
 - `GetCalledModels()` - The models called, with the number of calls that were not refused
-- `ClearAllData()` - Reset: deletes every call and keeps the prices and settings
+- `ClearAllData()` - Reset: deletes every call, also from the file, and keeps the prices and settings
 
 ### 4. ProxySnapshot.cs - State Management
 
@@ -976,7 +981,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 
 ### Application Settings (SQLite)
 
-**Table:** `ExplainAccounts`, with the API key and the model of each provider for the Explain feature
+**Table:** `ExplainAccounts`, with the encrypted API key and the model of each provider for the Explain feature
 
 **Table:** `AppSettings`
 
