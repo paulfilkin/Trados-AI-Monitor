@@ -33,6 +33,10 @@ namespace TradosAIMonitor.Tests
             using (var connection = new SqliteConnection($"Data Source={_path}"))
                 SqliteConnection.ClearPool(connection);
 
+            // A command that was not disposed keeps the file open until it is collected
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+
             File.Delete(_path);
         }
     }
