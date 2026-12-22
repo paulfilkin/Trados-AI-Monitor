@@ -28,8 +28,11 @@ namespace TradosAIMonitor.Tests
 
         public void Dispose()
         {
-            // Closed connections are kept open in a pool, which locks the file
-            SqliteConnection.ClearAllPools();
+            // Closed connections are kept open in a pool, which locks the file.
+            // Only this database's pool: clearing them all collides with the tests running at the same time
+            using (var connection = new SqliteConnection($"Data Source={_path}"))
+                SqliteConnection.ClearPool(connection);
+
             File.Delete(_path);
         }
     }
