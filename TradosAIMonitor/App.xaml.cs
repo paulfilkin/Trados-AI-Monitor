@@ -289,7 +289,7 @@ namespace TradosAIMonitor
                     var proxyEnable = (int)(key.GetValue("ProxyEnable") ?? 0);
                     var proxyServer = (string)(key.GetValue("ProxyServer") ?? "");
 
-                    LogManager.Debug($"Current registry proxy state: Enable={proxyEnable}, Server={proxyServer}");
+                    LogManager.Debug($"Current registry proxy state: Enable={proxyEnable}, Server={LogText.IsSet(proxyServer)}");
 
                     // Clear if ProxyServer contains our proxy
                     if (!string.IsNullOrEmpty(proxyServer) && proxyServer.Contains("127.0.0.1:8888"))

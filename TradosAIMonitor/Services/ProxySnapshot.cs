@@ -58,7 +58,7 @@ namespace TradosAIMonitor.Services
                     }
                 }
 
-                LogManager.Info($"Proxy snapshot taken: Enable={state.ProxyEnable}, Server={state.ProxyServer}, PAC={state.AutoConfigURL}");
+                LogManager.Info($"Proxy snapshot taken: {LogText.Of(state)}");
             }
             catch (Exception ex)
             {
@@ -131,7 +131,7 @@ namespace TradosAIMonitor.Services
         {
             try
             {
-                LogManager.Info($"Restoring proxy state: Enable={state.ProxyEnable}, Server={state.ProxyServer}");
+                LogManager.Info($"Restoring proxy state: {LogText.Of(state)}");
 
                 // Restore WinINet settings
                 using var key = Registry.CurrentUser.OpenSubKey(REGISTRY_PATH, true);

@@ -28,37 +28,43 @@ namespace TradosAIMonitor.Services
 
         public static void Debug(string message)
         {
-            Logger.Debug(message);
+            Logger.Debug(LogText.WithoutUserName(message));
         }
 
         public static void Info(string message)
         {
-            Logger.Info(message);
+            Logger.Info(LogText.WithoutUserName(message));
         }
 
         public static void Warn(string message)
         {
-            Logger.Warn(message);
+            Logger.Warn(LogText.WithoutUserName(message));
         }
 
         public static void Error(string message)
         {
-            Logger.Error(message);
+            Logger.Error(LogText.WithoutUserName(message));
         }
 
         public static void Error(Exception ex, string message)
         {
-            Logger.Error(ex, message);
+            Logger.Error(WithException(ex, message));
         }
 
         public static void Fatal(string message)
         {
-            Logger.Fatal(message);
+            Logger.Fatal(LogText.WithoutUserName(message));
         }
 
         public static void Fatal(Exception ex, string message)
         {
-            Logger.Fatal(ex, message);
+            Logger.Fatal(WithException(ex, message));
+        }
+
+        // Written as part of the message, because the paths in an exception hold the user's name too
+        private static string WithException(Exception ex, string message)
+        {
+            return LogText.WithoutUserName($"{message}{Environment.NewLine}EXCEPTION: {ex}");
         }
 
         public static void Shutdown()
