@@ -513,7 +513,7 @@
     <value>האיפוס הושלם</value>
   </data>
   <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>תמחור ברירת מחדל מעודכן זמין (גרסה {0}). האם לעדכן את טבלת התמחור? רק דגמים שלא שונו יעודכנו.</value>
+    <value>תמחור ברירת מחדל מעודכן זמין (גרסה {0}). האם לעדכן את טבלת התמחור? מודלים חדשים יתווספו, ומודלים ששינית לא ישתנו.</value>
   </data>
   <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
     <value>עדכוני תמחור זמינים</value>
@@ -548,5 +548,14 @@
 כדי לנקות אותו, יש להריץ את הפקודה הזו כמנהל מערכת:
 
 netsh winhttp reset proxy</value>
+  </data>
+  <data name="Main_NoPrice" xml:space="preserve">
+    <value>אין מחיר</value>
+  </data>
+  <data name="Main_CallsWithoutPrice" xml:space="preserve">
+    <value>קריאות ללא מחיר: {0}. הן אינן נכללות בסך כל העלות או בממוצע. הזן מחיר בהגדרות עבור: {1}</value>
+  </data>
+  <data name="Settings_ModelIdInUse" xml:space="preserve">
+    <value>מזהה המודל '{0}' כבר קיים בטבלה.</value>
   </data>
 </root>

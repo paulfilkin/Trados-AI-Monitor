@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Navigation;
@@ -22,7 +23,7 @@ namespace TradosAIMonitor
         private bool _isLoading = false;
         private object? _originalCellValue;
 
-        public SettingsWindow()
+        public SettingsWindow(DatabaseManager dbManager)
         {
             InitializeComponent();
 
@@ -30,7 +31,7 @@ namespace TradosAIMonitor
             Loaded += SettingsWindow_Loaded;
             Closing += SettingsWindow_Closing;
 
-            _dbManager = new DatabaseManager();
+            _dbManager = dbManager;
             _pricingData = new ObservableCollection<ModelPricingData>();
             _appSettings = new AppSettingsData();
             LoadPricingData();
@@ -61,7 +62,7 @@ namespace TradosAIMonitor
                 {
                     Title = Strings.Settings_UpdatesAvailableTitle,
                     Width = 450,
-                    Height = 200,
+                    SizeToContent = SizeToContent.Height,
                     WindowStartupLocation = WindowStartupLocation.CenterOwner,
                     Owner = this,
                     ResizeMode = ResizeMode.NoResize,
@@ -69,7 +70,7 @@ namespace TradosAIMonitor
                 };
 
                 var grid = new Grid { Margin = new Thickness(20) };
-                grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
                 grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
                 grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
@@ -141,6 +142,9 @@ namespace TradosAIMonitor
             // Commit any pending edits before closing
             PricingGrid.CommitEdit(DataGridEditingUnit.Cell, true);
             PricingGrid.CommitEdit(DataGridEditingUnit.Row, true);
+
+            // Waits until now because the prices of a model are entered one cell at a time
+            new PricingManager(_dbManager).PriceRecordedCalls();
         }
 
         private void LoadAppSettings()
@@ -219,6 +223,8 @@ namespace TradosAIMonitor
 
             foreach (var pricing in allPricing)
             {
+                // Earlier versions saved new rows under this ID, with no way to change it
+                pricing.IsNew = pricing.ApiModelId == Strings.Settings_NewModelId;
                 _pricingData.Add(pricing);
             }
 
@@ -241,19 +247,41 @@ namespace TradosAIMonitor
 
         private void AddModel_Click(object sender, RoutedEventArgs e)
         {
+            // Start with a model that needs a price, where there is one
+            var neededId = _dbManager.GetCallsWithoutPrice()
+                .Select(call => call.Model)
+                .FirstOrDefault(model => _pricingData.All(pricing => pricing.ApiModelId != model));
+            var newId = neededId ?? Strings.Settings_NewModelId;
+
+            // One row at a time can wait for its ID
+            var waiting = _pricingData.FirstOrDefault(pricing => pricing.ApiModelId == newId);
+            if (waiting != null)
+            {
+                SelectModel(waiting);
+                return;
+            }
+
             var newModel = new ModelPricingData
             {
-                ApiModelId = Strings.Settings_NewModelId,
-                ModelName = Strings.Settings_NewModelName,
+                ApiModelId = newId,
+                ModelName = neededId ?? Strings.Settings_NewModelName,
                 InputPrice = 0.0,
-                CachedInputPrice = 0.0,
+                CachedInputPrice = null, // Zero would make cached tokens free; none charges them as input
                 OutputPrice = 0.0,
                 LastChecked = DateTime.Now,
-                IsUserModified = true
+                IsUserModified = true,
+                IsNew = true
             };
 
             _pricingData.Add(newModel);
+            SelectModel(newModel);
             // Don't save to database yet - will be saved when user edits the row
+        }
+
+        private void SelectModel(ModelPricingData model)
+        {
+            PricingGrid.SelectedItem = model;
+            PricingGrid.ScrollIntoView(model);
         }
 
         private void DeleteModel_Click(object sender, RoutedEventArgs e)
@@ -312,6 +340,13 @@ namespace TradosAIMonitor
 
             if (model != null)
             {
+                // The ID is what the prices are looked up by, so it can be entered only on a new row
+                if (column == PricingGrid.Columns[0])
+                {
+                    e.Cancel = !model.IsNew;
+                    return;
+                }
+
                 if (column.Header.ToString() == Strings.Settings_DisplayNameColumn)
                     _originalCellValue = model.ModelName;
                 else if (column.Header.ToString() == Strings.Settings_InputColumn)
@@ -349,6 +384,15 @@ namespace TradosAIMonitor
                 LogManager.Info("Could not find TextBox in editing element");
                 return;
             }
+
+            if (column == PricingGrid.Columns[0])
+            {
+                CommitModelId(model, textBox);
+                return;
+            }
+
+            // Enter ends the edit while the text box still has the focus, so its value has not reached the model yet
+            textBox.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
 
             var newValue = textBox.Text.Trim();
             var columnHeader = column.Header?.ToString() ?? "";
@@ -392,20 +436,61 @@ namespace TradosAIMonitor
             {
                 model.LastChecked = DateTime.Now;
                 model.IsUserModified = true;
-                LogManager.Info($"Saved pricing for {model.ApiModelId}");
-                _dbManager.UpsertPricing(model);
-                // Defer refresh until application is idle and not editing
-                Dispatcher.BeginInvoke(new Action(() =>
-                {
-                    if (!PricingGrid.IsKeyboardFocusWithin ||
-                        (PricingGrid.CommitEdit(DataGridEditingUnit.Row, true)))
-                    {
-                        PricingGrid.Items.Refresh();
-                    }
-                }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                SaveModel(model);
             }
 
             _originalCellValue = null;
+        }
+
+        private void CommitModelId(ModelPricingData model, TextBox textBox)
+        {
+            var oldId = model.ApiModelId;
+            var newId = textBox.Text.Trim();
+            var inUse = _pricingData.Any(other => other != model && other.ApiModelId == newId);
+
+            // The grid copies the text box to the model after this, so put back anything that is not wanted
+            textBox.Text = newId.Length == 0 || inUse ? oldId : newId;
+
+            if (inUse)
+            {
+                // After the edit has ended: a message box in the middle of it takes the focus and ends it twice
+                Dispatcher.BeginInvoke(new Action(() => MessageBox.Show(
+                    string.Format(Strings.Settings_ModelIdInUse, newId),
+                    Strings.Common_Error,
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning)));
+            }
+
+            if (textBox.Text == oldId)
+                return;
+
+            // The row may already be saved under the old ID
+            _dbManager.DeletePricing(oldId);
+            model.ApiModelId = newId;
+            if (model.ModelName == Strings.Settings_NewModelName || model.ModelName == oldId)
+                model.ModelName = newId;
+            model.LastChecked = DateTime.Now;
+            SaveModel(model);
+        }
+
+        private void SaveModel(ModelPricingData model)
+        {
+            // A row still waiting for its ID is saved when it gets one
+            if (model.ApiModelId != Strings.Settings_NewModelId)
+            {
+                LogManager.Info($"Saved pricing for {model.ApiModelId}");
+                _dbManager.UpsertPricing(model);
+            }
+
+            // Defer refresh until application is idle and not editing
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!PricingGrid.IsKeyboardFocusWithin ||
+                    (PricingGrid.CommitEdit(DataGridEditingUnit.Row, true)))
+                {
+                    PricingGrid.Items.Refresh();
+                }
+            }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         }
 
         private void Close_Click(object sender, RoutedEventArgs e)

@@ -512,7 +512,7 @@ Wenn Sie bei einem beliebigen API-Aufruf auf ‚Erklären‘ klicken, verwendet 
     <value>Zurücksetzen abgeschlossen</value>
   </data>
   <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>Aktualisierte Standardpreise sind verfügbar (Version {0}). Möchten Sie Ihre Preistabelle aktualisieren? Es werden nur unveränderte Modelle aktualisiert.</value>
+    <value>Aktualisierte Standardpreise sind verfügbar (Version {0}). Möchten Sie Ihre Preistabelle aktualisieren? Neue Modelle werden hinzugefügt, von Ihnen geänderte Modelle bleiben unverändert.</value>
   </data>
   <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
     <value>Preisaktualisierungen verfügbar</value>
@@ -547,5 +547,14 @@ Wenn Sie bei einem beliebigen API-Aufruf auf ‚Erklären‘ klicken, verwendet 
 Um ihn zurückzusetzen, führen Sie diesen Befehl als Administrator aus:
 
 netsh winhttp reset proxy</value>
+  </data>
+  <data name="Main_NoPrice" xml:space="preserve">
+    <value>Kein Preis</value>
+  </data>
+  <data name="Main_CallsWithoutPrice" xml:space="preserve">
+    <value>Aufrufe ohne Preis: {0}. Sie sind weder in den Gesamtkosten noch im Durchschnitt enthalten. Geben Sie in den Einstellungen einen Preis ein für: {1}</value>
+  </data>
+  <data name="Settings_ModelIdInUse" xml:space="preserve">
+    <value>Die Modell-ID „{0}“ ist bereits in der Tabelle vorhanden.</value>
   </data>
 </root>

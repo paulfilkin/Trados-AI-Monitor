@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
@@ -13,54 +14,8 @@ namespace TradosAIMonitor
         private static readonly Brush ModifiedBorderBrush = new SolidColorBrush(Color.FromRgb(220, 53, 69)); // #DC3545 red
         private static readonly Brush NormalBorderBrush = Brushes.Transparent;
 
-        private static Dictionary<string, ModelPricingData>? _defaultsLookup;
-
-        public static Dictionary<string, ModelPricingData> DefaultsLookup
-        {
-            get
-            {
-                if (_defaultsLookup == null)
-                {
-                    _defaultsLookup = new Dictionary<string, ModelPricingData>();
-                    foreach (var model in GetDefaultPricingModels())
-                    {
-                        _defaultsLookup[model.ApiModelId] = model;
-                    }
-                }
-                return _defaultsLookup;
-            }
-        }
-
-        private static List<ModelPricingData> GetDefaultPricingModels()
-        {
-            return new List<ModelPricingData>
-            {
-                // GPT-4o series
-                new() { ApiModelId = "gpt-4o", ModelName = "GPT-4o", InputPrice = 2.50, CachedInputPrice = 1.25, OutputPrice = 10.00 },
-                new() { ApiModelId = "gpt-4o-mini", ModelName = "GPT-4o mini", InputPrice = 0.15, CachedInputPrice = 0.075, OutputPrice = 0.60 },
-                
-                // GPT-4.1 series
-                new() { ApiModelId = "gpt-4.1", ModelName = "GPT-4.1", InputPrice = 2.00, CachedInputPrice = 0.50, OutputPrice = 8.00 },
-                new() { ApiModelId = "gpt-4.1-mini", ModelName = "GPT-4.1 mini", InputPrice = 0.40, CachedInputPrice = 0.10, OutputPrice = 1.60 },
-                new() { ApiModelId = "gpt-4.1-nano", ModelName = "GPT-4.1 nano", InputPrice = 0.10, CachedInputPrice = 0.025, OutputPrice = 0.40 },
-                
-                // GPT-5 series
-                new() { ApiModelId = "gpt-5", ModelName = "GPT-5", InputPrice = 1.25, CachedInputPrice = 0.125, OutputPrice = 10.00 },
-                new() { ApiModelId = "gpt-5-mini", ModelName = "GPT-5 mini", InputPrice = 0.25, CachedInputPrice = 0.025, OutputPrice = 2.00 },
-                new() { ApiModelId = "gpt-5-nano", ModelName = "GPT-5 nano", InputPrice = 0.05, CachedInputPrice = 0.005, OutputPrice = 0.40 },
-                
-                // o1 series (reasoning)
-                new() { ApiModelId = "o1-mini", ModelName = "o1-mini", InputPrice = 1.10, CachedInputPrice = 0.55, OutputPrice = 4.40 },
-                
-                // o3 series (reasoning)
-                new() { ApiModelId = "o3", ModelName = "o3", InputPrice = 2.00, CachedInputPrice = 0.50, OutputPrice = 8.00 },
-                new() { ApiModelId = "o3-mini", ModelName = "o3-mini", InputPrice = 1.10, CachedInputPrice = 0.55, OutputPrice = 4.40 },
-                
-                // o4 series (reasoning)
-                new() { ApiModelId = "o4-mini", ModelName = "o4-mini", InputPrice = 1.10, CachedInputPrice = 0.275, OutputPrice = 4.40 },
-                
-            };
-        }
+        private static readonly Dictionary<string, DefaultModelPricing> DefaultsLookup =
+            DefaultPricing.Models.ToDictionary(model => model.ApiModelId);
 
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {

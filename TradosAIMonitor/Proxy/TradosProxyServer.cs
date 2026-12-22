@@ -33,7 +33,7 @@ namespace TradosAIMonitor.Proxy
         public TradosProxyServer(DatabaseManager dbManager)
         {
             _dbManager = dbManager;
-            _pricingManager = new PricingManager();
+            _pricingManager = new PricingManager(dbManager);
         }
 
         public void Start()
@@ -350,7 +350,7 @@ namespace TradosAIMonitor.Proxy
                 }
 
                 // Calculate cost (passing cached tokens for proper pricing)
-                double cost = _pricingManager.CalculateCost(model, promptTokens, completionTokens, cachedTokens);
+                double? cost = _pricingManager.CalculateCost(model, promptTokens, completionTokens, cachedTokens);
 
                 // Create API call data
                 var apiCallData = new ApiCallData
@@ -370,7 +370,7 @@ namespace TradosAIMonitor.Proxy
                 // Log to database
                 await Task.Run(() => _dbManager.LogApiCall(apiCallData));
 
-                LogManager.Info($"Logged to database - Tokens: {totalTokens}, Cost: ${cost:F4}");
+                LogManager.Info($"Logged to database - Tokens: {totalTokens}, Cost: {(cost.HasValue ? $"${cost:F4}" : "no price")}");
 
                 // Raise event for UI update
                 ApiCallLogged?.Invoke(this, new ApiCallLoggedEventArgs(apiCallData));

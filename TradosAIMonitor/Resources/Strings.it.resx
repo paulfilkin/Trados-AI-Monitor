@@ -513,7 +513,7 @@ Quando fai clic su "Spiega" in una chiamata API, il sistema utilizza il modello 
     <value>Ripristino completato</value>
   </data>
   <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>Sono disponibili prezzi predefiniti aggiornati (versione {0}). Aggiornare la tabella prezzi? Verranno aggiornati solo i modelli non modificati.</value>
+    <value>Sono disponibili prezzi predefiniti aggiornati (versione {0}). Aggiornare la tabella prezzi? I nuovi modelli vengono aggiunti e quelli modificati dall'utente restano invariati.</value>
   </data>
   <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
     <value>Aggiornamenti prezzi disponibili</value>
@@ -548,5 +548,14 @@ Quando fai clic su "Spiega" in una chiamata API, il sistema utilizza il modello 
 Per cancellarlo, esegui questo comando come amministratore:
 
 netsh winhttp reset proxy</value>
+  </data>
+  <data name="Main_NoPrice" xml:space="preserve">
+    <value>Senza prezzo</value>
+  </data>
+  <data name="Main_CallsWithoutPrice" xml:space="preserve">
+    <value>Chiamate senza prezzo: {0}. Non sono incluse nel costo totale né nella media. Inserire un prezzo nelle Impostazioni per: {1}</value>
+  </data>
+  <data name="Settings_ModelIdInUse" xml:space="preserve">
+    <value>L'ID modello "{0}" è già presente nella tabella.</value>
   </data>
 </root>

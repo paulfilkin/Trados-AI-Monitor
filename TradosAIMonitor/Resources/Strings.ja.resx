@@ -513,7 +513,7 @@ Trados AI Monitorの起動に失敗:
     <value>リセット完了</value>
   </data>
   <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>デフォルト価格の更新があります（バージョン {0}）。価格表を更新しますか？変更していないモデルのみ更新されます。</value>
+    <value>デフォルト価格の更新があります（バージョン {0}）。価格表を更新しますか？新しいモデルが追加され、変更済みのモデルはそのまま残ります。</value>
   </data>
   <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
     <value>価格更新があります</value>
@@ -548,5 +548,14 @@ Trados AI Monitorの起動に失敗:
 解除するには、管理者として次のコマンドを実行してください：
 
 netsh winhttp reset proxy</value>
+  </data>
+  <data name="Main_NoPrice" xml:space="preserve">
+    <value>価格なし</value>
+  </data>
+  <data name="Main_CallsWithoutPrice" xml:space="preserve">
+    <value>価格のない呼び出し: {0}。総コストと平均には含まれていません。設定で次のモデルの価格を入力してください: {1}</value>
+  </data>
+  <data name="Settings_ModelIdInUse" xml:space="preserve">
+    <value>モデル ID「{0}」は既に表にあります。</value>
   </data>
 </root>

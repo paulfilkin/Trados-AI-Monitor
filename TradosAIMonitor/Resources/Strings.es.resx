@@ -513,7 +513,7 @@ Cuando haga clic en "Explicar" en cualquier llamada API, el sistema usará el mo
     <value>Restablecimiento completado</value>
   </data>
   <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>Hay precios predeterminados actualizados disponibles (versión {0}). ¿Desea actualizar su tabla de precios? Solo se actualizarán los modelos no modificados.</value>
+    <value>Hay precios predeterminados actualizados disponibles (versión {0}). ¿Desea actualizar su tabla de precios? Se añaden los modelos nuevos y no se cambian los modelos que ha modificado.</value>
   </data>
   <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
     <value>Actualizaciones de precios disponibles</value>
@@ -548,5 +548,14 @@ Cuando haga clic en "Explicar" en cualquier llamada API, el sistema usará el mo
 Para borrarlo, ejecute este comando como administrador:
 
 netsh winhttp reset proxy</value>
+  </data>
+  <data name="Main_NoPrice" xml:space="preserve">
+    <value>Sin precio</value>
+  </data>
+  <data name="Main_CallsWithoutPrice" xml:space="preserve">
+    <value>Llamadas sin precio: {0}. No se incluyen en el costo total ni en el promedio. Introduzca un precio en Configuración para: {1}</value>
+  </data>
+  <data name="Settings_ModelIdInUse" xml:space="preserve">
+    <value>El ID de modelo «{0}» ya está en la tabla.</value>
   </data>
 </root>

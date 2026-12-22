@@ -1,5 +1,4 @@
-using NLog;
-using System;
+using System.Linq;
 using TradosAIMonitor.Data;
 
 namespace TradosAIMonitor.Services
@@ -8,19 +7,26 @@ namespace TradosAIMonitor.Services
     {
         private readonly DatabaseManager _dbManager;
 
-        public PricingManager()
+        public PricingManager(DatabaseManager dbManager)
         {
-            _dbManager = new DatabaseManager();
+            _dbManager = dbManager;
         }
 
-        public double CalculateCost(string apiModelId, int promptTokens, int completionTokens, int cachedTokens = 0)
+        /// <summary>
+        /// Returns null when the model has no price, so the cost is not known.
+        /// </summary>
+        public double? CalculateCost(string apiModelId, int promptTokens, int completionTokens, int cachedTokens = 0)
         {
+            // A call that was refused used nothing, so it cost nothing whatever the price
+            if (promptTokens == 0 && completionTokens == 0)
+                return 0.0;
+
             var pricing = _dbManager.GetPricing(apiModelId);
 
             if (pricing == null)
             {
-                LogManager.Info($"Warning: No pricing found for model '{apiModelId}'. Cost will be $0.00");
-                return 0.0;
+                LogManager.Info($"Warning: No pricing found for model '{apiModelId}'. Its cost is not known");
+                return null;
             }
 
             double cost = 0.0;
@@ -41,6 +47,27 @@ namespace TradosAIMonitor.Services
             cost += (completionTokens / 1_000_000.0) * pricing.OutputPrice;
 
             return cost;
+        }
+
+        /// <summary>
+        /// Gives the recorded calls that have no price a cost, where their model now has a price.
+        /// </summary>
+        public void PriceRecordedCalls()
+        {
+            foreach (var model in _dbManager.GetCallsWithoutPrice().GroupBy(call => call.Model))
+            {
+                if (_dbManager.GetPricing(model.Key) == null)
+                    continue;
+
+                foreach (var call in model)
+                {
+                    var cost = CalculateCost(call.Model, call.PromptTokens, call.CompletionTokens, call.CachedTokens);
+                    if (cost.HasValue)
+                        _dbManager.SetMissingCost(call.Id, cost.Value);
+                }
+
+                LogManager.Info($"Calls to '{model.Key}' that had no price now have a cost: {model.Count()}");
+            }
         }
     }
 }
