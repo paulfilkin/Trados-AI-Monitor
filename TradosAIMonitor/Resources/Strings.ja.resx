@@ -608,4 +608,7 @@ netsh winhttp reset proxy</value>
   <data name="Prices_Apply" xml:space="preserve">
     <value>更新</value>
   </data>
+  <data name="Export_TextCut" xml:space="preserve">
+    <value>[ここで切り捨てられました。Excel のセルに入力できるのは {0} 文字までです。]</value>
+  </data>
 </root>

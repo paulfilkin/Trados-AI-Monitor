@@ -348,7 +348,6 @@ The calculation uses the standard rate for short inputs. Higher rates for long i
 **Key Operations:**
 - `LogApiCall()` - Inserts API call record with full JSON
 - `GetApiCalls()` - Retrieves calls with date filtering
-- `ExportToExcel()` - ClosedXML export with formatting
 - `GetSessionStats()` - Aggregates by session (app start to stop)
 - `UpdatePricing()` - Allows user customisation
 
@@ -508,6 +507,10 @@ public static void ChangeLanguage(string culture)
 **Critical Detail:** Empty `<value />` tags in localised .resx files cause fallback to English. These must be removed.
 
 **FlowDirection:** `LanguageManager.FlowDirection` is right to left for Arabic and Hebrew. See RTL Languages under Localisation.
+
+### Excel Export
+
+`ExcelExporter.Export` writes all the recorded calls with ClosedXML. A cell in Excel holds 32,767 characters. A longer text is cut and ends with a note that says so, because the library refuses it and would stop the whole export.
 
 ### 9. WindowPlacement.cs - Startup Position
 

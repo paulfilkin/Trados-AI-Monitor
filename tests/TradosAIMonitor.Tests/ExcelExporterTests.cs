@@ -1,0 +1,61 @@
+using ClosedXML.Excel;
+using System;
+using System.IO;
+using TradosAIMonitor.Data;
+using TradosAIMonitor.Resources;
+using TradosAIMonitor.Services;
+using Xunit;
+
+namespace TradosAIMonitor.Tests
+{
+    public class ExcelExporterTests
+    {
+        [Fact]
+        public void Every_call_is_exported_whatever_its_length_or_price()
+        {
+            var path = Path.Combine(Path.GetTempPath(), $"TradosAIMonitorTests_{Guid.NewGuid():N}.xlsx");
+            try
+            {
+                ExcelExporter.Export(
+                    new()
+                    {
+                        new ApiCallData { Model = "gpt-4o", Cost = 0.25, FullRequest = "Grüße", FullResponse = "short" },
+                        new ApiCallData { Model = "no-such-model", Cost = null, FullRequest = new string('x', 100_000), FullResponse = "" }
+                    },
+                    path);
+
+                using var workbook = new XLWorkbook(path);
+                var sheet = workbook.Worksheet(1);
+                Assert.Equal(0.25, sheet.Cell(2, 8).GetDouble());
+                Assert.Equal("Grüße", sheet.Cell(2, 9).GetString());
+                Assert.Equal(Strings.Main_NoPrice, sheet.Cell(3, 8).GetString());
+                Assert.EndsWith(string.Format(Strings.Export_TextCut, 32_767), sheet.Cell(3, 9).GetString());
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
+        public void A_text_that_fits_is_not_cut()
+        {
+            var text = new string('x', ExcelExporter.LongestCell);
+
+            Assert.Equal(text, ExcelExporter.FitCell(text));
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("x")]
+        public void A_cut_never_leaves_half_a_character(string start)
+        {
+            var text = start + string.Concat(System.Linq.Enumerable.Repeat("😀", 20_000));
+
+            var cut = ExcelExporter.FitCell(text);
+
+            Assert.True(cut.Length <= ExcelExporter.LongestCell);
+            Assert.False(char.IsHighSurrogate(cut[cut.IndexOf('\n') - 1]));
+        }
+    }
+}

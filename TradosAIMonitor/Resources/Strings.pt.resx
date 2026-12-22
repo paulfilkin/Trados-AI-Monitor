@@ -608,4 +608,7 @@ netsh winhttp reset proxy</value>
   <data name="Prices_Apply" xml:space="preserve">
     <value>Atualizar</value>
   </data>
+  <data name="Export_TextCut" xml:space="preserve">
+    <value>[Cortado aqui. Uma célula do Excel suporta até {0} caracteres.]</value>
+  </data>
 </root>

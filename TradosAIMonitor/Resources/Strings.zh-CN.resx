@@ -608,4 +608,7 @@ netsh winhttp reset proxy</value>
   <data name="Prices_Apply" xml:space="preserve">
     <value>更新</value>
   </data>
+  <data name="Export_TextCut" xml:space="preserve">
+    <value>[在此处截断。Excel 单元格最多可容纳 {0} 个字符。]</value>
+  </data>
 </root>
