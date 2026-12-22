@@ -1349,5 +1349,151 @@ namespace TradosAIMonitor.Resources {
                 return ResourceManager.GetString("Settings_ModelIdInUse", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fetch Prices.
+        /// </summary>
+        public static string Settings_FetchPrices {
+            get {
+                return ResourceManager.GetString("Settings_FetchPrices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fetches current prices from the {0} price list on GitHub. Nothing about you or your calls is sent..
+        /// </summary>
+        public static string Settings_FetchPricesTooltip {
+            get {
+                return ResourceManager.GetString("Settings_FetchPricesTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The prices could not be fetched, so nothing has been changed.
+        ///
+        ///{0}.
+        /// </summary>
+        public static string Settings_FetchPricesError {
+            get {
+                return ResourceManager.GetString("Settings_FetchPricesError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The price list could not be read, or has a price that cannot be used..
+        /// </summary>
+        public static string Settings_PriceListUnreadable {
+            get {
+                return ResourceManager.GetString("Settings_PriceListUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The prices in the table are up to date..
+        /// </summary>
+        public static string Settings_PricesUpToDate {
+            get {
+                return ResourceManager.GetString("Settings_PricesUpToDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Source.
+        /// </summary>
+        public static string Settings_SourceColumn {
+            get {
+                return ResourceManager.GetString("Settings_SourceColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Installed.
+        /// </summary>
+        public static string Settings_SourceInstalled {
+            get {
+                return ResourceManager.GetString("Settings_SourceInstalled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Entered by you.
+        /// </summary>
+        public static string Settings_SourceUser {
+            get {
+                return ResourceManager.GetString("Settings_SourceUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Price Changes.
+        /// </summary>
+        public static string Prices_Title {
+            get {
+                return ResourceManager.GetString("Prices_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to These prices are from the {0} price list. They are in US dollars per million tokens: input / cached input / output. Tick the models to update. Costs already recorded do not change..
+        /// </summary>
+        public static string Prices_Intro {
+            get {
+                return ResourceManager.GetString("Prices_Intro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Current.
+        /// </summary>
+        public static string Prices_CurrentColumn {
+            get {
+                return ResourceManager.GetString("Prices_CurrentColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New.
+        /// </summary>
+        public static string Prices_NewColumn {
+            get {
+                return ResourceManager.GetString("Prices_NewColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Note.
+        /// </summary>
+        public static string Prices_NoteColumn {
+            get {
+                return ResourceManager.GetString("Prices_NoteColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New model.
+        /// </summary>
+        public static string Prices_NoteNew {
+            get {
+                return ResourceManager.GetString("Prices_NoteNew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edited by you.
+        /// </summary>
+        public static string Prices_NoteEdited {
+            get {
+                return ResourceManager.GetString("Prices_NoteEdited", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update.
+        /// </summary>
+        public static string Prices_Apply {
+            get {
+                return ResourceManager.GetString("Prices_Apply", resourceCulture);
+            }
+        }
     }
 }

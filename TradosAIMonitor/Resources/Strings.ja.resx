@@ -558,4 +558,54 @@ netsh winhttp reset proxy</value>
   <data name="Settings_ModelIdInUse" xml:space="preserve">
     <value>モデル ID「{0}」は既に表にあります。</value>
   </data>
+  <data name="Settings_FetchPrices" xml:space="preserve">
+    <value>価格を取得</value>
+  </data>
+  <data name="Settings_FetchPricesTooltip" xml:space="preserve">
+    <value>GitHub の {0} 価格リストから現在の価格を取得します。お客様や呼び出しに関する情報は送信されません。</value>
+  </data>
+  <data name="Settings_FetchPricesError" xml:space="preserve">
+    <value>価格を取得できなかったため、何も変更されていません。
+
+{0}</value>
+  </data>
+  <data name="Settings_PriceListUnreadable" xml:space="preserve">
+    <value>価格リストを読み取れないか、使用できない価格が含まれています。</value>
+  </data>
+  <data name="Settings_PricesUpToDate" xml:space="preserve">
+    <value>表の価格は最新です。</value>
+  </data>
+  <data name="Settings_SourceColumn" xml:space="preserve">
+    <value>出典</value>
+  </data>
+  <data name="Settings_SourceInstalled" xml:space="preserve">
+    <value>インストール済み</value>
+  </data>
+  <data name="Settings_SourceUser" xml:space="preserve">
+    <value>ユーザー入力</value>
+  </data>
+  <data name="Prices_Title" xml:space="preserve">
+    <value>価格の変更</value>
+  </data>
+  <data name="Prices_Intro" xml:space="preserve">
+    <value>これらの価格は {0} 価格リストのものです。単位は 100 万トークンあたりの米ドルで、入力 / キャッシュ入力 / 出力の順です。更新するモデルを選択してください。記録済みのコストは変わりません。</value>
+  </data>
+  <data name="Prices_CurrentColumn" xml:space="preserve">
+    <value>現在</value>
+  </data>
+  <data name="Prices_NewColumn" xml:space="preserve">
+    <value>新規</value>
+  </data>
+  <data name="Prices_NoteColumn" xml:space="preserve">
+    <value>備考</value>
+  </data>
+  <data name="Prices_NoteNew" xml:space="preserve">
+    <value>新しいモデル</value>
+  </data>
+  <data name="Prices_NoteEdited" xml:space="preserve">
+    <value>ユーザーが編集</value>
+  </data>
+  <data name="Prices_Apply" xml:space="preserve">
+    <value>更新</value>
+  </data>
 </root>

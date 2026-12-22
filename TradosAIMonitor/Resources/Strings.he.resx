@@ -558,4 +558,54 @@ netsh winhttp reset proxy</value>
   <data name="Settings_ModelIdInUse" xml:space="preserve">
     <value>מזהה המודל '{0}' כבר קיים בטבלה.</value>
   </data>
+  <data name="Settings_FetchPrices" xml:space="preserve">
+    <value>אחזר מחירים</value>
+  </data>
+  <data name="Settings_FetchPricesTooltip" xml:space="preserve">
+    <value>מאחזר מחירים עדכניים ממחירון {0} ב-GitHub. לא נשלח שום מידע עליך או על הקריאות שלך.</value>
+  </data>
+  <data name="Settings_FetchPricesError" xml:space="preserve">
+    <value>לא ניתן היה לאחזר את המחירים, ולכן דבר לא השתנה.
+
+{0}</value>
+  </data>
+  <data name="Settings_PriceListUnreadable" xml:space="preserve">
+    <value>לא ניתן לקרוא את המחירון, או שיש בו מחיר שלא ניתן להשתמש בו.</value>
+  </data>
+  <data name="Settings_PricesUpToDate" xml:space="preserve">
+    <value>המחירים בטבלה מעודכנים.</value>
+  </data>
+  <data name="Settings_SourceColumn" xml:space="preserve">
+    <value>מקור</value>
+  </data>
+  <data name="Settings_SourceInstalled" xml:space="preserve">
+    <value>מותקן</value>
+  </data>
+  <data name="Settings_SourceUser" xml:space="preserve">
+    <value>הוזן על ידך</value>
+  </data>
+  <data name="Prices_Title" xml:space="preserve">
+    <value>שינויי מחירים</value>
+  </data>
+  <data name="Prices_Intro" xml:space="preserve">
+    <value>מחירים אלה הם ממחירון {0}. הם בדולרים אמריקאיים למיליון אסימונים: קלט / קלט שמור במטמון / פלט. סמן את המודלים לעדכון. עלויות שכבר נרשמו אינן משתנות.</value>
+  </data>
+  <data name="Prices_CurrentColumn" xml:space="preserve">
+    <value>נוכחי</value>
+  </data>
+  <data name="Prices_NewColumn" xml:space="preserve">
+    <value>חדש</value>
+  </data>
+  <data name="Prices_NoteColumn" xml:space="preserve">
+    <value>הערה</value>
+  </data>
+  <data name="Prices_NoteNew" xml:space="preserve">
+    <value>מודל חדש</value>
+  </data>
+  <data name="Prices_NoteEdited" xml:space="preserve">
+    <value>נערך על ידך</value>
+  </data>
+  <data name="Prices_Apply" xml:space="preserve">
+    <value>עדכן</value>
+  </data>
 </root>

@@ -1,9 +1,9 @@
 using Microsoft.Data.Sqlite;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using TradosAIMonitor.Services;
 
 namespace TradosAIMonitor.Data
@@ -74,7 +74,8 @@ namespace TradosAIMonitor.Data
                     CachedInputPrice REAL,
                     OutputPrice REAL NOT NULL,
                     LastChecked TEXT NOT NULL,
-                    IsUserModified INTEGER DEFAULT 0
+                    IsUserModified INTEGER DEFAULT 0,
+                    Source TEXT
                 );
 
                 CREATE TABLE IF NOT EXISTS AppSettings (
@@ -120,6 +121,7 @@ namespace TradosAIMonitor.Data
             checkCommand.CommandText = "PRAGMA table_info(ModelPricing)";
 
             bool hasIsUserModified = false;
+            bool hasSource = false;
 
             using (var reader = checkCommand.ExecuteReader())
             {
@@ -127,6 +129,7 @@ namespace TradosAIMonitor.Data
                 {
                     var columnName = reader.GetString(1);
                     if (columnName == "IsUserModified") hasIsUserModified = true;
+                    if (columnName == "Source") hasSource = true;
                 }
             }
 
@@ -136,6 +139,14 @@ namespace TradosAIMonitor.Data
                 alterCommand.CommandText = "ALTER TABLE ModelPricing ADD COLUMN IsUserModified INTEGER DEFAULT 0";
                 alterCommand.ExecuteNonQuery();
                 LogManager.Info("Database migrated: Added IsUserModified column to ModelPricing");
+            }
+
+            if (!hasSource)
+            {
+                var alterCommand = connection.CreateCommand();
+                alterCommand.CommandText = "ALTER TABLE ModelPricing ADD COLUMN Source TEXT";
+                alterCommand.ExecuteNonQuery();
+                LogManager.Info("Database migrated: Added Source column to ModelPricing");
             }
 
             // Check if PriceMissing column exists in ApiCalls
@@ -341,7 +352,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             connection.Open();
 
             var command = connection.CreateCommand();
-            command.CommandText = "SELECT ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified FROM ModelPricing ORDER BY ApiModelId";
+            command.CommandText = "SELECT ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source FROM ModelPricing ORDER BY ApiModelId";
 
             using var reader = command.ExecuteReader();
             while (reader.Read())
@@ -354,7 +365,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     CachedInputPrice = reader.IsDBNull(3) ? (double?)null : reader.GetDouble(3),
                     OutputPrice = reader.GetDouble(4),
                     LastChecked = DateTime.Parse(reader.GetString(5)),
-                    IsUserModified = !reader.IsDBNull(6) && reader.GetInt32(6) == 1
+                    IsUserModified = !reader.IsDBNull(6) && reader.GetInt32(6) == 1,
+                    Source = reader.IsDBNull(7) ? null : reader.GetString(7)
                 });
             }
 
@@ -370,7 +382,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             if (pricing is { HasPrice: true })
                 return pricing;
 
-            var undatedId = Regex.Replace(apiModelId, @"-\d{4}-\d{2}-\d{2}$", "");
+            var undatedId = PriceList.WithoutDate(apiModelId);
             pricing = undatedId == apiModelId ? null : GetExactPricing(undatedId);
             return pricing is { HasPrice: true } ? pricing : null;
         }
@@ -381,7 +393,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             connection.Open();
 
             var command = connection.CreateCommand();
-            command.CommandText = "SELECT ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified FROM ModelPricing WHERE ApiModelId = @id";
+            command.CommandText = "SELECT ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source FROM ModelPricing WHERE ApiModelId = @id";
             command.Parameters.AddWithValue("@id", apiModelId);
 
             using var reader = command.ExecuteReader();
@@ -395,7 +407,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     CachedInputPrice = reader.IsDBNull(3) ? (double?)null : reader.GetDouble(3),
                     OutputPrice = reader.GetDouble(4),
                     LastChecked = DateTime.Parse(reader.GetString(5)),
-                    IsUserModified = !reader.IsDBNull(6) && reader.GetInt32(6) == 1
+                    IsUserModified = !reader.IsDBNull(6) && reader.GetInt32(6) == 1,
+                    Source = reader.IsDBNull(7) ? null : reader.GetString(7)
                 };
             }
 
@@ -448,12 +461,12 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
                 if (!isUserModified)
                 {
-                    // Update pricing for unmodified models
+                    // Update pricing for unmodified models, unless their price was fetched after these were checked
                     var updateCommand = connection.CreateCommand();
                     updateCommand.CommandText = @"
                         UPDATE ModelPricing 
-                        SET InputPrice = @input, CachedInputPrice = @cached, OutputPrice = @output, LastChecked = @date
-                        WHERE ApiModelId = @id";
+                        SET InputPrice = @input, CachedInputPrice = @cached, OutputPrice = @output, LastChecked = @date, Source = NULL
+                        WHERE ApiModelId = @id AND LastChecked <= @date";
                     updateCommand.Parameters.AddWithValue("@id", model.ApiModelId);
                     updateCommand.Parameters.AddWithValue("@input", model.InputPrice);
                     updateCommand.Parameters.AddWithValue("@cached", model.CachedInputPrice.HasValue ? model.CachedInputPrice.Value : DBNull.Value);
@@ -514,7 +527,8 @@ Keep the explanation practical and to the point and DO NOT offer further assista
                     CachedInputPrice = @cached,
                     OutputPrice = @output,
                     LastChecked = @date,
-                    IsUserModified = 1";
+                    IsUserModified = 1,
+                    Source = NULL";
 
             command.Parameters.AddWithValue("@id", pricing.ApiModelId);
             command.Parameters.AddWithValue("@name", pricing.ModelName);
@@ -524,6 +538,40 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             command.Parameters.AddWithValue("@date", pricing.LastChecked.ToString("yyyy-MM-dd"));
 
             command.ExecuteNonQuery();
+        }
+
+        /// <summary>
+        /// Saves prices from a public list, all or none. The name the user sees for a model is kept.
+        /// </summary>
+        public void ApplyListedPrices(IEnumerable<ListedPrice> prices, string source, DateTime date)
+        {
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+            using var transaction = connection.BeginTransaction();
+
+            foreach (var price in prices)
+            {
+                var command = connection.CreateCommand();
+                command.CommandText = @"
+                    INSERT INTO ModelPricing (ApiModelId, ModelName, InputPrice, CachedInputPrice, OutputPrice, LastChecked, IsUserModified, Source)
+                    VALUES (@id, @id, @input, @cached, @output, @date, 0, @source)
+                    ON CONFLICT(ApiModelId) DO UPDATE SET
+                        InputPrice = @input,
+                        CachedInputPrice = @cached,
+                        OutputPrice = @output,
+                        LastChecked = @date,
+                        IsUserModified = 0,
+                        Source = @source";
+                command.Parameters.AddWithValue("@id", price.ApiModelId);
+                command.Parameters.AddWithValue("@input", price.InputPrice);
+                command.Parameters.AddWithValue("@cached", price.CachedInputPrice.HasValue ? price.CachedInputPrice.Value : DBNull.Value);
+                command.Parameters.AddWithValue("@output", price.OutputPrice);
+                command.Parameters.AddWithValue("@date", date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+                command.Parameters.AddWithValue("@source", source);
+                command.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
         }
 
         public void DeletePricing(string apiModelId)
@@ -860,7 +908,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             command.CommandText = @"
         UPDATE ModelPricing 
         SET ModelName = @name, InputPrice = @input, CachedInputPrice = @cached, 
-            OutputPrice = @output, LastChecked = @date, IsUserModified = 0
+            OutputPrice = @output, LastChecked = @date, IsUserModified = 0, Source = NULL
         WHERE ApiModelId = @id";
             command.Parameters.AddWithValue("@id", defaultModel.ApiModelId);
             command.Parameters.AddWithValue("@name", defaultModel.ModelName);
@@ -905,6 +953,11 @@ Keep the explanation practical and to the point and DO NOT offer further assista
         public double OutputPrice { get; set; }
         public DateTime LastChecked { get; set; }
         public bool IsUserModified { get; set; }
+
+        /// <summary>
+        /// The public list the price came from. Null for an installed price or one the user entered.
+        /// </summary>
+        public string? Source { get; set; }
 
         /// <summary>
         /// A new row starts at zero, so a model with both prices at zero has not been given a price yet.

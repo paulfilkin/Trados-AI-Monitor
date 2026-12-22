@@ -556,4 +556,54 @@ netsh winhttp reset proxy</value>
   <data name="Settings_ModelIdInUse" xml:space="preserve">
     <value>معرّف النموذج '{0}' موجود بالفعل في الجدول.</value>
   </data>
+  <data name="Settings_FetchPrices" xml:space="preserve">
+    <value>جلب الأسعار</value>
+  </data>
+  <data name="Settings_FetchPricesTooltip" xml:space="preserve">
+    <value>يجلب الأسعار الحالية من قائمة أسعار {0} على GitHub. لا يتم إرسال أي معلومات عنك أو عن طلباتك.</value>
+  </data>
+  <data name="Settings_FetchPricesError" xml:space="preserve">
+    <value>تعذر جلب الأسعار، لذلك لم يتغير شيء.
+
+{0}</value>
+  </data>
+  <data name="Settings_PriceListUnreadable" xml:space="preserve">
+    <value>تعذرت قراءة قائمة الأسعار، أو أنها تحتوي على سعر لا يمكن استخدامه.</value>
+  </data>
+  <data name="Settings_PricesUpToDate" xml:space="preserve">
+    <value>الأسعار في الجدول محدثة.</value>
+  </data>
+  <data name="Settings_SourceColumn" xml:space="preserve">
+    <value>المصدر</value>
+  </data>
+  <data name="Settings_SourceInstalled" xml:space="preserve">
+    <value>مثبّت</value>
+  </data>
+  <data name="Settings_SourceUser" xml:space="preserve">
+    <value>أدخلته أنت</value>
+  </data>
+  <data name="Prices_Title" xml:space="preserve">
+    <value>تغييرات الأسعار</value>
+  </data>
+  <data name="Prices_Intro" xml:space="preserve">
+    <value>هذه الأسعار من قائمة أسعار {0}، وهي بالدولار الأمريكي لكل مليون رمز: الإدخال / الإدخال المخزن مؤقتًا / الإخراج. حدد النماذج المطلوب تحديثها. لا تتغير التكاليف المسجلة بالفعل.</value>
+  </data>
+  <data name="Prices_CurrentColumn" xml:space="preserve">
+    <value>الحالي</value>
+  </data>
+  <data name="Prices_NewColumn" xml:space="preserve">
+    <value>الجديد</value>
+  </data>
+  <data name="Prices_NoteColumn" xml:space="preserve">
+    <value>ملاحظة</value>
+  </data>
+  <data name="Prices_NoteNew" xml:space="preserve">
+    <value>نموذج جديد</value>
+  </data>
+  <data name="Prices_NoteEdited" xml:space="preserve">
+    <value>عدّلته أنت</value>
+  </data>
+  <data name="Prices_Apply" xml:space="preserve">
+    <value>تحديث</value>
+  </data>
 </root>

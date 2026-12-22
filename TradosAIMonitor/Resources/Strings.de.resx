@@ -557,4 +557,54 @@ netsh winhttp reset proxy</value>
   <data name="Settings_ModelIdInUse" xml:space="preserve">
     <value>Die Modell-ID „{0}“ ist bereits in der Tabelle vorhanden.</value>
   </data>
+  <data name="Settings_FetchPrices" xml:space="preserve">
+    <value>Preise abrufen</value>
+  </data>
+  <data name="Settings_FetchPricesTooltip" xml:space="preserve">
+    <value>Ruft aktuelle Preise aus der {0}-Preisliste auf GitHub ab. Es werden keine Daten über Sie oder Ihre Aufrufe gesendet.</value>
+  </data>
+  <data name="Settings_FetchPricesError" xml:space="preserve">
+    <value>Die Preise konnten nicht abgerufen werden, daher wurde nichts geändert.
+
+{0}</value>
+  </data>
+  <data name="Settings_PriceListUnreadable" xml:space="preserve">
+    <value>Die Preisliste konnte nicht gelesen werden oder enthält einen unbrauchbaren Preis.</value>
+  </data>
+  <data name="Settings_PricesUpToDate" xml:space="preserve">
+    <value>Die Preise in der Tabelle sind aktuell.</value>
+  </data>
+  <data name="Settings_SourceColumn" xml:space="preserve">
+    <value>Quelle</value>
+  </data>
+  <data name="Settings_SourceInstalled" xml:space="preserve">
+    <value>Installiert</value>
+  </data>
+  <data name="Settings_SourceUser" xml:space="preserve">
+    <value>Von Ihnen</value>
+  </data>
+  <data name="Prices_Title" xml:space="preserve">
+    <value>Preisänderungen</value>
+  </data>
+  <data name="Prices_Intro" xml:space="preserve">
+    <value>Diese Preise stammen aus der {0}-Preisliste. Angaben in US-Dollar pro Million Tokens: Eingabe / zwischengespeicherte Eingabe / Ausgabe. Markieren Sie die Modelle, die aktualisiert werden sollen. Bereits erfasste Kosten ändern sich nicht.</value>
+  </data>
+  <data name="Prices_CurrentColumn" xml:space="preserve">
+    <value>Aktuell</value>
+  </data>
+  <data name="Prices_NewColumn" xml:space="preserve">
+    <value>Neu</value>
+  </data>
+  <data name="Prices_NoteColumn" xml:space="preserve">
+    <value>Hinweis</value>
+  </data>
+  <data name="Prices_NoteNew" xml:space="preserve">
+    <value>Neues Modell</value>
+  </data>
+  <data name="Prices_NoteEdited" xml:space="preserve">
+    <value>Von Ihnen geändert</value>
+  </data>
+  <data name="Prices_Apply" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
 </root>

@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -37,7 +38,7 @@ namespace TradosAIMonitor
             LoadPricingData();
             LoadAppSettings();
             SetColumnHeaders();
-
+            FetchPricesButton.ToolTip = string.Format(Strings.Settings_FetchPricesTooltip, PriceList.SourceName);
         }
 
         private void SetColumnHeaders()
@@ -49,6 +50,7 @@ namespace TradosAIMonitor
             PricingGrid.Columns[3].Header = Strings.Settings_CachedInputColumn;
             PricingGrid.Columns[4].Header = Strings.Settings_OutputColumn;
             PricingGrid.Columns[5].Header = Strings.Settings_LastCheckedColumn;
+            PricingGrid.Columns[6].Header = Strings.Settings_SourceColumn;
         }
 
         private void CheckForPricingUpdates()
@@ -311,6 +313,53 @@ namespace TradosAIMonitor
             }
         }
 
+        private async void FetchPrices_Click(object sender, RoutedEventArgs e)
+        {
+            FetchPricesButton.IsEnabled = false;
+            try
+            {
+                var list = PriceList.Read(await PriceList.DownloadAsync());
+
+                // The window may have been closed while the list was on its way
+                if (!IsLoaded)
+                    return;
+
+                PricingGrid.CommitEdit(DataGridEditingUnit.Row, true);
+                var changes = PriceList.Compare(_dbManager.GetAllPricing(), list);
+                LogManager.Info($"Fetched prices for {list.Count} models from {PriceList.SourceName}: {changes.Count} new or different");
+
+                if (changes.Count == 0)
+                {
+                    MessageBox.Show(Strings.Settings_PricesUpToDate, Strings.Prices_Title, MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+
+                var changesWindow = new PriceChangesWindow(changes) { Owner = this };
+                if (changesWindow.ShowDialog() != true)
+                    return;
+
+                _dbManager.ApplyListedPrices(changesWindow.SelectedPrices, PriceList.SourceName, DateTime.Now);
+                LoadPricingData();
+                LoadAppSettings(); // Refresh model dropdown
+            }
+            catch (Exception ex)
+            {
+                LogManager.Error(ex, "Fetching prices failed");
+                if (IsLoaded)
+                {
+                    MessageBox.Show(
+                        string.Format(Strings.Settings_FetchPricesError, ex is InvalidDataException ? Strings.Settings_PriceListUnreadable : ex.Message),
+                        Strings.Common_Error,
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                }
+            }
+            finally
+            {
+                FetchPricesButton.IsEnabled = true;
+            }
+        }
+
         private void ResetToDefaults_Click(object sender, RoutedEventArgs e)
         {
             var result = MessageBox.Show(
@@ -437,6 +486,7 @@ namespace TradosAIMonitor
             {
                 model.LastChecked = DateTime.Now;
                 model.IsUserModified = true;
+                model.Source = null;
                 SaveModel(model);
             }
 

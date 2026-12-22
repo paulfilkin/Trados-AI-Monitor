@@ -19,7 +19,11 @@ namespace TradosAIMonitor
 
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
-            if (values.Length < 2 || parameter == null)
+            if (values.Length < 3 || parameter == null)
+                return GetDefaultValue(targetType);
+
+            // A fetched price can differ from the installed one without the user having edited it
+            if (values[2] is not true)
                 return GetDefaultValue(targetType);
 
             var currentValue = values[0];
