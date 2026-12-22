@@ -4,7 +4,7 @@ using Xunit;
 
 namespace TradosAIMonitor.Tests
 {
-    public class LanguageDirectionTests
+    public class LanguageTests
     {
         [Theory]
         [InlineData("ar", FlowDirection.RightToLeft)]
@@ -32,6 +32,18 @@ namespace TradosAIMonitor.Tests
             {
                 CultureInfo.CurrentUICulture = previous;
             }
+        }
+
+        [Theory]
+        [InlineData("zh-CN", "zh-CN")]
+        [InlineData("zh", "zh-CN")]
+        [InlineData("zh-TW", "zh-CN")]
+        [InlineData("de-AT", "de")]
+        [InlineData("pt-BR", "pt")]
+        [InlineData("en-GB", "en")]
+        public void A_culture_has_the_code_of_its_translation(string culture, string expected)
+        {
+            Assert.Equal(expected, LanguageManager.CodeOf(new CultureInfo(culture)));
         }
 
         [Fact]
