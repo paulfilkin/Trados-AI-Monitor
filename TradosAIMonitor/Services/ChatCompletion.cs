@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
 namespace TradosAIMonitor.Services
 {
     /// <summary>
-    /// What the application records from the request and the response of a chat completion.
+    /// What the application records from the request and the response of a call.
     /// </summary>
     public record ChatCompletion(string Model, string RequestSummary, TokenUsage? Usage)
     {
@@ -14,7 +15,7 @@ namespace TradosAIMonitor.Services
         /// <summary>
         /// Reads a call. Usage is null when the response was streamed and did not report it.
         /// </summary>
-        public static ChatCompletion Read(string requestText, string responseText)
+        public static ChatCompletion Read(string requestText, string responseText, CallFormat format = CallFormat.ChatCompletions)
         {
             using var request = JsonDocument.Parse(requestText);
             var root = request.RootElement;
@@ -22,7 +23,16 @@ namespace TradosAIMonitor.Services
             return new ChatCompletion(
                 root.GetProperty("model").GetString() ?? "unknown",
                 SummaryOf(root),
-                IsStream(responseText) ? ReadStreamedUsage(responseText) : ReadUsage(responseText) ?? new TokenUsage(0, 0, 0, 0));
+                ReadUsageOf(responseText, format));
+        }
+
+        private static TokenUsage? ReadUsageOf(string responseText, CallFormat format)
+        {
+            if (IsStream(responseText))
+                return format == CallFormat.Messages ? AnthropicUsage.ReadStreamed(EventsOf(responseText)) : ReadStreamedUsage(responseText);
+
+            // A call that was refused has no usage
+            return (format == CallFormat.Messages ? AnthropicUsage.Read(responseText) : ReadUsage(responseText)) ?? new TokenUsage(0, 0, 0, 0);
         }
 
         // A streamed response is a list of events, one to a line: "data: {...}"
@@ -35,13 +45,18 @@ namespace TradosAIMonitor.Services
         private static TokenUsage? ReadStreamedUsage(string responseText)
         {
             // The usage comes at the end, in a part of its own
-            return responseText.Split('\n')
-                .Where(line => line.StartsWith("data:", StringComparison.Ordinal))
-                .Select(line => line.Substring("data:".Length).Trim())
-                .Where(data => data.StartsWith('{'))
+            return EventsOf(responseText)
                 .Reverse()
                 .Select(ReadUsage)
                 .FirstOrDefault(usage => usage != null);
+        }
+
+        private static IEnumerable<string> EventsOf(string responseText)
+        {
+            return responseText.Split('\n')
+                .Where(line => line.StartsWith("data:", StringComparison.Ordinal))
+                .Select(line => line.Substring("data:".Length).Trim())
+                .Where(data => data.StartsWith('{'));
         }
 
         private static TokenUsage? ReadUsage(string json)

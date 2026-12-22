@@ -275,21 +275,21 @@ namespace TradosAIMonitor.Proxy
                 // Debug: Log all requests to a provider
                 LogManager.Info($"{provider.Name} request: {e.HttpClient.Request.RequestUri.AbsolutePath}");
 
-                // Only process chat completion endpoints
-                if (!provider.IsCall(e.HttpClient.Request.RequestUri.AbsolutePath))
+                // Only process the calls that use tokens
+                if (provider.FormatOf(e.HttpClient.Request.RequestUri.AbsolutePath) is not { } format)
                 {
                     LogManager.Info($"Skipping non-completion endpoint: {e.HttpClient.Request.RequestUri.AbsolutePath}");
                     return;
                 }
 
-                LogManager.Info("Processing chat completion");
+                LogManager.Info($"Processing a call in the {format} format");
 
                 if (e.HttpClient.Response.HasBody)
                 {
                     string responseBody = MessageText.Decode(await e.GetResponseBody(), e.HttpClient.Response.ContentType);
                     string requestBody = e.UserData as string ?? "";
 
-                    await ProcessCall(provider, requestBody, responseBody);
+                    await ProcessCall(provider, format, requestBody, responseBody);
                 }
             }
             catch (Exception ex)
@@ -299,13 +299,13 @@ namespace TradosAIMonitor.Proxy
             }
         }
 
-        private async Task ProcessCall(Provider provider, string requestJson, string responseJson)
+        private async Task ProcessCall(Provider provider, CallFormat format, string requestJson, string responseJson)
         {
             try
             {
                 LogManager.Info("ProcessCall started");
 
-                var call = ChatCompletion.Read(requestJson, responseJson);
+                var call = ChatCompletion.Read(requestJson, responseJson, format);
 
                 LogManager.Info($"Model: {call.Model}");
 

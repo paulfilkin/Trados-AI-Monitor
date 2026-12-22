@@ -228,7 +228,8 @@ namespace TradosAIMonitor
                 return;
 
             PricingGrid.SelectedItem = null;
-            ShowDetails(new PriceRow(SelectedProviderId ?? Provider.OpenAI.Id, SearchBox.Text.Trim(), 0, null));
+            var model = SearchBox.Text.Trim();
+            ShowDetails(new PriceRow(SelectedProviderId ?? Provider.ForModelName(model).Id, model, 0, null));
             InputBox.Focus();
         }
 

@@ -1,3 +1,4 @@
+using System.Linq;
 using TradosAIMonitor.Services;
 using Xunit;
 
@@ -8,7 +9,9 @@ namespace TradosAIMonitor.Tests
         [Theory]
         [InlineData("api.openai.com", "openai")]
         [InlineData("API.OpenAI.com", "openai")]
+        [InlineData("api.anthropic.com", "anthropic")]
         [InlineData("api.openai.com.example.net", null)]
+        [InlineData("platform.anthropic.com", null)]
         [InlineData("notapi.openai.com", null)]
         [InlineData("openai.com", null)]
         [InlineData("", null)]
@@ -18,11 +21,26 @@ namespace TradosAIMonitor.Tests
         }
 
         [Theory]
-        [InlineData("/v1/chat/completions", true)]
-        [InlineData("/v1/models", false)]
-        public void Only_calls_that_use_tokens_are_recorded(string path, bool expected)
+        [InlineData("openai", "/v1/chat/completions", CallFormat.ChatCompletions)]
+        [InlineData("openai", "/v1/models", null)]
+        [InlineData("openai", "/v1/messages", null)]
+        [InlineData("anthropic", "/v1/messages", CallFormat.Messages)]
+        [InlineData("anthropic", "/v1/messages/", CallFormat.Messages)]
+        [InlineData("anthropic", "/v1/chat/completions", CallFormat.ChatCompletions)]
+        [InlineData("anthropic", "/v1/messages/count_tokens", null)]
+        [InlineData("anthropic", "/v1/messages/batches", null)]
+        public void Only_calls_that_use_tokens_are_recorded(string providerId, string path, CallFormat? expected)
         {
-            Assert.Equal(expected, Provider.OpenAI.IsCall(path));
+            Assert.Equal(expected, Provider.All.Single(provider => provider.Id == providerId).FormatOf(path));
+        }
+
+        [Theory]
+        [InlineData("claude-new", "anthropic")]
+        [InlineData("gpt-new", "openai")]
+        [InlineData("", "openai")]
+        public void A_new_model_gets_its_provider_from_its_name(string model, string expected)
+        {
+            Assert.Equal(expected, Provider.ForModelName(model).Id);
         }
     }
 }

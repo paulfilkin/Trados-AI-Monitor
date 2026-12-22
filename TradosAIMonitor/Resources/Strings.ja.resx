@@ -210,7 +210,7 @@
   ホスト: localhost
   ポート: 8888
 
-通常どおり Trados Studio を使用すると、Trados Studio からのすべての OpenAI 呼び出しが記録されます。他のプログラムからの呼び出しは記録されません。</value>
+通常どおり Trados Studio を使用すると、Trados Studio からの対応する AI プロバイダーへのすべての呼び出しが記録されます。他のプログラムからの呼び出しは記録されません。</value>
   </data>
   <data name="Main_StartedTitle" xml:space="preserve">
     <value>Trados Studioを通常どおり使用 - すべてのOpenAI呼び出しがキャプチャされます。

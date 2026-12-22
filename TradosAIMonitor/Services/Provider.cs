@@ -5,18 +5,41 @@ using System.Linq;
 namespace TradosAIMonitor.Services
 {
     /// <summary>
+    /// The formats in which a provider reports what a call used.
+    /// </summary>
+    public enum CallFormat
+    {
+        /// <summary>OpenAI's chat completions, which other providers also offer.</summary>
+        ChatCompletions,
+
+        /// <summary>Anthropic's own Messages.</summary>
+        Messages
+    }
+
+    /// <summary>
+    /// The end of the address of calls that use tokens, and the format of those calls.
+    /// </summary>
+    public record CallAddress(string Path, CallFormat Format);
+
+    /// <summary>
     /// An AI service whose calls the application records.
     /// </summary>
     /// <param name="Id">Stored in the database with each call and each price, so it must never change.</param>
     /// <param name="Name">The name the user knows it by.</param>
     /// <param name="Host">The only host that is decrypted for it.</param>
-    /// <param name="CallPath">Part of the address of the calls that use tokens.</param>
+    /// <param name="Calls">The addresses of the calls to record.</param>
     /// <param name="PricingPage">The provider's own page of prices.</param>
-    public record Provider(string Id, string Name, string Host, string CallPath, string PricingPage)
+    public record Provider(string Id, string Name, string Host, IReadOnlyList<CallAddress> Calls, string PricingPage)
     {
-        public static readonly Provider OpenAI = new("openai", "OpenAI", "api.openai.com", "/chat/completions", "https://platform.openai.com/docs/pricing");
+        public static readonly Provider OpenAI = new("openai", "OpenAI", "api.openai.com",
+            new[] { new CallAddress("/chat/completions", CallFormat.ChatCompletions) },
+            "https://platform.openai.com/docs/pricing");
 
-        public static readonly IReadOnlyList<Provider> All = new[] { OpenAI };
+        public static readonly Provider Anthropic = new("anthropic", "Anthropic", "api.anthropic.com",
+            new[] { new CallAddress("/v1/messages", CallFormat.Messages), new CallAddress("/chat/completions", CallFormat.ChatCompletions) },
+            "https://platform.claude.com/docs/en/about-claude/pricing");
+
+        public static readonly IReadOnlyList<Provider> All = new[] { OpenAI, Anthropic };
 
         /// <summary>
         /// Finds the provider a host belongs to. The whole name must match, because another host's name can contain it.
@@ -35,11 +58,19 @@ namespace TradosAIMonitor.Services
         }
 
         /// <summary>
-        /// Whether an address on the provider's host is that of a call to record.
+        /// The provider that a model with this name most likely belongs to, where nothing else says it.
         /// </summary>
-        public bool IsCall(string path)
+        public static Provider ForModelName(string apiModelId)
         {
-            return path.Contains(CallPath, StringComparison.Ordinal);
+            return apiModelId.StartsWith("claude", StringComparison.OrdinalIgnoreCase) ? Anthropic : OpenAI;
+        }
+
+        /// <summary>
+        /// The format of the calls to an address on the provider's host. Null when they are not recorded, such as those that only count tokens.
+        /// </summary>
+        public CallFormat? FormatOf(string path)
+        {
+            return Calls.FirstOrDefault(call => path.TrimEnd('/').EndsWith(call.Path, StringComparison.Ordinal))?.Format;
         }
     }
 }

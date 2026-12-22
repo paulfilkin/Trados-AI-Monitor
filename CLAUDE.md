@@ -1,6 +1,6 @@
 # Trados AI Monitor - project instructions
 
-A Windows desktop application (WPF, .NET 10) that shows what Trados Studio's AI calls cost.  It runs a local HTTPS proxy, reads the token usage from each OpenAI response, works out the cost and stores the call in SQLite.  It exports to Excel.
+A Windows desktop application (WPF, .NET 10) that shows what Trados Studio's AI calls cost.  It runs a local HTTPS proxy, reads the token usage from each response of OpenAI or Anthropic, works out the cost and stores the call in SQLite.  It exports to Excel.
 
 Read `Docs/Design/TDD_TradosAIMonitor.md` before changing anything structural.  A `CLAUDE.local.md` beside this file, where there is one, adds instructions for this computer.
 
@@ -38,7 +38,7 @@ dotnet build "TradosAIMonitor.sln" -warnaserror
 dotnet test "TradosAIMonitor.sln"
 ```
 
-- The tests cover the watchdog's decisions, the main window's size and position, recognising a leftover WinHTTP proxy, the address the proxy listens on, the hosts it decrypts, finding the program that made a connection, storing the provider of calls and prices, reading the text and the usage of a call, repairing calls stored with the wrong characters, prices and the calls that have none, the rates of each tier and prompt length, the text Explain sends, recording and marking Explain's own calls, the user's own prices and moving the earlier ones, the models the Prices page lists, reading and comparing a fetched price list, the Excel export, and the direction and the completeness of each language.  Nothing else has tests yet.
+- The tests cover the watchdog's decisions, the main window's size and position, recognising a leftover WinHTTP proxy, the address the proxy listens on, the hosts it decrypts, finding the program that made a connection, storing the provider of calls and prices, reading the text and the usage of a call in each provider's format, repairing calls stored with the wrong characters, prices and the calls that have none, the rates of each tier and prompt length, the text Explain sends, recording and marking Explain's own calls, the user's own prices and moving the earlier ones, the models the Prices page lists, reading and comparing a fetched price list, the Excel export, and the direction and the completeness of each language.  Nothing else has tests yet.
 - The application's project references `Watchdog` and `ProxyCleanup`, so a build or a publish puts both beside it.
 - A single-file publish needs each helper published into the same folder afterwards.  `.github/workflows/release.yml` has the commands.
 - The version is in `TradosAIMonitor/TradosAIMonitor.csproj` and `TradosAIMonitor/TradosAIMonitor.iss`.

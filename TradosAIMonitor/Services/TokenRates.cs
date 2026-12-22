@@ -43,7 +43,7 @@ namespace TradosAIMonitor.Services
     }
 
     /// <summary>
-    /// The service tiers with rates of their own, by the names that OpenAI gives them in a response.
+    /// The service tiers with rates of their own, by the names that OpenAI gives them in a response. Anthropic's name for the default one is standard.
     /// </summary>
     public static class ServiceTier
     {
@@ -58,7 +58,7 @@ namespace TradosAIMonitor.Services
         {
             return tier switch
             {
-                null or "" or "auto" => Standard,
+                null or "" or "auto" or "standard" => Standard,
                 // Another name for the same tier
                 "fast" => Priority,
                 _ => tier

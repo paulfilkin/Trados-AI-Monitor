@@ -210,7 +210,7 @@
   Hôte : localhost
   Port : 8888
 
-Utilisez Trados Studio normalement – tous ses appels à OpenAI seront enregistrés. Les appels des autres programmes ne sont pas enregistrés.</value>
+Utilisez Trados Studio normalement – tous ses appels aux fournisseurs d'IA pris en charge seront enregistrés. Les appels des autres programmes ne sont pas enregistrés.</value>
   </data>
   <data name="Main_StartedTitle" xml:space="preserve">
     <value>Utilisez Trados Studio normalement - tous les appels OpenAI seront capturés.

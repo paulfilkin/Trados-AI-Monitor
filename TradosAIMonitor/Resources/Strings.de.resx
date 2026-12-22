@@ -210,7 +210,7 @@
   Host: localhost
   Port: 8888
 
-Verwenden Sie Trados Studio wie gewohnt – alle seine OpenAI-Aufrufe werden erfasst. Aufrufe anderer Programme werden nicht aufgezeichnet.“</value>
+Verwenden Sie Trados Studio wie gewohnt – alle seine Aufrufe an die unterstützten KI-Anbieter werden erfasst. Aufrufe anderer Programme werden nicht aufgezeichnet.“</value>
   </data>
   <data name="Main_StartedTitle" xml:space="preserve">
     <value>Trados AI Monitor gestartet</value>
