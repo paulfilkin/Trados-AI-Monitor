@@ -88,7 +88,7 @@ namespace TradosAIMonitor.Services
         public IReadOnlyCollection<ModelPrice> Listed => _listed.Values;
 
         /// <summary>
-        /// Finds the price of a provider's model. A dated name, such as gpt-5.5-2026-04-23, falls back to the name without the date.
+        /// Finds the price of a provider's model. A dated name, such as gpt-5.5-2026-04-23 or claude-haiku-4-5-20251001, falls back to the name without the date.
         /// </summary>
         public ModelPrice? Find(string providerId, string apiModelId)
         {

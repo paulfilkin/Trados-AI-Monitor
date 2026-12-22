@@ -63,7 +63,7 @@ namespace TradosAIMonitor.Services
             }
 
             if (prices.Count == 0)
-                throw new InvalidDataException("The price list has no OpenAI models");
+                throw new InvalidDataException("The price list has no models of the providers whose calls are recorded");
 
             // The price of a name without a date is also used for its dated names
             return prices.Values
@@ -75,11 +75,11 @@ namespace TradosAIMonitor.Services
         }
 
         /// <summary>
-        /// Removes the date from the end of a model name such as gpt-5.5-2026-04-23.
+        /// Removes the date from the end of a model name such as gpt-5.5-2026-04-23 or claude-haiku-4-5-20251001.
         /// </summary>
         public static string WithoutDate(string apiModelId)
         {
-            return Regex.Replace(apiModelId, @"-\d{4}-\d{2}-\d{2}$", "");
+            return Regex.Replace(apiModelId, @"-(\d{4}-\d{2}-\d{2}|\d{8})$", "");
         }
 
         /// <summary>
@@ -113,7 +113,7 @@ namespace TradosAIMonitor.Services
         private static bool IsRecorded(JsonProperty entry)
         {
             return entry.Value.ValueKind == JsonValueKind.Object
-                && TextOf(entry.Value, "litellm_provider") == "openai"
+                && ProviderOf(entry) != null
                 && TextOf(entry.Value, "mode") == "chat"
                 // Another way of naming a model, or the price of the user's own fine-tuned model
                 && !entry.Name.Contains('/')
@@ -121,6 +121,12 @@ namespace TradosAIMonitor.Services
                 // Audio has prices of its own, which the calculation does not cover
                 && !entry.Value.TryGetProperty("input_cost_per_audio_token", out _)
                 && !entry.Value.TryGetProperty("output_cost_per_audio_token", out _);
+        }
+
+        // The list has the same names for the providers as Provider.Id
+        private static Provider? ProviderOf(JsonProperty entry)
+        {
+            return Provider.All.FirstOrDefault(provider => provider.Id == TextOf(entry.Value, "litellm_provider"));
         }
 
         private static string? TextOf(JsonElement element, string name)
@@ -136,7 +142,7 @@ namespace TradosAIMonitor.Services
                 return null; // The list has no price for it
 
             return new ModelPrice(
-                Provider.OpenAI.Id, entry.Name, input.Value, PerMillion(entry, "cache_read_input_token_cost"), output.Value, SourceName, date, false)
+                ProviderOf(entry)!.Id, entry.Name, input.Value, PerMillion(entry, "cache_read_input_token_cost"), output.Value, SourceName, date, false)
             {
                 CacheWritePrice = PerMillion(entry, "cache_creation_input_token_cost"),
                 ExtraRates = ReadExtraRates(entry)

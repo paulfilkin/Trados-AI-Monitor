@@ -166,7 +166,7 @@ namespace TradosAIMonitor.Tests
 
             var prices = database.GetPrices();
             foreach (var installed in DefaultPricing.Prices)
-                Assert.Equal(installed.AllRates, prices.Find(Provider.OpenAI.Id, installed.ApiModelId)!.AllRates);
+                Assert.Equal(installed.AllRates, prices.Find(installed.ProviderId, installed.ApiModelId)!.AllRates);
             Assert.Equal(3, prices.Find(Provider.OpenAI.Id, "mine")!.InputPrice);
             var call = database.GetCallById(id)!;
             Assert.Equal((0, null, "request"), (call.CacheWriteTokens, call.ServiceTier, call.FullRequest));

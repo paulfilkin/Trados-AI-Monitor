@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using TradosAIMonitor.Services;
 using static TradosAIMonitor.Services.ServiceTier;
@@ -8,18 +7,25 @@ using static TradosAIMonitor.Services.ServiceTier;
 namespace TradosAIMonitor.Data
 {
     /// <summary>
-    /// The prices the application is installed with, in US dollars per million tokens. All of them are OpenAI's.
-    /// From https://developers.openai.com/api/docs/pricing. The models that page no longer lists have the prices of the LiteLLM list.
+    /// The prices the application is installed with, in US dollars per million tokens.
+    /// OpenAI's are from https://developers.openai.com/api/docs/pricing. The models that page no longer lists have the prices of the LiteLLM list.
+    /// Anthropic's are from https://platform.claude.com/docs/en/about-claude/pricing, with the prices of the 5-minute cache.
     /// </summary>
     public static class DefaultPricing
     {
         /// <summary>
-        /// The date the prices were checked. A later date than the user's puts them in the price list.
+        /// The date the prices were checked, with a letter when they changed again that day. A later version than the user's puts them in the price list.
         /// </summary>
-        public const string Version = "2026-12-22";
+        public const string Version = "2026-12-22b";
+
+        /// <summary>
+        /// The date the prices were checked.
+        /// </summary>
+        public static readonly DateTime Checked = new DateTime(2026, 12, 22);
 
         // A prompt with more tokens than this has the higher rates of long prompts
         private const int LongPrompt = 272_000;
+        private const int LongHaikuPrompt = 100_000;
 
         // Each line has the input, cached input, cache write and output prices
         public static readonly IReadOnlyList<ModelPrice> Prices = new List<ModelPrice>
@@ -146,6 +152,35 @@ namespace TradosAIMonitor.Data
             OpenAI("o4-mini", 1.10, 0.275, null, 4.40,
                 Short(Priority, 2.00, 0.50, null, 8.00),
                 Short(Flex, 0.55, 0.138, null, 2.20)),
+
+            // Claude Fable and Mythos
+            Anthropic("claude-fable-5", 10.00, 1.00, 12.50, 50.00),
+            Anthropic("claude-fable-5-1", 10.00, 0.25, 12.50, 50.00),
+            Anthropic("claude-fable-5-2", 8.00, 0.20, 10.00, 40.00),
+            Anthropic("claude-mythos-5", 10.00, 1.00, 12.50, 50.00),
+            Anthropic("claude-mythos-5-1", 10.00, 0.25, 12.50, 50.00),
+            Anthropic("claude-mythos-5-2", 8.00, 0.20, 10.00, 40.00),
+
+            // Claude Opus
+            Anthropic("claude-opus-4-5", 5.00, 0.50, 6.25, 25.00),
+            Anthropic("claude-opus-4-6", 5.00, 0.50, 6.25, 25.00),
+            Anthropic("claude-opus-4-7", 5.00, 0.50, 6.25, 25.00),
+            Anthropic("claude-opus-4-8", 5.00, 0.50, 6.25, 25.00),
+            Anthropic("claude-opus-5", 5.00, 0.50, 6.25, 25.00),
+            Anthropic("claude-opus-5-5", 4.00, 0.20, 5.00, 20.00),
+            Anthropic("claude-opus-5-6", 4.00, 0.20, 5.00, 20.00),
+
+            // Claude Sonnet
+            Anthropic("claude-sonnet-4-5", 3.00, 0.30, 3.75, 15.00),
+            Anthropic("claude-sonnet-4-6", 3.00, 0.30, 3.75, 15.00),
+            Anthropic("claude-sonnet-5", 2.00, 0.20, 2.50, 10.00),
+            Anthropic("claude-sonnet-5-5", 2.00, 0.10, 2.50, 10.00),
+            Anthropic("claude-sonnet-5-6", 2.00, 0.10, 2.50, 10.00),
+
+            // Claude Haiku
+            Anthropic("claude-haiku-4-5", 1.00, 0.10, 1.25, 5.00),
+            Anthropic("claude-haiku-5-5", 0.10, 0.01, 0.125, 0.50,
+                new TierRates(Standard, LongHaikuPrompt, new TokenRates(0.50, 0.05, 0.625, 2.50))),
         };
 
         /// <summary>
@@ -158,7 +193,17 @@ namespace TradosAIMonitor.Data
 
         private static ModelPrice OpenAI(string apiModelId, double input, double? cached, double? cacheWrite, double output, params TierRates[] extraRates)
         {
-            return new ModelPrice(Provider.OpenAI.Id, apiModelId, input, cached, output, null, DateTime.Parse(Version, CultureInfo.InvariantCulture), false)
+            return Installed(Provider.OpenAI, apiModelId, input, cached, cacheWrite, output, extraRates);
+        }
+
+        private static ModelPrice Anthropic(string apiModelId, double input, double cached, double cacheWrite, double output, params TierRates[] extraRates)
+        {
+            return Installed(Provider.Anthropic, apiModelId, input, cached, cacheWrite, output, extraRates);
+        }
+
+        private static ModelPrice Installed(Provider provider, string apiModelId, double input, double? cached, double? cacheWrite, double output, TierRates[] extraRates)
+        {
+            return new ModelPrice(provider.Id, apiModelId, input, cached, output, null, Checked, false)
             {
                 CacheWritePrice = cacheWrite,
                 ExtraRates = TierRates.InOrder(extraRates)

@@ -583,7 +583,7 @@ namespace TradosAIMonitor.Resources {
         ///  Host: localhost
         ///  Port: 8888
         ///
-        ///Just use Trados Studio normally - all its OpenAI calls will be captured. Calls from other programs are not recorded..
+        ///Just use Trados Studio normally - all its calls to the supported AI providers will be captured. Calls from other programs are not recorded..
         /// </summary>
         public static string Main_StartedMessage {
             get {

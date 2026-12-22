@@ -210,7 +210,7 @@
   Host: localhost
   Puerto: 8888
 
-Usa Trados Studio con normalidad: todas sus llamadas a OpenAI serán registradas. Las llamadas de otros programas no se registran.</value>
+Usa Trados Studio con normalidad: todas sus llamadas a los proveedores de IA compatibles serán registradas. Las llamadas de otros programas no se registran.</value>
   </data>
   <data name="Main_StartedTitle" xml:space="preserve">
     <value>Usa Trados Studio normalmente - todas las llamadas a OpenAI serán capturadas.

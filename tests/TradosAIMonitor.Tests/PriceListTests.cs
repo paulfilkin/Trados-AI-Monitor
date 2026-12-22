@@ -45,7 +45,7 @@ namespace TradosAIMonitor.Tests
             var prices = PriceList.Read(List(
                 "\"sample_spec\": {\"litellm_provider\": \"one of the providers\", \"input_cost_per_token\": \"text\"}",
                 Entry("wanted"),
-                Entry("claude", provider: "anthropic"),
+                Entry("gemini", provider: "gemini"),
                 Entry("pro", mode: "responses"),
                 Entry("openai/other-name"),
                 Entry("ft:gpt-4o"),
@@ -53,6 +53,26 @@ namespace TradosAIMonitor.Tests
                 Entry("no-price", "null")), Today);
 
             Assert.Equal("wanted", Assert.Single(prices).ApiModelId);
+        }
+
+        [Fact]
+        public void Claude_models_are_read_with_their_cache_and_long_prompt_prices()
+        {
+            const string more = """
+                , "cache_read_input_token_cost": 1e-08, "cache_creation_input_token_cost": 1.25e-07, "cache_creation_input_token_cost_above_1hr": 2e-07
+                , "input_cost_per_token_above_100k_tokens": 5e-07, "output_cost_per_token_above_100k_tokens": 2.5e-06
+                , "cache_read_input_token_cost_above_100k_tokens": 5e-08, "cache_creation_input_token_cost_above_100k_tokens": 6.25e-07
+                , "cache_creation_input_token_cost_above_1hr_above_100k_tokens": 1e-06, "input_cost_per_token_above_100k_tokens_batches": 2.5e-07
+                , "provider_specific_entry": {"us": 1.1, "fast": 2}
+                """;
+
+            var prices = PriceList.Read(List(
+                Entry("gpt-4o"),
+                Entry("claude-haiku-5-5", "1e-07", "5e-07", more, "anthropic"),
+                Entry("claude-haiku-5-5-20261001", "1e-07", "5e-07", more, "anthropic")), Today);
+
+            Assert.Equal(new[] { ("anthropic", "claude-haiku-5-5"), ("openai", "gpt-4o") }, prices.Select(price => (price.ProviderId, price.ApiModelId)));
+            Assert.Equal(DefaultPricing.Find("anthropic", "claude-haiku-5-5")!.AllRates, prices[0].AllRates);
         }
 
         [Fact]
@@ -174,7 +194,7 @@ namespace TradosAIMonitor.Tests
         {
             using var file = new TemporaryDatabase();
             var database = file.Open();
-            var installed = DateTime.Parse(DefaultPricing.Version);
+            var installed = DefaultPricing.Checked;
             database.SaveOwnPrice(Own("gpt-4.1", 99, 99));
             database.UpdatePriceList(new[] { Listed("gpt-5", 7, null, 7) with { Date = installed.AddDays(1) } });
             file.Execute(@"

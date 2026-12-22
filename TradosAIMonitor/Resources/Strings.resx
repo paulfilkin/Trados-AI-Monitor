@@ -210,7 +210,7 @@
   Host: localhost
   Port: 8888
 
-Just use Trados Studio normally - all its OpenAI calls will be captured. Calls from other programs are not recorded.</value>
+Just use Trados Studio normally - all its calls to the supported AI providers will be captured. Calls from other programs are not recorded.</value>
   </data>
   <data name="Main_StartedTitle" xml:space="preserve">
     <value>Trados AI Monitor Started</value>

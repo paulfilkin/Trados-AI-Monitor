@@ -164,6 +164,27 @@ namespace TradosAIMonitor.Tests
             Assert.Equal(expected, cost!.Value, 6);
         }
 
+        // Prices of claude-haiku-5-5: input 0.10, cached 0.01, cache write 0.125, output 0.50. Above 100,000 prompt tokens all are five times that
+        [Theory]
+        [InlineData("claude-haiku-5-5", 50_000, "standard", 0.003 + 0.0005 + 0.0025 + 0.005)]
+        [InlineData("claude-haiku-5-5-20261001", 50_000, null, 0.003 + 0.0005 + 0.0025 + 0.005)]
+        [InlineData("claude-haiku-5-5", 50_001, "standard", (0.003 + 0.00050001 + 0.0025 + 0.005) * 5)]
+        [InlineData("claude-haiku-5-5", 50_000, "priority", null)]
+        [InlineData("claude-haiku-5-5", 50_000, "batch", null)]
+        [InlineData("claude-haiku-5-5", 50_000, "fast-mode", null)]
+        [InlineData("claude-haiku-5-5", 50_000, "us-only", null)]
+        [InlineData("claude-haiku-5-5", 50_000, "1h-cache", null)]
+        public void A_Claude_call_is_priced_with_its_cached_tokens(string model, int cachedTokens, string? tier, double? expected)
+        {
+            using var file = new TemporaryDatabase();
+
+            // 30,000 plain tokens and 20,000 written to the cache
+            var cost = new PricingManager(file.Open()).CalculateCost(Provider.Anthropic.Id, model, new TokenUsage(50_000 + cachedTokens, cachedTokens, 10_000, 60_000 + cachedTokens, 20_000, tier));
+
+            Assert.Equal(expected.HasValue, cost.HasValue);
+            Assert.Equal(expected ?? 0, cost ?? 0, 6);
+        }
+
         [Fact]
         public void Cache_writes_beyond_the_prompt_tokens_do_not_lower_the_cost()
         {
