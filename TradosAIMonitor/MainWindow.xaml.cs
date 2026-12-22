@@ -431,18 +431,7 @@ namespace TradosAIMonitor
             if (string.IsNullOrWhiteSpace(json))
                 return Strings.Main_NoDataAvailable;
 
-            try
-            {
-                var jsonDoc = JsonDocument.Parse(json);
-                return JsonSerializer.Serialize(jsonDoc, new JsonSerializerOptions
-                {
-                    WriteIndented = true
-                });
-            }
-            catch (Exception)
-            {
-                return json; // Return raw if formatting fails
-            }
+            return MessageText.FormatJson(json); // Returns raw if formatting fails
         }
 
         private void CopyRequestButton_Click(object sender, RoutedEventArgs e)

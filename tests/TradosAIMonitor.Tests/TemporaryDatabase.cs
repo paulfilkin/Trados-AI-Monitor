@@ -1,0 +1,36 @@
+using Microsoft.Data.Sqlite;
+using System;
+using System.IO;
+using TradosAIMonitor.Data;
+
+namespace TradosAIMonitor.Tests
+{
+    /// <summary>
+    /// A database in the temporary folder, deleted afterwards. The user's own is never opened.
+    /// </summary>
+    public sealed class TemporaryDatabase : IDisposable
+    {
+        private readonly string _path = Path.Combine(Path.GetTempPath(), $"TradosAIMonitorTests_{Guid.NewGuid():N}.db");
+
+        public DatabaseManager Open()
+        {
+            return new DatabaseManager(_path);
+        }
+
+        public void Execute(string sql)
+        {
+            using var connection = new SqliteConnection($"Data Source={_path}");
+            connection.Open();
+            var command = connection.CreateCommand();
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+
+        public void Dispose()
+        {
+            // Closed connections are kept open in a pool, which locks the file
+            SqliteConnection.ClearAllPools();
+            File.Delete(_path);
+        }
+    }
+}
