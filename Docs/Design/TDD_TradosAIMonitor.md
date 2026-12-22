@@ -613,6 +613,8 @@ OnBeforeTunnelConnect:
 - Error - Exceptions
 - Fatal - Critical startup failures
 
+**API key:** The log says only whether a key is entered. No part of the key and not its length is written, because users send their logs when they ask for support.
+
 **Layout:**
 ```
 2025-11-18 14:23:45.1234|INFO|TradosAIMonitor.App|Application starting
