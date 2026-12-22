@@ -1495,5 +1495,14 @@ namespace TradosAIMonitor.Resources {
                 return ResourceManager.GetString("Prices_Apply", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [Cut here. A cell in Excel holds up to {0} characters.].
+        /// </summary>
+        public static string Export_TextCut {
+            get {
+                return ResourceManager.GetString("Export_TextCut", resourceCulture);
+            }
+        }
     }
 }

@@ -608,4 +608,7 @@ netsh winhttp reset proxy</value>
   <data name="Prices_Apply" xml:space="preserve">
     <value>עדכן</value>
   </data>
+  <data name="Export_TextCut" xml:space="preserve">
+    <value>[נחתך כאן. תא ב-Excel מכיל עד {0} תווים.]</value>
+  </data>
 </root>

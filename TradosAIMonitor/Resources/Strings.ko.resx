@@ -608,4 +608,7 @@ netsh winhttp reset proxy</value>
   <data name="Prices_Apply" xml:space="preserve">
     <value>업데이트</value>
   </data>
+  <data name="Export_TextCut" xml:space="preserve">
+    <value>[여기서 잘렸습니다. Excel 셀에는 최대 {0}자까지 들어갑니다.]</value>
+  </data>
 </root>

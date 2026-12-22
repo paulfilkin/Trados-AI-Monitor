@@ -1,5 +1,4 @@
-﻿using ClosedXML.Excel;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -745,7 +744,7 @@ namespace TradosAIMonitor
                     // Get ALL calls from database (not just the 100 in UI)
                     var allCalls = _dbManager.GetAllCalls();
 
-                    ExportToExcel(allCalls, saveDialog.FileName);
+                    ExcelExporter.Export(allCalls, saveDialog.FileName);
 
                     LocalMessageBox.Show(
                         $"Exported {allCalls.Count} calls to:\n{saveDialog.FileName}",
@@ -761,75 +760,6 @@ namespace TradosAIMonitor
                     "Export Error",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
-            }
-        }
-
-        private void ExportToExcel(List<ApiCallData> calls, string filePath)
-        {
-            using (var workbook = new XLWorkbook())
-            {
-                var worksheet = workbook.Worksheets.Add("API Calls");
-
-                // Headers
-                worksheet.Cell(1, 1).Value = "Reference 1";
-                worksheet.Cell(1, 2).Value = "Reference 2";
-                worksheet.Cell(1, 3).Value = "Timestamp";
-                worksheet.Cell(1, 4).Value = "Model";
-                worksheet.Cell(1, 5).Value = "Prompt Tokens";
-                worksheet.Cell(1, 6).Value = "Completion Tokens";
-                worksheet.Cell(1, 7).Value = "Total Tokens";
-                worksheet.Cell(1, 8).Value = "Cost";
-                worksheet.Cell(1, 9).Value = "Request";
-                worksheet.Cell(1, 10).Value = "Response";
-
-                // Format header row
-                var headerRange = worksheet.Range(1, 1, 1, 10);
-                headerRange.Style.Font.Bold = true;
-                headerRange.Style.Fill.BackgroundColor = XLColor.FromArgb(79, 129, 189);
-                headerRange.Style.Font.FontColor = XLColor.White;
-                headerRange.Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
-
-                // Data rows
-                int row = 2;
-                foreach (var call in calls)
-                {
-                    worksheet.Cell(row, 1).Value = call.Reference1;
-                    worksheet.Cell(row, 2).Value = call.Reference2;
-                    worksheet.Cell(row, 3).Value = call.Timestamp.ToString("yyyy-MM-dd HH:mm:ss");
-                    worksheet.Cell(row, 4).Value = call.Model;
-                    worksheet.Cell(row, 5).Value = call.PromptTokens;
-                    worksheet.Cell(row, 6).Value = call.CompletionTokens;
-                    worksheet.Cell(row, 7).Value = call.TotalTokens;
-                    // Text is left out when Excel adds the column up
-                    worksheet.Cell(row, 8).Value = call.Cost.HasValue ? call.Cost.Value : Strings.Main_NoPrice;
-                    worksheet.Cell(row, 8).Style.NumberFormat.Format = "$0.0000";
-                    worksheet.Cell(row, 9).Value = call.FullRequest ?? "";
-                    worksheet.Cell(row, 10).Value = call.FullResponse ?? "";
-                    row++;
-                }
-
-                // Auto-fit columns for basic data
-                for (int col = 1; col <= 8; col++)
-                {
-                    worksheet.Column(col).AdjustToContents();
-                }
-
-                // Set fixed width for request/response columns
-                worksheet.Column(9).Width = 50;
-                worksheet.Column(10).Width = 50;
-
-                // Enable text wrapping for request/response
-                worksheet.Column(9).Style.Alignment.WrapText = true;
-                worksheet.Column(10).Style.Alignment.WrapText = true;
-
-                // Set vertical alignment to top for ALL cells (including header)
-                var allCells = worksheet.Range(1, 1, row - 1, 10);
-                allCells.Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
-
-                // Freeze header row
-                worksheet.SheetView.FreezeRows(1);
-
-                workbook.SaveAs(filePath);
             }
         }
 
