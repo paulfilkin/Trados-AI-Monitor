@@ -117,16 +117,8 @@ namespace TradosAIMonitor.Proxy
             return new ExplicitProxyEndPoint(IPAddress.Loopback, port, true);
         }
 
-        /// <summary>
-        /// Whether a host is OpenAI's. The whole name must match, because another host's name can contain it
-        /// </summary>
-        public static bool IsOpenAI(string hostname)
-        {
-            return string.Equals(hostname, "api.openai.com", StringComparison.OrdinalIgnoreCase);
-        }
-
         // Controls which HTTPS connections should be decrypted/intercepted.
-        // Only OpenAI API calls need SSL decryption - everything else passes through.
+        // Only calls to the providers in Provider.cs need SSL decryption - everything else passes through.
         // This prevents certificate issues with other applications (TMS, etc.)
         private Task OnBeforeTunnelConnect(object sender, TunnelConnectSessionEventArgs e)
         {
@@ -134,8 +126,8 @@ namespace TradosAIMonitor.Proxy
             {
                 string hostname = e.HttpClient.Request.RequestUri.Host;
 
-                // Only decrypt SSL for OpenAI domains
-                if (IsOpenAI(hostname))
+                // Only decrypt SSL for the providers' hosts
+                if (Provider.ForHost(hostname) != null)
                 {
                     LogManager.Info($"SSL interception enabled for: {hostname}");
                     e.DecryptSsl = true;  // Intercept and decrypt this connection
@@ -241,11 +233,11 @@ namespace TradosAIMonitor.Proxy
             {
                 LogManager.Info($"OnRequest ANY: {e.HttpClient.Request.RequestUri.Host} {e.HttpClient.Request.RequestUri.AbsolutePath}");
 
-                // Only intercept OpenAI API calls
-                if (!IsOpenAI(e.HttpClient.Request.RequestUri.Host))
+                // Only intercept calls to a provider
+                if (Provider.ForHost(e.HttpClient.Request.RequestUri.Host) is not { } provider)
                     return;
 
-                LogManager.Info($"OnRequest: OPENAI REQUEST DETECTED!");
+                LogManager.Info($"OnRequest: request to {provider.Name}");
 
                 // Read and store request body for later processing
                 if (e.HttpClient.Request.HasBody)
@@ -264,18 +256,15 @@ namespace TradosAIMonitor.Proxy
         {
             try
             {
-                // Debug: Log all OpenAI requests
-                if (IsOpenAI(e.HttpClient.Request.RequestUri.Host))
-                {
-                    LogManager.Info($"OpenAI Request: {e.HttpClient.Request.RequestUri.AbsolutePath}");
-                }
-
-                // Only process OpenAI API calls
-                if (!IsOpenAI(e.HttpClient.Request.RequestUri.Host))
+                // Only process calls to a provider
+                if (Provider.ForHost(e.HttpClient.Request.RequestUri.Host) is not { } provider)
                     return;
 
+                // Debug: Log all requests to a provider
+                LogManager.Info($"{provider.Name} request: {e.HttpClient.Request.RequestUri.AbsolutePath}");
+
                 // Only process chat completion endpoints
-                if (!e.HttpClient.Request.RequestUri.AbsolutePath.Contains("/chat/completions"))
+                if (!provider.IsCall(e.HttpClient.Request.RequestUri.AbsolutePath))
                 {
                     LogManager.Info($"Skipping non-completion endpoint: {e.HttpClient.Request.RequestUri.AbsolutePath}");
                     return;
@@ -288,7 +277,7 @@ namespace TradosAIMonitor.Proxy
                     string responseBody = MessageText.Decode(await e.GetResponseBody(), e.HttpClient.Response.ContentType);
                     string requestBody = e.UserData as string ?? "";
 
-                    await ProcessOpenAICall(requestBody, responseBody);
+                    await ProcessCall(provider, requestBody, responseBody);
                 }
             }
             catch (Exception ex)
@@ -298,11 +287,11 @@ namespace TradosAIMonitor.Proxy
             }
         }
 
-        private async Task ProcessOpenAICall(string requestJson, string responseJson)
+        private async Task ProcessCall(Provider provider, string requestJson, string responseJson)
         {
             try
             {
-                LogManager.Info("ProcessOpenAICall started");
+                LogManager.Info("ProcessCall started");
 
                 var call = ChatCompletion.Read(requestJson, responseJson);
 
@@ -316,12 +305,13 @@ namespace TradosAIMonitor.Proxy
                 }
 
                 // Calculate cost (passing cached tokens for proper pricing)
-                double? cost = _pricingManager.CalculateCost(call.Model, call.Usage.PromptTokens, call.Usage.CompletionTokens, call.Usage.CachedTokens);
+                double? cost = _pricingManager.CalculateCost(provider.Id, call.Model, call.Usage.PromptTokens, call.Usage.CompletionTokens, call.Usage.CachedTokens);
 
                 // Create API call data
                 var apiCallData = new ApiCallData
                 {
                     Timestamp = DateTime.Now,
+                    ProviderId = provider.Id,
                     Model = call.Model,
                     PromptTokens = call.Usage.PromptTokens,
                     CachedTokens = call.Usage.CachedTokens,
@@ -345,7 +335,7 @@ namespace TradosAIMonitor.Proxy
             }
             catch (Exception ex)
             {
-                LogManager.Error(ex, "Error processing OpenAI call");
+                LogManager.Error(ex, $"Error processing a call to {provider.Name}");
             }
         }
     }

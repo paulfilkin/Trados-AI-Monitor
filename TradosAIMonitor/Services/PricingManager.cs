@@ -15,13 +15,13 @@ namespace TradosAIMonitor.Services
         /// <summary>
         /// Returns null when the model has no price, so the cost is not known.
         /// </summary>
-        public double? CalculateCost(string apiModelId, int promptTokens, int completionTokens, int cachedTokens = 0)
+        public double? CalculateCost(string providerId, string apiModelId, int promptTokens, int completionTokens, int cachedTokens = 0)
         {
             // A call that was refused used nothing, so it cost nothing whatever the price
             if (promptTokens == 0 && completionTokens == 0)
                 return 0.0;
 
-            var pricing = _dbManager.GetPricing(apiModelId);
+            var pricing = _dbManager.GetPricing(providerId, apiModelId);
 
             if (pricing == null)
             {
@@ -54,19 +54,19 @@ namespace TradosAIMonitor.Services
         /// </summary>
         public void PriceRecordedCalls()
         {
-            foreach (var model in _dbManager.GetCallsWithoutPrice().GroupBy(call => call.Model))
+            foreach (var model in _dbManager.GetCallsWithoutPrice().GroupBy(call => (call.ProviderId, call.Model)))
             {
-                if (_dbManager.GetPricing(model.Key) == null)
+                if (_dbManager.GetPricing(model.Key.ProviderId, model.Key.Model) == null)
                     continue;
 
                 foreach (var call in model)
                 {
-                    var cost = CalculateCost(call.Model, call.PromptTokens, call.CompletionTokens, call.CachedTokens);
+                    var cost = CalculateCost(call.ProviderId, call.Model, call.PromptTokens, call.CompletionTokens, call.CachedTokens);
                     if (cost.HasValue)
                         _dbManager.SetMissingCost(call.Id, cost.Value);
                 }
 
-                LogManager.Info($"Calls to '{model.Key}' that had no price now have a cost: {model.Count()}");
+                LogManager.Info($"Calls to '{model.Key.Model}' that had no price now have a cost: {model.Count()}");
             }
         }
     }

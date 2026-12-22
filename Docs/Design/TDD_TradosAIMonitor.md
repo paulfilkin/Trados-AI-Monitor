@@ -152,6 +152,7 @@ TradosAIMonitor/
 │   ├── Openaiexplainer.cs          # AI explanation feature
 │   ├── PriceList.cs                # Downloads and reads the public price list
 │   ├── PricingManager.cs           # Token cost calculations
+│   ├── Provider.cs                 # The AI services whose calls are recorded
 │   ├── ProxySnapshot.cs            # Proxy state capture/restore
 │   ├── WindowPlacement.cs          # Main window size and position at startup
 │   └── WinHttpCleanup.cs           # Clears a WinHTTP proxy left by an earlier version
@@ -253,19 +254,21 @@ ProxyCleanup/
 **SSL Interception Strategy:**
 ```csharp
 OnBeforeTunnelConnect():
-    if (IsOpenAI(hostname))  // the whole name must match
+    if (Provider.ForHost(hostname) != null)  // the whole name must match
         e.DecryptSsl = true    // Intercept and decrypt
     else
         e.DecryptSsl = false   // Pass through without decryption
 ```
 
-**Why Selective SSL:** Prevents certificate issues with other applications (TMS, web browsers, etc.). Only OpenAI traffic requires inspection.
+**Why Selective SSL:** Prevents certificate issues with other applications (TMS, web browsers, etc.). Only traffic to an AI provider requires inspection.
+
+**Providers:** `Provider.cs` has one definition for each AI service: its ID, its name, its host and the address of the calls that use tokens. The proxy decrypts and records only what a definition covers. OpenAI is the only one. The ID is stored with each call and each price, so it must never change.
 
 **Processing Pipeline:**
 1. `OnRequest()` - Captures request body, stores in `e.UserData`
 2. `OnResponse()` - Retrieves request from `e.UserData`, captures response
-3. Filters for `/chat/completions` endpoint
-4. `ProcessOpenAICall()` - Reads the call with `ChatCompletion.Read`, calculates cost
+3. Filters for the provider's call address (`/chat/completions` for OpenAI)
+4. `ProcessCall()` - Reads the call with `ChatCompletion.Read`, calculates cost
 5. `DatabaseManager.LogApiCall()` - Persists to SQLite
 6. `ApiCallLogged` event - Updates UI
 
@@ -314,21 +317,24 @@ CREATE TABLE ApiCalls (
     FullResponse TEXT,       -- Complete JSON response
     Reference1 TEXT,
     Reference2 TEXT,
-    PriceMissing INTEGER NOT NULL DEFAULT 0  -- 1 when the model had no price
+    PriceMissing INTEGER NOT NULL DEFAULT 0, -- 1 when the model had no price
+    Provider TEXT NOT NULL DEFAULT 'openai'  -- Provider.Id
 );
 
 CREATE INDEX idx_timestamp ON ApiCalls(Timestamp);
 CREATE INDEX idx_model ON ApiCalls(Model);
 
 CREATE TABLE ModelPricing (
-    ApiModelId TEXT PRIMARY KEY,
+    Provider TEXT NOT NULL DEFAULT 'openai', -- Provider.Id
+    ApiModelId TEXT NOT NULL,
     ModelName TEXT NOT NULL,
     InputPrice REAL NOT NULL,           -- Per million tokens
     CachedInputPrice REAL,              -- Per million tokens. Empty: cached tokens cost the input price
     OutputPrice REAL NOT NULL,          -- Per million tokens
     LastChecked TEXT NOT NULL,
     IsUserModified INTEGER DEFAULT 0,
-    Source TEXT                         -- The public list a fetched price came from
+    Source TEXT,                        -- The public list a fetched price came from
+    PRIMARY KEY (Provider, ApiModelId)
 );
 
 CREATE TABLE AppSettings (
@@ -343,9 +349,11 @@ CREATE TABLE AppSettings (
 
 **Database Version:** `PRAGMA user_version`. 1 means that calls stored by version 1.3.2 and earlier have had their characters corrected (`RepairMisreadCalls`). It runs once, in one transaction, when the database is opened. Missing columns are added separately, by `MigrateDatabase`.
 
+**Adding the Provider:** Earlier versions stored neither the provider of a call nor that of a price. `AddProvider` marks all of them as OpenAI's, the only provider recorded until then. SQLite cannot change a primary key, so `ModelPricing` is made again and its rows are copied. Both tables change in one transaction. An earlier version of the application can still record calls in an updated database, but it cannot save prices.
+
 **Default Pricing:** `DefaultPricing.cs` holds the prices the application is installed with, and their version. When a newer version has more or different prices, Settings offers to update the table. Models new since the user's version are added, prices the user has edited are kept, and models the user has deleted stay deleted.
 
-**Finding a Price:** `GetPricing()` looks for the exact model name, then for the name without a trailing date (`gpt-5.5-2026-04-23`, then `gpt-5.5`). A model with both prices at zero counts as having no price, because a new row in Settings starts at zero.
+**Finding a Price:** A price belongs to a provider and a model, because two providers can charge differently for the same model. `GetPricing()` looks for the exact model name of that provider, then for the name without a trailing date (`gpt-5.5-2026-04-23`, then `gpt-5.5`). A model with both prices at zero counts as having no price, because a new row in Settings starts at zero.
 
 **Fetching Prices:** "Fetch Prices" in Settings downloads the LiteLLM price list from GitHub (`PriceList.cs`), and only when it is clicked. The request carries nothing about the user.
 - Only OpenAI models in chat mode are read, because only chat completions are recorded. Models with audio prices are left out, and so is a dated name that costs the same as the name without the date
@@ -583,7 +591,7 @@ If the settings cannot be written, `Start()` restores the user's own, stops the 
 **Selective SSL Decryption:**
 ```csharp
 OnBeforeTunnelConnect:
-    - api.openai.com → Decrypt (inspect JSON)
+    - The hosts in Provider.cs → Decrypt (inspect JSON)
     - All other domains → Pass through (no decryption)
 ```
 
@@ -876,7 +884,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 **Hardcoded Values:**
 - Port: 8888
 - Host: 127.0.0.1
-- SSL: Only for api.openai.com
+- SSL: Only for the hosts in `Provider.cs`, which is api.openai.com
 
 **Not Configurable:** Port and host are fixed to avoid configuration complexity and potential conflicts.
 
@@ -907,7 +915,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 
 ### 3. Selective SSL Decryption
 
-**Decision:** Only decrypt api.openai.com, pass through all other traffic.
+**Decision:** Only decrypt the hosts in `Provider.cs`, which is api.openai.com, pass through all other traffic.
 
 **Rationale:**
 - Avoids certificate trust issues with corporate systems

@@ -160,9 +160,9 @@ namespace TradosAIMonitor
             // Set API key in PasswordBox (trim whitespace)
             ApiKeyBox.Password = _appSettings.OpenAIApiKey?.Trim() ?? "";
 
-            // Populate model dropdown from pricing data
+            // Populate model dropdown from pricing data. Explain calls OpenAI, so only its models can be used
             ModelComboBox.Items.Clear();
-            foreach (var pricing in _pricingData)
+            foreach (var pricing in _pricingData.Where(pricing => pricing.ProviderId == Provider.OpenAI.Id))
             {
                 ModelComboBox.Items.Add(pricing.ApiModelId);
             }
@@ -253,13 +253,13 @@ namespace TradosAIMonitor
         private void AddModel_Click(object sender, RoutedEventArgs e)
         {
             // Start with a model that needs a price, where there is one
-            var neededId = _dbManager.GetCallsWithoutPrice()
-                .Select(call => call.Model)
-                .FirstOrDefault(model => _pricingData.All(pricing => pricing.ApiModelId != model));
-            var newId = neededId ?? Strings.Settings_NewModelId;
+            var needed = _dbManager.GetCallsWithoutPrice()
+                .FirstOrDefault(call => _pricingData.All(pricing => pricing.ProviderId != call.ProviderId || pricing.ApiModelId != call.Model));
+            var newId = needed?.Model ?? Strings.Settings_NewModelId;
+            var newProviderId = needed?.ProviderId ?? Provider.OpenAI.Id;
 
             // One row at a time can wait for its ID
-            var waiting = _pricingData.FirstOrDefault(pricing => pricing.ApiModelId == newId);
+            var waiting = _pricingData.FirstOrDefault(pricing => pricing.ProviderId == newProviderId && pricing.ApiModelId == newId);
             if (waiting != null)
             {
                 SelectModel(waiting);
@@ -268,8 +268,9 @@ namespace TradosAIMonitor
 
             var newModel = new ModelPricingData
             {
+                ProviderId = newProviderId,
                 ApiModelId = newId,
-                ModelName = neededId ?? Strings.Settings_NewModelName,
+                ModelName = needed?.Model ?? Strings.Settings_NewModelName,
                 InputPrice = 0.0,
                 CachedInputPrice = null, // Zero would make cached tokens free; none charges them as input
                 OutputPrice = 0.0,
@@ -301,7 +302,7 @@ namespace TradosAIMonitor
 
                 if (result == MessageBoxResult.Yes)
                 {
-                    _dbManager.DeletePricing(selectedModel.ApiModelId);
+                    _dbManager.DeletePricing(selectedModel.ProviderId, selectedModel.ApiModelId);
                     _pricingData.Remove(selectedModel);
                 }
             }
@@ -499,7 +500,7 @@ namespace TradosAIMonitor
         {
             var oldId = model.ApiModelId;
             var newId = textBox.Text.Trim();
-            var inUse = _pricingData.Any(other => other != model && other.ApiModelId == newId);
+            var inUse = _pricingData.Any(other => other != model && other.ProviderId == model.ProviderId && other.ApiModelId == newId);
 
             // The grid copies the text box to the model after this, so put back anything that is not wanted
             textBox.Text = newId.Length == 0 || inUse ? oldId : newId;
@@ -518,7 +519,7 @@ namespace TradosAIMonitor
                 return;
 
             // The row may already be saved under the old ID
-            _dbManager.DeletePricing(oldId);
+            _dbManager.DeletePricing(model.ProviderId, oldId);
             model.ApiModelId = newId;
             if (model.ModelName == Strings.Settings_NewModelName || model.ModelName == oldId)
                 model.ModelName = newId;
@@ -602,7 +603,7 @@ namespace TradosAIMonitor
             if (model == null)
                 return;
 
-            _dbManager.ResetModelToDefault(model.ApiModelId);
+            _dbManager.ResetModelToDefault(model.ProviderId, model.ApiModelId);
             LoadPricingData();
             LoadAppSettings();
         }
