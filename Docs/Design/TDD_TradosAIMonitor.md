@@ -31,7 +31,7 @@ Trados AI Monitor is a Windows application that shows what Trados Studio's AI ca
 - Token usage tracking (input, output, cached)
 - Cost calculation, with prices the user can edit or fetch
 - Excel export with full request/response data
-- AI-powered usage explanation via OpenAI API
+- AI-powered explanation of a call, by the AI the user chooses
 - 12-language localisation (including RTL languages)
 - Comprehensive proxy state management with crash recovery
 
@@ -150,7 +150,9 @@ TradosAIMonitor/
 │   ├── LogonCleanup.cs             # Registers ProxyCleanup for the next logon
 │   ├── Logmanager.cs               # NLog wrapper
 │   ├── MessageText.cs              # Character sets and JSON formatting
-│   ├── Openaiexplainer.cs          # AI explanation feature
+│   ├── CallExplainer.cs            # Asks the chosen AI to explain a call
+│   ├── ExplainPrompt.cs            # The prompt of Explain, and filling it in
+│   ├── CallFacts.cs                # Thinking tokens, request parts and caching rule for Explain
 │   ├── PriceBook.cs                # The price list and the user's own prices, and which one a model has
 │   ├── PriceList.cs                # Downloads and reads the public price list
 │   ├── PriceRows.cs                # The models that the Prices page lists
@@ -402,17 +404,24 @@ CREATE TABLE OwnPrices (
 
 CREATE TABLE AppSettings (
     Id INTEGER PRIMARY KEY CHECK (Id = 1),
-    OpenAIApiKey TEXT,
-    SelectedModel TEXT,
+    ExplainProvider TEXT,               -- The provider whose AI explains
     ExplanationPrompt TEXT,
     DefaultPricingVersion TEXT,         -- The version of the installed prices last added to the price list
     ProxyBypassList TEXT
+);
+
+CREATE TABLE ExplainAccounts (
+    Provider TEXT PRIMARY KEY,
+    ApiKey TEXT NOT NULL,
+    Model TEXT NOT NULL
 );
 ```
 
 **Database Version:** `PRAGMA user_version`. 1 means that calls stored by version 1.3.2 and earlier have had their characters corrected (`RepairMisreadCalls`). It runs once, in one transaction, when the database is opened. Missing columns are added separately, by `MigrateDatabase`.
 
 **Moving the Old Prices:** Earlier versions stored no provider, and kept every price in one table, `ModelPricing`. `MigrateDatabase` marks the calls as OpenAI's, the only provider recorded until then. `MoveOldPrices` moves the prices the user entered to `OwnPrices` and removes the table, in one transaction. A price of zero, a row that still has the placeholder ID of a new model, and a row where only the name was changed are not kept.
+
+**Moving the OpenAI Key:** Earlier versions could explain only with OpenAI, and kept its key and model in `AppSettings`. `MoveOpenAIAccount` moves them to `ExplainAccounts`, leaves OpenAI chosen, and removes the two columns, in one transaction. It replaces the saved prompt with the new default only if it is the earlier default, unedited.
 
 **Installed Prices:** `DefaultPricing.cs` holds the prices the application is installed with, and their version, which is the date they were checked, with a letter when they changed again on the same day. At startup a newer version is added to `PriceList` without asking. It leaves a price alone if that was fetched after the installed ones were checked. The user's own prices and the recorded costs do not change. When `MigrateDatabase` adds the `CacheWritePrice` column to an earlier database, it clears the stored version, so the installed prices are added again with their extra rates.
 
@@ -911,9 +920,11 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 
 ### External Dependencies
 
-**OpenAI API:**
-- Endpoint: `https://api.openai.com/v1/chat/completions`
-- Used for "Explain" feature
+**The AI That Explains:**
+- `https://api.openai.com/v1/chat/completions`
+- `https://api.anthropic.com/v1/chat/completions`
+- `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`
+- Used for "Explain" feature, only the one the user chooses
 - Requires user-provided API key
 - Not required for core functionality
 
@@ -928,11 +939,12 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 
 ### Application Settings (SQLite)
 
+**Table:** `ExplainAccounts`, with the API key and the model of each provider for the Explain feature
+
 **Table:** `AppSettings`
 
 **Fields:**
-- `OpenAIApiKey` - User's OpenAI API key for Explain feature
-- `SelectedModel` - Model to use for explanations (e.g., "gpt-4o-mini")
+- `ExplainProvider` - The provider whose AI explains
 - `ExplanationPrompt` - Customisable prompt template
 - `DefaultPricingVersion` - The version of the installed prices last added to the price list
 - `ProxyBypassList` - Hosts that do not go through the proxy
@@ -1058,7 +1070,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 
 **Languages Chosen:** Major European languages + Asian markets + RTL (Arabic, Hebrew) for comprehensive coverage.
 
-### 9. Explain Feature via OpenAI API
+### 9. Explain Feature with the User's Choice of AI
 
 **Decision:** Optional AI-powered explanation of token usage and costs.
 
@@ -1067,7 +1079,19 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 - Educational value (prompt engineering insights)
 - Optional (doesn't require API key for core functionality)
 
-**Implementation:** User provides own API key, customisable prompt template, uses same token calculation logic. `ExplainTokenUsageAsync` records its own call with `IsExplanation` set, whether or not monitoring is on. The totals include these calls, and the main window shows their number and cost on a line of their own. The list and the details show the model as "Explain: " and its name, and the Excel export has a column for it. An explanation that fails is not recorded. Calls that Explain made in an earlier version are not marked, because they can't be told from Trados Studio's. The template gets the rates the call was charged at. When the call wrote to the cache or used another tier, `BuildPrompt` adds a sentence that says so.
+**The AI:** The user chooses the provider on the Explain page. It is not tied to the provider of the call. Each provider keeps its own key and model. All of them are called through their OpenAI-compatible addresses, so there is one request and one way to read the answer. Anthropic describes its address as intended for tests, but keeps it working. The model suggested at first is a cheaper one (`Provider.ExplainModel`).
+
+**The Prompt:** `ExplainPrompt.cs` has the default and fills in the user's template. The application supplies what an AI would otherwise guess:
+- `{provider}` - The provider of the call
+- `{thinkingTokens}` - The part of the completion tokens that went on thinking, or "not reported". Anthropic's OpenAI-compatible format does not report it
+- `{cost}` - The recorded cost
+- `{requestParts}` - The length of each part of the request, in characters
+- `{cachingRule}` - How the provider caches prompts. It has no numbers, because the shortest prompt that is cached depends on the model, changes, and is not published for every model. For Anthropic it says whether the request asked for caching
+- `{language}` - The language the application is shown in
+
+A button on the Explain page puts the default prompt back.
+
+**Implementation:** User provides own API key, customisable prompt template, uses same token calculation logic. `ExplainTokenUsageAsync` records its own call with `IsExplanation` set, whether or not monitoring is on. The totals include these calls, and the main window shows their number and cost on a line of their own. The list and the details show the model as "Explain: " and its name, and the Excel export has a column for it. An explanation that fails is not recorded. Calls that Explain made in an earlier version are not marked, because they can't be told from Trados Studio's. The template gets the rates the call was charged at. When the call wrote to the cache or used another tier, `ExplainPrompt.Build` adds a sentence that says so.
 
 ---
 

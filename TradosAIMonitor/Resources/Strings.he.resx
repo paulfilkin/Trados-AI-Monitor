@@ -235,7 +235,7 @@
     <value>לא נבחר</value>
   </data>
   <data name="Main_ApiKeyRequired" xml:space="preserve">
-    <value>הגדר את מפתח OpenAI API שלך בהגדרות.</value>
+    <value>הגדר את מפתח {0} API שלך בהגדרות.</value>
   </data>
   <data name="Main_ApiKeyRequiredTitle" xml:space="preserve">
     <value>נדרש מפתח API</value>
@@ -315,9 +315,8 @@
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>הועתק</value>
   </data>
-  <data name="Settings_OpenAIDescription" xml:space="preserve">
-    <value>הגדר את הגדרות OpenAI API כדי לאפשר את הפונקציה "הסבר" בפרטי הקריאה.
-בעת לחיצה על "הסבר" בכל קריאת API, המערכת משתמשת במודל שהוגדר כדי ליצור ניתוח מפורט המסביר מדוע מספר הטוקנים הוא כפי שהוא, כיצד מחושבות העלויות, ומהם הגורמים המשפיעים על המספרים.</value>
+  <data name="Settings_ExplainDescription" xml:space="preserve">
+    <value>"הסבר" בפרטי הקריאה מבקש מבינה מלאכותית להסביר את הטוקנים ואת העלות של קריאה. בחר כאן את הבינה המלאכותית. נשלחים אליה נתוני הקריאה ו-500 התווים הראשונים של הבקשה ושל התגובה. נעשה שימוש במפתח שלך, והספק מחייב אותך על כל הסבר.</value>
   </data>
   <data name="Settings_PlaceholderInfo" xml:space="preserve">
     <value>תבנית הפרומפט יכולה לכלול מצייני מיקום:</value>
@@ -326,7 +325,7 @@
     <value>לערכים דינמיים.</value>
   </data>
   <data name="Settings_ApiKey" xml:space="preserve">
-    <value>מפתח OpenAI API:</value>
+    <value>מפתח API:</value>
   </data>
   <data name="Settings_Model" xml:space="preserve">
     <value>מודל הסבר:</value>
@@ -459,7 +458,7 @@ netsh winhttp reset proxy</value>
     <value>יציאה ממסך מלא</value>
   </data>
   <data name="Main_ExplainTooltip" xml:space="preserve">
-    <value>הסבר על השימוש בטוקנים ועל העלות של קריאה זו באמצעות OpenAI</value>
+    <value>הסבר על השימוש בטוקנים ועל העלות של קריאה זו באמצעות הבינה המלאכותית שנבחרה בהגדרות</value>
   </data>
   <data name="Main_CopyError" xml:space="preserve">
     <value>לא ניתן היה להעתיק את הטקסט:
@@ -489,27 +488,27 @@ netsh winhttp reset proxy</value>
 {0}</value>
   </data>
   <data name="Explanation_ApiError" xml:space="preserve">
-    <value>OpenAI החזיר שגיאה ({0}):
+    <value>{0} החזיר שגיאה ({1}):
+
+{2}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>{0} לא החזיר הסבר.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>לא ניתן היה לקרוא את התגובה של {0}:
 
 {1}</value>
   </data>
-  <data name="Explanation_Empty" xml:space="preserve">
-    <value>OpenAI לא החזיר הסבר.</value>
-  </data>
-  <data name="Explanation_Unreadable" xml:space="preserve">
-    <value>לא ניתן היה לקרוא את התגובה של OpenAI:
-
-{0}</value>
-  </data>
   <data name="Explanation_Timeout" xml:space="preserve">
-    <value>OpenAI לא הגיב בזמן:
+    <value>{0} לא הגיב בזמן:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Explanation_NetworkError" xml:space="preserve">
-    <value>לא ניתן היה להתחבר ל-OpenAI:
+    <value>לא ניתן היה להתחבר ל-{0}:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Export_ExcelFiles" xml:space="preserve">
     <value>קובצי Excel</value>
@@ -683,5 +682,14 @@ netsh winhttp reset proxy</value>
   </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>כן</value>
+  </data>
+  <data name="Settings_ExplainProvider" xml:space="preserve">
+    <value>ספק הבינה המלאכותית:</value>
+  </data>
+  <data name="Settings_RestorePrompt" xml:space="preserve">
+    <value>שחזר פרומפט ברירת מחדל</value>
+  </data>
+  <data name="Settings_RestorePromptConfirm" xml:space="preserve">
+    <value>הפרומפט שלך יוחלף בפרומפט ברירת המחדל. האם להמשיך?</value>
   </data>
 </root>

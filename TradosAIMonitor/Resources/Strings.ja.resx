@@ -235,7 +235,7 @@ Trados AI Monitorの起動に失敗:
     <value>選択なし</value>
   </data>
   <data name="Main_ApiKeyRequired" xml:space="preserve">
-    <value>設定で OpenAI API キーを構成してください。</value>
+    <value>設定で {0} API キーを構成してください。</value>
   </data>
   <data name="Main_ApiKeyRequiredTitle" xml:space="preserve">
     <value>API キーが必要です</value>
@@ -315,9 +315,8 @@ Trados AI Monitorの起動に失敗:
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>コピー済み</value>
   </data>
-  <data name="Settings_OpenAIDescription" xml:space="preserve">
-    <value>OpenAI API の設定を構成して、呼び出し詳細で「説明」機能を有効にします。
-任意の API 呼び出しで「説明」をクリックすると、システムは設定された OpenAI モデルを使用して、トークン数がそうなっている理由、コストの計算方法、および数値に影響する要因についての詳細な内訳を生成します。</value>
+  <data name="Settings_ExplainDescription" xml:space="preserve">
+    <value>呼び出し詳細の「説明」は、呼び出しのトークンとコストの説明を AI に依頼します。使用する AI をここで選択してください。呼び出しの数値と、リクエストおよび応答の最初の 500 文字が送信されます。お客様自身のキーが使用され、説明ごとにプロバイダーから料金が請求されます。</value>
   </data>
   <data name="Settings_PlaceholderInfo" xml:space="preserve">
     <value>プロンプトテンプレートにはプレースホルダーを含めることができます:</value>
@@ -326,7 +325,7 @@ Trados AI Monitorの起動に失敗:
     <value>動的値用。</value>
   </data>
   <data name="Settings_ApiKey" xml:space="preserve">
-    <value>OpenAI API キー:</value>
+    <value>API キー:</value>
   </data>
   <data name="Settings_Model" xml:space="preserve">
     <value>説明モデル:</value>
@@ -459,7 +458,7 @@ netsh winhttp reset proxy</value>
     <value>全画面を終了</value>
   </data>
   <data name="Main_ExplainTooltip" xml:space="preserve">
-    <value>この呼び出しのトークン使用量とコストを OpenAI で説明します</value>
+    <value>この呼び出しのトークン使用量とコストを、設定で選択した AI で説明します</value>
   </data>
   <data name="Main_CopyError" xml:space="preserve">
     <value>テキストをコピーできませんでした:
@@ -489,27 +488,27 @@ netsh winhttp reset proxy</value>
 {0}</value>
   </data>
   <data name="Explanation_ApiError" xml:space="preserve">
-    <value>OpenAI からエラーが返されました ({0}):
+    <value>{0} からエラーが返されました ({1}):
+
+{2}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>{0} から説明が返されませんでした。</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>{0} からの応答を読み取れませんでした:
 
 {1}</value>
   </data>
-  <data name="Explanation_Empty" xml:space="preserve">
-    <value>OpenAI から説明が返されませんでした。</value>
-  </data>
-  <data name="Explanation_Unreadable" xml:space="preserve">
-    <value>OpenAI からの応答を読み取れませんでした:
-
-{0}</value>
-  </data>
   <data name="Explanation_Timeout" xml:space="preserve">
-    <value>OpenAI から時間内に応答がありませんでした:
+    <value>{0} から時間内に応答がありませんでした:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Explanation_NetworkError" xml:space="preserve">
-    <value>OpenAI に接続できませんでした:
+    <value>{0} に接続できませんでした:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Export_ExcelFiles" xml:space="preserve">
     <value>Excel ファイル</value>
@@ -683,5 +682,14 @@ netsh winhttp reset proxy</value>
   </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>はい</value>
+  </data>
+  <data name="Settings_ExplainProvider" xml:space="preserve">
+    <value>AI プロバイダー:</value>
+  </data>
+  <data name="Settings_RestorePrompt" xml:space="preserve">
+    <value>既定のプロンプトに戻す</value>
+  </data>
+  <data name="Settings_RestorePromptConfirm" xml:space="preserve">
+    <value>現在のプロンプトは既定のプロンプトに置き換えられます。続行しますか?</value>
   </data>
 </root>

@@ -32,19 +32,21 @@ namespace TradosAIMonitor.Services
     /// <param name="Host">The only host that is decrypted for it.</param>
     /// <param name="Calls">The addresses of the calls to record.</param>
     /// <param name="PricingPage">The provider's own page of prices.</param>
-    public record Provider(string Id, string Name, string Host, IReadOnlyList<CallAddress> Calls, string PricingPage)
+    /// <param name="ExplainPath">The address on the host where Explain sends its calls, in the format of OpenAI's chat completions.</param>
+    /// <param name="ExplainModel">The model that Explain uses until the user chooses another.</param>
+    public record Provider(string Id, string Name, string Host, IReadOnlyList<CallAddress> Calls, string PricingPage, string ExplainPath, string ExplainModel)
     {
         public static readonly Provider OpenAI = new("openai", "OpenAI", "api.openai.com",
             new[] { new CallAddress("/chat/completions", CallFormat.ChatCompletions) },
-            "https://platform.openai.com/docs/pricing");
+            "https://platform.openai.com/docs/pricing", "/v1/chat/completions", "gpt-5.6-luna");
 
         public static readonly Provider Anthropic = new("anthropic", "Anthropic", "api.anthropic.com",
             new[] { new CallAddress("/v1/messages", CallFormat.Messages), new CallAddress("/chat/completions", CallFormat.ChatCompletions) },
-            "https://platform.claude.com/docs/en/about-claude/pricing");
+            "https://platform.claude.com/docs/en/about-claude/pricing", "/v1/chat/completions", "claude-haiku-5-5");
 
         public static readonly Provider Gemini = new("gemini", "Google Gemini", "generativelanguage.googleapis.com",
             new[] { new CallAddress("/openai/chat/completions", CallFormat.GoogleChatCompletions) },
-            "https://aistudio.google.com/docs/pricing");
+            "https://aistudio.google.com/docs/pricing", "/v1beta/openai/chat/completions", "gemini-3.5-flash-lite");
 
         public static readonly IReadOnlyList<Provider> All = new[] { OpenAI, Anthropic, Gemini };
 
@@ -62,6 +64,14 @@ namespace TradosAIMonitor.Services
         public static string NameOf(string id)
         {
             return All.FirstOrDefault(provider => provider.Id == id)?.Name ?? id;
+        }
+
+        /// <summary>
+        /// The provider with this Id. OpenAI, the first one the application had, when there is none.
+        /// </summary>
+        public static Provider WithId(string? id)
+        {
+            return All.FirstOrDefault(provider => provider.Id == id) ?? OpenAI;
         }
 
         /// <summary>

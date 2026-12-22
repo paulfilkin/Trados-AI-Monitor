@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using TradosAIMonitor.Data;
 using TradosAIMonitor.Services;
 using Xunit;
@@ -23,7 +24,7 @@ namespace TradosAIMonitor.Tests
             var database = file.Open();
             database.SaveOwnPrice(new ModelPrice(Provider.OpenAI.Id, "gpt-4o", 2, null, 10, null, new DateTime(2026, 12, 1), true));
 
-            var call = OpenAIExplainer.ReadCall(database, Request, Response);
+            var call = CallExplainer.ReadCall(database, Provider.OpenAI, Request, Response);
 
             Assert.True(call.IsExplanation);
             Assert.Equal(("gpt-4o", new TokenUsage(1_000_000, 0, 100_000, 1_100_000, 0, "default")), (call.Model, call.Usage));
@@ -36,7 +37,38 @@ namespace TradosAIMonitor.Tests
         {
             using var file = new TemporaryDatabase();
 
-            Assert.Null(OpenAIExplainer.ReadCall(file.Open(), Request.Replace("gpt-4o", "no-such-model"), Response).Cost);
+            Assert.Null(CallExplainer.ReadCall(file.Open(), Provider.OpenAI, Request.Replace("gpt-4o", "no-such-model"), Response).Cost);
+        }
+
+        // The prices of gemini-3.5-flash-lite: input 0.3, output 2.5
+        [Fact]
+        public void An_explanation_has_the_price_of_the_provider_that_wrote_it()
+        {
+            using var file = new TemporaryDatabase();
+            var response = @"{""model"":""models/gemini-3.5-flash-lite"",""usage"":{""prompt_tokens"":1000,""completion_tokens"":100,""total_tokens"":2100}}";
+
+            var call = CallExplainer.ReadCall(file.Open(), Provider.Gemini, Request.Replace("gpt-4o", "gemini-3.5-flash-lite"), response);
+
+            Assert.Equal((Provider.Gemini.Id, "gemini-3.5-flash-lite", 1100), (call.ProviderId, call.Model, call.CompletionTokens));
+            Assert.Equal(0.00305, call.Cost!.Value, 8);
+        }
+
+        [Theory]
+        [InlineData("openai", "https://api.openai.com/v1/chat/completions")]
+        [InlineData("anthropic", "https://api.anthropic.com/v1/chat/completions")]
+        [InlineData("gemini", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")]
+        public async Task The_request_goes_to_the_provider_that_was_chosen(string id, string address)
+        {
+            using var request = CallExplainer.CreateRequest(Provider.WithId(id), "key", "m", "Explain");
+
+            Assert.Equal((address, "Bearer key"), (request.RequestUri!.ToString(), request.Headers.Authorization!.ToString()));
+            Assert.Equal(@"{""model"":""m"",""messages"":[{""role"":""user"",""content"":""Explain""}],""max_completion_tokens"":4000}", await request.Content!.ReadAsStringAsync());
+        }
+
+        [Fact]
+        public void The_model_suggested_for_each_provider_has_a_price()
+        {
+            Assert.All(Provider.All, provider => Assert.NotNull(DefaultPricing.Find(provider.Id, provider.ExplainModel)));
         }
 
         [Fact]

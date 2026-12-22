@@ -38,7 +38,7 @@ namespace TradosAIMonitor.Services
         }
 
         // A streamed response is a list of events, one to a line: "data: {...}"
-        private static bool IsStream(string responseText)
+        internal static bool IsStream(string responseText)
         {
             var start = responseText.AsSpan().TrimStart();
             return start.StartsWith("data:") || start.StartsWith("event:") || start.StartsWith(":");
@@ -53,7 +53,7 @@ namespace TradosAIMonitor.Services
                 .FirstOrDefault(usage => usage != null);
         }
 
-        private static IEnumerable<string> EventsOf(string responseText)
+        internal static IEnumerable<string> EventsOf(string responseText)
         {
             return responseText.Split('\n')
                 .Where(line => line.StartsWith("data:", StringComparison.Ordinal))

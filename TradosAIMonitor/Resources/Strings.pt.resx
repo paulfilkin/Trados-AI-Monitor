@@ -235,7 +235,7 @@ Falha ao iniciar a monitorização</value>
     <value>Sem seleção</value>
   </data>
   <data name="Main_ApiKeyRequired" xml:space="preserve">
-    <value>Configure a sua chave API OpenAI nas Definições.</value>
+    <value>Configure a sua chave API {0} nas Definições.</value>
   </data>
   <data name="Main_ApiKeyRequiredTitle" xml:space="preserve">
     <value>Chave API obrigatória</value>
@@ -315,9 +315,8 @@ Falha ao iniciar a monitorização</value>
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>Copiado</value>
   </data>
-  <data name="Settings_OpenAIDescription" xml:space="preserve">
-    <value>Configure as definições da API OpenAI para ativar a funcionalidade "Explicar" nos Detalhes da Chamada.
-Ao clicar em "Explicar" numa chamada API, o sistema utiliza o modelo OpenAI configurado para gerar uma análise detalhada que explica por que os contadores de tokens são o que são, como os custos são calculados e os fatores que afetam os valores.</value>
+  <data name="Settings_ExplainDescription" xml:space="preserve">
+    <value>"Explicar" nos detalhes da chamada pede a uma IA que explique os tokens e o custo de uma chamada. Escolha a IA aqui. São-lhe enviados os números da chamada e os primeiros 500 caracteres do pedido e da resposta. É utilizada a sua própria chave, e o fornecedor cobra-lhe cada explicação.</value>
   </data>
   <data name="Settings_PlaceholderInfo" xml:space="preserve">
     <value>O modelo do prompt pode incluir marcadores de posição:</value>
@@ -326,7 +325,7 @@ Ao clicar em "Explicar" numa chamada API, o sistema utiliza o modelo OpenAI conf
     <value>para valores dinâmicos.</value>
   </data>
   <data name="Settings_ApiKey" xml:space="preserve">
-    <value>Chave da API OpenAI:</value>
+    <value>Chave API:</value>
   </data>
   <data name="Settings_Model" xml:space="preserve">
     <value>Modelo de explicação:</value>
@@ -459,7 +458,7 @@ netsh winhttp reset proxy</value>
     <value>Sair do ecrã inteiro</value>
   </data>
   <data name="Main_ExplainTooltip" xml:space="preserve">
-    <value>Explicar a utilização de tokens e o custo desta chamada com a OpenAI</value>
+    <value>Explicar a utilização de tokens e o custo desta chamada com a IA escolhida nas Definições</value>
   </data>
   <data name="Main_CopyError" xml:space="preserve">
     <value>Não foi possível copiar o texto:
@@ -489,27 +488,27 @@ Isto pode demorar alguns instantes.</value>
 {0}</value>
   </data>
   <data name="Explanation_ApiError" xml:space="preserve">
-    <value>A OpenAI devolveu um erro ({0}):
+    <value>{0} devolveu um erro ({1}):
+
+{2}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>{0} não devolveu nenhuma explicação.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>Não foi possível ler a resposta de {0}:
 
 {1}</value>
   </data>
-  <data name="Explanation_Empty" xml:space="preserve">
-    <value>A OpenAI não devolveu nenhuma explicação.</value>
-  </data>
-  <data name="Explanation_Unreadable" xml:space="preserve">
-    <value>Não foi possível ler a resposta da OpenAI:
-
-{0}</value>
-  </data>
   <data name="Explanation_Timeout" xml:space="preserve">
-    <value>A OpenAI não respondeu a tempo:
+    <value>{0} não respondeu a tempo:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Explanation_NetworkError" xml:space="preserve">
-    <value>Não foi possível contactar a OpenAI:
+    <value>Não foi possível contactar {0}:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Export_ExcelFiles" xml:space="preserve">
     <value>Ficheiros Excel</value>
@@ -683,5 +682,14 @@ As suas definições de proxy serão repostas quando a aplicação for fechada.<
   </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Sim</value>
+  </data>
+  <data name="Settings_ExplainProvider" xml:space="preserve">
+    <value>Fornecedor de IA:</value>
+  </data>
+  <data name="Settings_RestorePrompt" xml:space="preserve">
+    <value>Repor o prompt predefinido</value>
+  </data>
+  <data name="Settings_RestorePromptConfirm" xml:space="preserve">
+    <value>O seu prompt será substituído pelo predefinido. Deseja continuar?</value>
   </data>
 </root>

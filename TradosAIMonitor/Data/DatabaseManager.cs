@@ -107,11 +107,16 @@ namespace TradosAIMonitor.Data
 
                 CREATE TABLE IF NOT EXISTS AppSettings (
                     Id INTEGER PRIMARY KEY CHECK (Id = 1),
-                    OpenAIApiKey TEXT,
-                    SelectedModel TEXT,
+                    ExplainProvider TEXT,
                     ExplanationPrompt TEXT,
                     DefaultPricingVersion TEXT,
                     ProxyBypassList TEXT
+                );
+
+                CREATE TABLE IF NOT EXISTS ExplainAccounts (
+                    Provider TEXT PRIMARY KEY,
+                    ApiKey TEXT NOT NULL,
+                    Model TEXT NOT NULL
                 );
             ";
             command.ExecuteNonQuery();
@@ -249,6 +254,45 @@ namespace TradosAIMonitor.Data
             }
 
             MoveOldPrices(connection);
+            MoveOpenAIAccount(connection);
+        }
+
+        /// <summary>
+        /// Earlier versions could explain only with OpenAI. This moves its key and model to ExplainAccounts and leaves OpenAI chosen.
+        /// </summary>
+        private static void MoveOpenAIAccount(SqliteConnection connection)
+        {
+            var checkCommand = connection.CreateCommand();
+            checkCommand.CommandText = "SELECT COUNT(*) FROM pragma_table_info('AppSettings') WHERE name = 'OpenAIApiKey'";
+            if ((long)checkCommand.ExecuteScalar()! == 0)
+                return;
+
+            // The key is moved and its column is removed together or not at all
+            using var transaction = connection.BeginTransaction();
+            var moveCommand = connection.CreateCommand();
+            moveCommand.CommandText = @"
+                INSERT OR REPLACE INTO ExplainAccounts (Provider, ApiKey, Model)
+                    SELECT @provider, COALESCE(OpenAIApiKey, ''), COALESCE(SelectedModel, '') FROM AppSettings WHERE Id = 1;
+                ALTER TABLE AppSettings DROP COLUMN OpenAIApiKey;
+                ALTER TABLE AppSettings DROP COLUMN SelectedModel;
+                ALTER TABLE AppSettings ADD COLUMN ExplainProvider TEXT;
+                UPDATE AppSettings SET ExplainProvider = @provider;";
+            moveCommand.Parameters.AddWithValue("@provider", Provider.OpenAI.Id);
+            moveCommand.ExecuteNonQuery();
+
+            // A prompt that the user has changed stays as it is
+            var readCommand = connection.CreateCommand();
+            readCommand.CommandText = "SELECT ExplanationPrompt FROM AppSettings WHERE Id = 1";
+            if (ExplainPrompt.IsEarlierDefault(readCommand.ExecuteScalar() as string))
+            {
+                var promptCommand = connection.CreateCommand();
+                promptCommand.CommandText = "UPDATE AppSettings SET ExplanationPrompt = @prompt WHERE Id = 1";
+                promptCommand.Parameters.AddWithValue("@prompt", ExplainPrompt.Default);
+                promptCommand.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
+            LogManager.Info("Database migrated: Moved the OpenAI key and model to ExplainAccounts");
         }
 
         /// <summary>
@@ -406,37 +450,13 @@ namespace TradosAIMonitor.Data
 
         private void InsertDefaultSettings(SqliteConnection connection)
         {
-            var defaultPrompt = @"You are analysing an OpenAI API call to explain token usage and cost.
-
-Model: {model}
-Prompt Tokens (uncached): {promptTokens}
-Cached Tokens: {cachedTokens}
-Completion Tokens: {completionTokens}
-Total Tokens: {totalTokens}
-
-Pricing rates (per million tokens):
-- Input: ${inputRate}
-- Cached Input: ${cachedRate}
-- Output: ${outputRate}
-
-Request excerpt (first 500 chars): {requestExcerpt}
-Response excerpt (first 500 chars): {responseExcerpt}
-
-Explain clearly and concisely:
-1. Why each token count is what it is (consider system prompts, user message, formatting, etc.)
-2. The detailed cost calculation breakdown showing the maths
-3. Any factors affecting the counts
-4. Why cached tokens may be zero (e.g., first call in conversation, cache miss, different conversation context, or no cacheable content)
-
-
-Keep the explanation practical and to the point and DO NOT offer further assistance as this is not a chat feature.";
-
             var insertCommand = connection.CreateCommand();
             insertCommand.CommandText = @"
-                INSERT INTO AppSettings (Id, OpenAIApiKey, SelectedModel, ExplanationPrompt, DefaultPricingVersion, ProxyBypassList)
-                VALUES (1, '', '', @prompt, @version, @bypass);
+                INSERT INTO AppSettings (Id, ExplainProvider, ExplanationPrompt, DefaultPricingVersion, ProxyBypassList)
+                VALUES (1, @provider, @prompt, @version, @bypass);
             ";
-            insertCommand.Parameters.AddWithValue("@prompt", defaultPrompt);
+            insertCommand.Parameters.AddWithValue("@provider", Provider.OpenAI.Id);
+            insertCommand.Parameters.AddWithValue("@prompt", ExplainPrompt.Default);
             insertCommand.Parameters.AddWithValue("@version", DefaultPricing.Version);
             insertCommand.Parameters.AddWithValue("@bypass", DefaultProxyBypassList);
             insertCommand.ExecuteNonQuery();
@@ -929,21 +949,27 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             connection.Open();
 
             var command = connection.CreateCommand();
-            command.CommandText = "SELECT OpenAIApiKey, SelectedModel, ExplanationPrompt, ProxyBypassList FROM AppSettings WHERE Id = 1";
+            command.CommandText = "SELECT ExplainProvider, ExplanationPrompt, ProxyBypassList FROM AppSettings WHERE Id = 1";
 
-            using var reader = command.ExecuteReader();
-            if (reader.Read())
+            var settings = new AppSettingsData();
+            using (var reader = command.ExecuteReader())
             {
-                return new AppSettingsData
+                if (reader.Read())
                 {
-                    OpenAIApiKey = reader.IsDBNull(0) ? "" : reader.GetString(0),
-                    SelectedModel = reader.IsDBNull(1) ? "" : reader.GetString(1),
-                    ExplanationPrompt = reader.IsDBNull(2) ? "" : reader.GetString(2),
-                    ProxyBypassList = reader.IsDBNull(3) ? DefaultProxyBypassList : reader.GetString(3)
-                };
+                    settings.ExplainProviderId = reader.IsDBNull(0) ? Provider.OpenAI.Id : reader.GetString(0);
+                    settings.ExplanationPrompt = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                    settings.ProxyBypassList = reader.IsDBNull(2) ? DefaultProxyBypassList : reader.GetString(2);
+                }
             }
 
-            return new AppSettingsData { ProxyBypassList = DefaultProxyBypassList };
+            command.CommandText = "SELECT Provider, ApiKey, Model FROM ExplainAccounts";
+            using (var reader = command.ExecuteReader())
+            {
+                while (reader.Read())
+                    settings.ExplainAccounts[reader.GetString(0)] = new ExplainAccount(reader.GetString(1), reader.GetString(2));
+            }
+
+            return settings;
         }
 
         public void SaveAppSettings(AppSettingsData settings)
@@ -951,24 +977,32 @@ Keep the explanation practical and to the point and DO NOT offer further assista
             using var connection = new SqliteConnection(_connectionString);
             connection.Open();
 
-            // First get the current DefaultPricingVersion to preserve it
-            var getVersionCommand = connection.CreateCommand();
-            getVersionCommand.CommandText = "SELECT DefaultPricingVersion FROM AppSettings WHERE Id = 1";
-            var currentVersion = getVersionCommand.ExecuteScalar()?.ToString();
-
+            using var transaction = connection.BeginTransaction();
             var command = connection.CreateCommand();
+            // The version of the installed prices is in the same row and stays as it is
             command.CommandText = @"
-        INSERT OR REPLACE INTO AppSettings (Id, OpenAIApiKey, SelectedModel, ExplanationPrompt, DefaultPricingVersion, ProxyBypassList)
-        VALUES (1, @apiKey, @model, @prompt, @version, @bypass);
-    ";
-
-            command.Parameters.AddWithValue("@apiKey", settings.OpenAIApiKey ?? "");
-            command.Parameters.AddWithValue("@model", settings.SelectedModel ?? "");
+                INSERT INTO AppSettings (Id, ExplainProvider, ExplanationPrompt, ProxyBypassList)
+                VALUES (1, @provider, @prompt, @bypass)
+                ON CONFLICT (Id) DO UPDATE SET
+                    ExplainProvider = excluded.ExplainProvider,
+                    ExplanationPrompt = excluded.ExplanationPrompt,
+                    ProxyBypassList = excluded.ProxyBypassList;";
+            command.Parameters.AddWithValue("@provider", settings.ExplainProviderId);
             command.Parameters.AddWithValue("@prompt", settings.ExplanationPrompt ?? "");
-            command.Parameters.AddWithValue("@version", currentVersion ?? (object)DBNull.Value);
             command.Parameters.AddWithValue("@bypass", settings.ProxyBypassList ?? DefaultProxyBypassList);
-
             command.ExecuteNonQuery();
+
+            foreach (var (providerId, account) in settings.ExplainAccounts)
+            {
+                var accountCommand = connection.CreateCommand();
+                accountCommand.CommandText = "INSERT OR REPLACE INTO ExplainAccounts (Provider, ApiKey, Model) VALUES (@provider, @apiKey, @model)";
+                accountCommand.Parameters.AddWithValue("@provider", providerId);
+                accountCommand.Parameters.AddWithValue("@apiKey", account.ApiKey);
+                accountCommand.Parameters.AddWithValue("@model", account.Model);
+                accountCommand.ExecuteNonQuery();
+            }
+
+            transaction.Commit();
         }
 
         public void ClearAllData()
@@ -1034,10 +1068,32 @@ Keep the explanation practical and to the point and DO NOT offer further assista
         public string Reference2 { get; set; } = "";
     }
 
+    /// <summary>
+    /// What Explain needs to call a provider. Each is empty until the user has entered it.
+    /// </summary>
+    public record ExplainAccount(string ApiKey, string Model);
+
     public class AppSettingsData
     {
-        public string OpenAIApiKey { get; set; } = "";
-        public string SelectedModel { get; set; } = "";
+        /// <summary>
+        /// The provider whose AI explains.
+        /// </summary>
+        public string ExplainProviderId { get; set; } = Provider.OpenAI.Id;
+
+        /// <summary>
+        /// The key and the model for each provider, by its Id. A provider that was never chosen is not in it.
+        /// </summary>
+        public Dictionary<string, ExplainAccount> ExplainAccounts { get; } = new();
+
+        /// <summary>
+        /// The key and the model of the provider that is chosen.
+        /// </summary>
+        public ExplainAccount ExplainAccount
+        {
+            get => ExplainAccounts.TryGetValue(ExplainProviderId, out var account) ? account : new ExplainAccount("", "");
+            set => ExplainAccounts[ExplainProviderId] = value;
+        }
+
         public string ExplanationPrompt { get; set; } = "";
         public string ProxyBypassList { get; set; } = DatabaseManager.DefaultProxyBypassList;
     }

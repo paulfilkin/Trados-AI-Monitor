@@ -299,7 +299,7 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Please configure your OpenAI API key in Settings..
+        ///   Looks up a localized string similar to Please enter your {0} API key in Settings..
         /// </summary>
         public static string Main_ApiKeyRequired {
             get {
@@ -738,7 +738,7 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to OpenAI API Key:.
+        ///   Looks up a localized string similar to API Key:.
         /// </summary>
         public static string Settings_ApiKey {
             get {
@@ -756,12 +756,11 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Configure OpenAI API settings to enable the &apos;Explain&apos; feature in Call Details. 
-        ///When you click &apos;Explain&apos; on any API call, the system uses your configured OpenAI model to generate a detailed breakdown of why token counts are what they are, how costs are calculated, and factors affecting the numbers..
+        ///   Looks up a localized string similar to 'Explain' in the call details asks an AI to explain the tokens and the cost of a call. Choose the AI here. It is sent the figures of the call and the first 500 characters of its request and its response. It uses your own key, and the provider charges you for each explanation..
         /// </summary>
-        public static string Settings_OpenAIDescription {
+        public static string Settings_ExplainDescription {
             get {
-                return ResourceManager.GetString("Settings_OpenAIDescription", resourceCulture);
+                return ResourceManager.GetString("Settings_ExplainDescription", resourceCulture);
             }
         }
         
@@ -1047,7 +1046,7 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Explain the token usage and the cost of this call, using OpenAI.
+        ///   Looks up a localized string similar to Explain the token usage and the cost of this call, using the AI chosen in Settings.
         /// </summary>
         public static string Main_ExplainTooltip {
             get {
@@ -1125,9 +1124,9 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to OpenAI returned an error ({0}):
+        ///   Looks up a localized string similar to {0} returned an error ({1}):
         ///
-        ///{1}.
+        ///{2}.
         /// </summary>
         public static string Explanation_ApiError {
             get {
@@ -1136,7 +1135,7 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to OpenAI returned no explanation..
+        ///   Looks up a localized string similar to {0} returned no explanation..
         /// </summary>
         public static string Explanation_Empty {
             get {
@@ -1145,9 +1144,9 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The response from OpenAI could not be read:
+        ///   Looks up a localized string similar to The response from {0} could not be read:
         ///
-        ///{0}.
+        ///{1}.
         /// </summary>
         public static string Explanation_Unreadable {
             get {
@@ -1156,9 +1155,9 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to OpenAI did not answer in time:
+        ///   Looks up a localized string similar to {0} did not answer in time:
         ///
-        ///{0}.
+        ///{1}.
         /// </summary>
         public static string Explanation_Timeout {
             get {
@@ -1167,9 +1166,9 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to OpenAI could not be reached:
+        ///   Looks up a localized string similar to {0} could not be reached:
         ///
-        ///{0}.
+        ///{1}.
         /// </summary>
         public static string Explanation_NetworkError {
             get {
@@ -1665,6 +1664,33 @@ namespace TradosAIMonitor.Resources {
         public static string Common_Yes {
             get {
                 return ResourceManager.GetString("Common_Yes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to AI Provider:.
+        /// </summary>
+        public static string Settings_ExplainProvider {
+            get {
+                return ResourceManager.GetString("Settings_ExplainProvider", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore Default Prompt.
+        /// </summary>
+        public static string Settings_RestorePrompt {
+            get {
+                return ResourceManager.GetString("Settings_RestorePrompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your prompt will be replaced by the default one. Do you want to continue?.
+        /// </summary>
+        public static string Settings_RestorePromptConfirm {
+            get {
+                return ResourceManager.GetString("Settings_RestorePromptConfirm", resourceCulture);
             }
         }
     }

@@ -233,7 +233,7 @@
     <value>لم يتم الاختيار</value>
   </data>
   <data name="Main_ApiKeyRequired" xml:space="preserve">
-    <value>يرجى إعداد مفتاح واجهة OpenAI API في الإعدادات.</value>
+    <value>يرجى إعداد مفتاح واجهة {0} API في الإعدادات.</value>
   </data>
   <data name="Main_ApiKeyRequiredTitle" xml:space="preserve">
     <value>مطلوب مفتاح API</value>
@@ -313,9 +313,8 @@
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>تم النسخ</value>
   </data>
-  <data name="Settings_OpenAIDescription" xml:space="preserve">
-    <value>قم بإعداد إعدادات OpenAI API لتمكين ميزة "الشرح" في تفاصيل الاستدعاء.
-عند النقر على "شرح" في أي استدعاء API، يستخدم النظام النموذج الذي قمت بتكوينه لتوليد تحليل مفصّل يوضح سبب عدد الرموز (Tokens)، وكيفية حساب التكاليف، والعوامل التي تؤثر في الأرقام.</value>
+  <data name="Settings_ExplainDescription" xml:space="preserve">
+    <value>يطلب "الشرح" في تفاصيل الاستدعاء من ذكاء اصطناعي شرح الرموز (Tokens) وتكلفة الاستدعاء. اختر الذكاء الاصطناعي هنا. تُرسَل إليه أرقام الاستدعاء وأول 500 حرف من الطلب ومن الاستجابة. يُستخدم مفتاحك الخاص، ويحاسبك المزوّد على كل شرح.</value>
   </data>
   <data name="Settings_PlaceholderInfo" xml:space="preserve">
     <value>يمكن أن يتضمن قالب المطالبة عناصر نائبة:</value>
@@ -324,7 +323,7 @@
     <value>للقيم الديناميكية.</value>
   </data>
   <data name="Settings_ApiKey" xml:space="preserve">
-    <value>مفتاح OpenAI API:</value>
+    <value>مفتاح API:</value>
   </data>
   <data name="Settings_Model" xml:space="preserve">
     <value>نموذج الشرح:</value>
@@ -457,7 +456,7 @@ netsh winhttp reset proxy</value>
     <value>الخروج من ملء الشاشة</value>
   </data>
   <data name="Main_ExplainTooltip" xml:space="preserve">
-    <value>شرح استخدام الرموز (Tokens) وتكلفة هذا الطلب باستخدام OpenAI</value>
+    <value>شرح استخدام الرموز (Tokens) وتكلفة هذا الطلب باستخدام الذكاء الاصطناعي المحدد في الإعدادات</value>
   </data>
   <data name="Main_CopyError" xml:space="preserve">
     <value>تعذر نسخ النص:
@@ -487,27 +486,27 @@ netsh winhttp reset proxy</value>
 {0}</value>
   </data>
   <data name="Explanation_ApiError" xml:space="preserve">
-    <value>أرجع OpenAI خطأ ({0}):
+    <value>أرجع {0} خطأ ({1}):
+
+{2}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>لم يُرجع {0} أي شرح.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>تعذرت قراءة استجابة {0}:
 
 {1}</value>
   </data>
-  <data name="Explanation_Empty" xml:space="preserve">
-    <value>لم يُرجع OpenAI أي شرح.</value>
-  </data>
-  <data name="Explanation_Unreadable" xml:space="preserve">
-    <value>تعذرت قراءة استجابة OpenAI:
-
-{0}</value>
-  </data>
   <data name="Explanation_Timeout" xml:space="preserve">
-    <value>لم يستجب OpenAI في الوقت المحدد:
+    <value>لم يستجب {0} في الوقت المحدد:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Explanation_NetworkError" xml:space="preserve">
-    <value>تعذر الوصول إلى OpenAI:
+    <value>تعذر الوصول إلى {0}:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Export_ExcelFiles" xml:space="preserve">
     <value>ملفات Excel</value>
@@ -681,5 +680,14 @@ netsh winhttp reset proxy</value>
   </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>نعم</value>
+  </data>
+  <data name="Settings_ExplainProvider" xml:space="preserve">
+    <value>مزوّد الذكاء الاصطناعي:</value>
+  </data>
+  <data name="Settings_RestorePrompt" xml:space="preserve">
+    <value>استعادة المطالبة الافتراضية</value>
+  </data>
+  <data name="Settings_RestorePromptConfirm" xml:space="preserve">
+    <value>ستُستبدل المطالبة الخاصة بك بالمطالبة الافتراضية. هل تريد المتابعة؟</value>
   </data>
 </root>

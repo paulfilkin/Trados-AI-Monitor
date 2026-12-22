@@ -235,7 +235,7 @@ Utilisez Trados Studio normalement – tous ses appels aux fournisseurs d'IA pri
     <value>Aucune sélection</value>
   </data>
   <data name="Main_ApiKeyRequired" xml:space="preserve">
-    <value>Veuillez configurer votre clé API OpenAI dans les paramètres.</value>
+    <value>Veuillez configurer votre clé API {0} dans les paramètres.</value>
   </data>
   <data name="Main_ApiKeyRequiredTitle" xml:space="preserve">
     <value>Clé API requise</value>
@@ -315,9 +315,8 @@ Utilisez Trados Studio normalement – tous ses appels aux fournisseurs d'IA pri
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>Copié</value>
   </data>
-  <data name="Settings_OpenAIDescription" xml:space="preserve">
-    <value>Configurez les paramètres de l’API OpenAI pour activer la fonction « Expliquer » dans les détails d’appel.
-Lorsque vous cliquez sur « Expliquer » pour un appel API, le système utilise le modèle OpenAI configuré pour générer une analyse détaillée expliquant pourquoi les nombres de jetons sont tels qu’ils sont, comment les coûts sont calculés et quels facteurs influencent ces chiffres.</value>
+  <data name="Settings_ExplainDescription" xml:space="preserve">
+    <value>« Expliquer » dans les détails d’appel demande à une IA d’expliquer les jetons et le coût d’un appel. Choisissez l’IA ici. Elle reçoit les chiffres de l’appel et les 500 premiers caractères de la requête et de la réponse. Votre propre clé est utilisée, et le fournisseur vous facture chaque explication.</value>
   </data>
   <data name="Settings_PlaceholderInfo" xml:space="preserve">
     <value>Le modèle de prompt peut inclure des espaces réservés :</value>
@@ -326,7 +325,7 @@ Lorsque vous cliquez sur « Expliquer » pour un appel API, le système utilise 
     <value>pour les valeurs dynamiques.</value>
   </data>
   <data name="Settings_ApiKey" xml:space="preserve">
-    <value>Clé API OpenAI :</value>
+    <value>Clé API :</value>
   </data>
   <data name="Settings_Model" xml:space="preserve">
     <value>Modèle d’explication :</value>
@@ -459,7 +458,7 @@ netsh winhttp reset proxy</value>
     <value>Quitter le plein écran</value>
   </data>
   <data name="Main_ExplainTooltip" xml:space="preserve">
-    <value>Expliquer l’utilisation des jetons et le coût de cet appel avec OpenAI</value>
+    <value>Expliquer l’utilisation des jetons et le coût de cet appel avec l’IA choisie dans les paramètres</value>
   </data>
   <data name="Main_CopyError" xml:space="preserve">
     <value>Impossible de copier le texte :
@@ -489,27 +488,27 @@ Cela peut prendre quelques instants.</value>
 {0}</value>
   </data>
   <data name="Explanation_ApiError" xml:space="preserve">
-    <value>OpenAI a renvoyé une erreur ({0}) :
+    <value>{0} a renvoyé une erreur ({1}) :
+
+{2}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>{0} n’a renvoyé aucune explication.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>Impossible de lire la réponse de {0} :
 
 {1}</value>
   </data>
-  <data name="Explanation_Empty" xml:space="preserve">
-    <value>OpenAI n’a renvoyé aucune explication.</value>
-  </data>
-  <data name="Explanation_Unreadable" xml:space="preserve">
-    <value>Impossible de lire la réponse d’OpenAI :
-
-{0}</value>
-  </data>
   <data name="Explanation_Timeout" xml:space="preserve">
-    <value>OpenAI n’a pas répondu à temps :
+    <value>{0} n’a pas répondu à temps :
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Explanation_NetworkError" xml:space="preserve">
-    <value>Impossible de joindre OpenAI :
+    <value>Impossible de joindre {0} :
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Export_ExcelFiles" xml:space="preserve">
     <value>Fichiers Excel</value>
@@ -683,5 +682,14 @@ Vos paramètres de proxy seront rétablis à la fermeture de l’application.</v
   </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Oui</value>
+  </data>
+  <data name="Settings_ExplainProvider" xml:space="preserve">
+    <value>Fournisseur d’IA :</value>
+  </data>
+  <data name="Settings_RestorePrompt" xml:space="preserve">
+    <value>Rétablir le prompt par défaut</value>
+  </data>
+  <data name="Settings_RestorePromptConfirm" xml:space="preserve">
+    <value>Votre prompt sera remplacé par celui par défaut. Voulez-vous continuer ?</value>
   </data>
 </root>

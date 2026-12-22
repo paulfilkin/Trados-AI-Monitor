@@ -235,7 +235,7 @@
     <value>未选择</value>
   </data>
   <data name="Main_ApiKeyRequired" xml:space="preserve">
-    <value>请在设置中配置您的 OpenAI API 密钥。</value>
+    <value>请在设置中配置您的 {0} API 密钥。</value>
   </data>
   <data name="Main_ApiKeyRequiredTitle" xml:space="preserve">
     <value>需要 API 密钥</value>
@@ -315,9 +315,8 @@
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>已复制</value>
   </data>
-  <data name="Settings_OpenAIDescription" xml:space="preserve">
-    <value>配置 OpenAI API 设置以启用调用详细信息中的“说明”功能。
-当您在任何 API 调用上点击“说明”时，系统会使用您配置的 OpenAI 模型生成详细的分析，解释令牌数量的原因、成本的计算方式以及影响这些数值的因素。</value>
+  <data name="Settings_ExplainDescription" xml:space="preserve">
+    <value>调用详细信息中的“说明”会请 AI 解释一次调用的令牌和成本。请在此选择 AI。发送给它的内容包括调用的数据，以及请求和响应的前 500 个字符。使用的是您自己的密钥，提供商会对每次说明向您收费。</value>
   </data>
   <data name="Settings_PlaceholderInfo" xml:space="preserve">
     <value>提示模板可以包含占位符：</value>
@@ -326,7 +325,7 @@
     <value>用于动态值。</value>
   </data>
   <data name="Settings_ApiKey" xml:space="preserve">
-    <value>OpenAI API 密钥：</value>
+    <value>API 密钥：</value>
   </data>
   <data name="Settings_Model" xml:space="preserve">
     <value>说明模型：</value>
@@ -459,7 +458,7 @@ netsh winhttp reset proxy</value>
     <value>退出全屏</value>
   </data>
   <data name="Main_ExplainTooltip" xml:space="preserve">
-    <value>使用 OpenAI 解释此调用的令牌使用情况和成本</value>
+    <value>使用在设置中选择的 AI 解释此调用的令牌使用情况和成本</value>
   </data>
   <data name="Main_CopyError" xml:space="preserve">
     <value>无法复制文本：
@@ -489,27 +488,27 @@ netsh winhttp reset proxy</value>
 {0}</value>
   </data>
   <data name="Explanation_ApiError" xml:space="preserve">
-    <value>OpenAI 返回错误 ({0})：
+    <value>{0} 返回错误 ({1})：
+
+{2}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>{0} 未返回说明。</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>无法读取 {0} 的响应：
 
 {1}</value>
   </data>
-  <data name="Explanation_Empty" xml:space="preserve">
-    <value>OpenAI 未返回说明。</value>
-  </data>
-  <data name="Explanation_Unreadable" xml:space="preserve">
-    <value>无法读取 OpenAI 的响应：
-
-{0}</value>
-  </data>
   <data name="Explanation_Timeout" xml:space="preserve">
-    <value>OpenAI 未及时响应：
+    <value>{0} 未及时响应：
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Explanation_NetworkError" xml:space="preserve">
-    <value>无法连接到 OpenAI：
+    <value>无法连接到 {0}：
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Export_ExcelFiles" xml:space="preserve">
     <value>Excel 文件</value>
@@ -683,5 +682,14 @@ netsh winhttp reset proxy</value>
   </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>是</value>
+  </data>
+  <data name="Settings_ExplainProvider" xml:space="preserve">
+    <value>AI 提供商：</value>
+  </data>
+  <data name="Settings_RestorePrompt" xml:space="preserve">
+    <value>恢复默认提示</value>
+  </data>
+  <data name="Settings_RestorePromptConfirm" xml:space="preserve">
+    <value>您的提示将被默认提示替换。是否继续？</value>
   </data>
 </root>

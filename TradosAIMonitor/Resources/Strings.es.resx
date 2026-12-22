@@ -235,7 +235,7 @@ Error al iniciar la monitorización</value>
     <value>Sin selección</value>
   </data>
   <data name="Main_ApiKeyRequired" xml:space="preserve">
-    <value>Configure su clave de API de OpenAI en Configuración.</value>
+    <value>Configure su clave de API de {0} en Configuración.</value>
   </data>
   <data name="Main_ApiKeyRequiredTitle" xml:space="preserve">
     <value>Clave API requerida</value>
@@ -315,9 +315,8 @@ Error al iniciar la monitorización</value>
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>Copiado</value>
   </data>
-  <data name="Settings_OpenAIDescription" xml:space="preserve">
-    <value>Configure los ajustes de la API de OpenAI para habilitar la función "Explicar" en los Detalles de llamada.
-Cuando haga clic en "Explicar" en cualquier llamada API, el sistema usará el modelo de OpenAI configurado para generar un desglose detallado que explique por qué los recuentos de tokens son los que son, cómo se calculan los costes y los factores que influyen en las cifras.</value>
+  <data name="Settings_ExplainDescription" xml:space="preserve">
+    <value>"Explicar" en los detalles de llamada pide a una IA que explique los tokens y el costo de una llamada. Elija la IA aquí. Se le envían las cifras de la llamada y los primeros 500 caracteres de la solicitud y de la respuesta. Se usa su propia clave, y el proveedor le cobra cada explicación.</value>
   </data>
   <data name="Settings_PlaceholderInfo" xml:space="preserve">
     <value>La plantilla del prompt puede incluir marcadores de posición:</value>
@@ -326,7 +325,7 @@ Cuando haga clic en "Explicar" en cualquier llamada API, el sistema usará el mo
     <value>para valores dinámicos.</value>
   </data>
   <data name="Settings_ApiKey" xml:space="preserve">
-    <value>Clave de la API de OpenAI:</value>
+    <value>Clave de API:</value>
   </data>
   <data name="Settings_Model" xml:space="preserve">
     <value>Modelo de explicación:</value>
@@ -459,7 +458,7 @@ netsh winhttp reset proxy</value>
     <value>Salir de pantalla completa</value>
   </data>
   <data name="Main_ExplainTooltip" xml:space="preserve">
-    <value>Explicar el uso de tokens y el costo de esta llamada con OpenAI</value>
+    <value>Explicar el uso de tokens y el costo de esta llamada con la IA elegida en Configuración</value>
   </data>
   <data name="Main_CopyError" xml:space="preserve">
     <value>No se pudo copiar el texto:
@@ -489,27 +488,27 @@ Esto puede tardar unos instantes.</value>
 {0}</value>
   </data>
   <data name="Explanation_ApiError" xml:space="preserve">
-    <value>OpenAI devolvió un error ({0}):
+    <value>{0} devolvió un error ({1}):
+
+{2}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>{0} no devolvió ninguna explicación.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>No se pudo leer la respuesta de {0}:
 
 {1}</value>
   </data>
-  <data name="Explanation_Empty" xml:space="preserve">
-    <value>OpenAI no devolvió ninguna explicación.</value>
-  </data>
-  <data name="Explanation_Unreadable" xml:space="preserve">
-    <value>No se pudo leer la respuesta de OpenAI:
-
-{0}</value>
-  </data>
   <data name="Explanation_Timeout" xml:space="preserve">
-    <value>OpenAI no respondió a tiempo:
+    <value>{0} no respondió a tiempo:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Explanation_NetworkError" xml:space="preserve">
-    <value>No se pudo conectar con OpenAI:
+    <value>No se pudo conectar con {0}:
 
-{0}</value>
+{1}</value>
   </data>
   <data name="Export_ExcelFiles" xml:space="preserve">
     <value>Archivos de Excel</value>
@@ -683,5 +682,14 @@ Su configuración de proxy se restaurará al cerrar la aplicación.</value>
   </data>
   <data name="Common_Yes" xml:space="preserve">
     <value>Sí</value>
+  </data>
+  <data name="Settings_ExplainProvider" xml:space="preserve">
+    <value>Proveedor de IA:</value>
+  </data>
+  <data name="Settings_RestorePrompt" xml:space="preserve">
+    <value>Restaurar el prompt predeterminado</value>
+  </data>
+  <data name="Settings_RestorePromptConfirm" xml:space="preserve">
+    <value>Su prompt se reemplazará por el predeterminado. ¿Desea continuar?</value>
   </data>
 </root>
