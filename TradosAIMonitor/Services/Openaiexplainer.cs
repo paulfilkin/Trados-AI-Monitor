@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Globalization;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -46,39 +45,16 @@ namespace TradosAIMonitor
 
         public async Task<ExplanationResult> ExplainTokenUsageAsync(
             string promptTemplate,
-            string model,
-            int promptTokens,
-            int cachedTokens,
-            int completionTokens,
-            int totalTokens,
-            double? inputRate,
-            double? cachedRate,
-            double? outputRate,
-            string? requestJson,
-            string? responseJson)
+            Data.ApiCallData call,
+            TokenRates? rates)
         {
             try
             {
                 LogManager.Info("ExplainTokenUsageAsync: Starting");
-                LogManager.Info($"Model: {model}, Prompt: {promptTokens}, Cached: {cachedTokens}, Completion: {completionTokens}, Total: {totalTokens}");
-                LogManager.Info($"Rates - Input: {RateText(inputRate)}, Cached: {RateText(cachedRate)}, Output: {RateText(outputRate)}");
+                LogManager.Info($"Model: {call.Model}, Prompt: {call.PromptTokens}, Cached: {call.CachedTokens}, Cache write: {call.CacheWriteTokens}, Completion: {call.CompletionTokens}, Total: {call.TotalTokens}, Tier: {call.ServiceTier}");
+                LogManager.Info($"Rates - Input: {RateText(rates?.InputPrice)}, Cached: {RateText(rates?.CachedInputPrice)}, Cache write: {RateText(rates?.CacheWritePrice)}, Output: {RateText(rates?.OutputPrice)}");
 
-                // Extract excerpts from JSON
-                var requestExcerpt = ExtractExcerpt(requestJson, 500);
-                var responseExcerpt = ExtractExcerpt(responseJson, 500);
-
-                // Replace tokens in prompt template
-                var prompt = promptTemplate
-                    .Replace("{model}", model)
-                    .Replace("{promptTokens}", promptTokens.ToString())
-                    .Replace("{cachedTokens}", cachedTokens.ToString())
-                    .Replace("{completionTokens}", completionTokens.ToString())
-                    .Replace("{totalTokens}", totalTokens.ToString())
-                    .Replace("{inputRate}", RateText(inputRate))
-                    .Replace("{cachedRate}", RateText(cachedRate))
-                    .Replace("{outputRate}", RateText(outputRate))
-                    .Replace("{requestExcerpt}", requestExcerpt)
-                    .Replace("{responseExcerpt}", responseExcerpt);
+                var prompt = BuildPrompt(promptTemplate, call, rates);
 
                 LogManager.Info("ExplainTokenUsageAsync: Prompt built");
 
@@ -131,23 +107,9 @@ namespace TradosAIMonitor
                     explanationText = contentProp.GetString() ?? Strings.Explanation_Empty;
                 }
 
-                // Extract usage info
-                int apiPromptTokens = 0;
-                int apiCompletionTokens = 0;
-                int apiTotalTokens = 0;
-
-                if (jsonDoc.RootElement.TryGetProperty("usage", out var usage))
-                {
-                    if (usage.TryGetProperty("prompt_tokens", out var pt))
-                        apiPromptTokens = pt.GetInt32();
-                    if (usage.TryGetProperty("completion_tokens", out var ct))
-                        apiCompletionTokens = ct.GetInt32();
-                    if (usage.TryGetProperty("total_tokens", out var tt))
-                        apiTotalTokens = tt.GetInt32();
-                }
-
                 // Calculate cost using actual model pricing
-                var apiCost = new PricingManager(_dbManager).CalculateCost(Provider.OpenAI.Id, _model, apiPromptTokens, apiCompletionTokens);
+                var usage = ChatCompletion.Read(json, responseJson2).Usage ?? new TokenUsage(0, 0, 0, 0);
+                var apiCost = new PricingManager(_dbManager).CalculateCost(Provider.OpenAI.Id, _model, usage);
 
                 LogManager.Info("ExplainTokenUsageAsync: Success");
                 LogManager.Info($"ExplainTokenUsageAsync: Extracted content length: {explanationText.Length}");
@@ -155,9 +117,9 @@ namespace TradosAIMonitor
                 return new ExplanationResult
                 {
                     Text = explanationText,
-                    PromptTokens = apiPromptTokens,
-                    CompletionTokens = apiCompletionTokens,
-                    TotalTokens = apiTotalTokens,
+                    PromptTokens = usage.PromptTokens,
+                    CompletionTokens = usage.CompletionTokens,
+                    TotalTokens = usage.TotalTokens,
                     Cost = apiCost
                 };
             }
@@ -196,12 +158,40 @@ namespace TradosAIMonitor
             }
         }
 
-        private static string RateText(double? rate)
+        /// <summary>
+        /// Fills in the user's prompt template with a call and the rates it was charged at. Rates is null when they are not known.
+        /// </summary>
+        public static string BuildPrompt(string promptTemplate, Data.ApiCallData call, TokenRates? rates)
         {
-            return rate?.ToString("F3", CultureInfo.InvariantCulture) ?? "unknown";
+            // Without a price of their own, cached tokens are charged at the input price
+            var prompt = promptTemplate
+                .Replace("{model}", call.Model)
+                .Replace("{promptTokens}", call.PromptTokens.ToString())
+                .Replace("{cachedTokens}", call.CachedTokens.ToString())
+                .Replace("{completionTokens}", call.CompletionTokens.ToString())
+                .Replace("{totalTokens}", call.TotalTokens.ToString())
+                .Replace("{inputRate}", RateText(rates?.InputPrice))
+                .Replace("{cachedRate}", RateText(rates?.CachedInputPrice ?? rates?.InputPrice))
+                .Replace("{outputRate}", RateText(rates?.OutputPrice))
+                .Replace("{requestExcerpt}", ExtractExcerpt(call.FullRequest, 500))
+                .Replace("{responseExcerpt}", ExtractExcerpt(call.FullResponse, 500));
+
+            // Few calls have these, and a template the user wrote does not ask for them
+            if (call.CacheWriteTokens > 0)
+                prompt += $"\n\nOf the prompt tokens, {call.CacheWriteTokens} were written to the cache, at ${RateText(rates?.CacheWritePrice ?? rates?.InputPrice)} per million tokens in place of the input rate.";
+
+            if (ServiceTier.RatesOf(call.ServiceTier) != ServiceTier.Standard)
+                prompt += $"\n\nThe call was processed in the '{call.ServiceTier}' service tier. The rates above are the ones for that tier.";
+
+            return prompt;
         }
 
-        private string ExtractExcerpt(string? json, int maxLength)
+        private static string RateText(double? rate)
+        {
+            return rate.HasValue ? PriceText.Format(rate) : "unknown";
+        }
+
+        private static string ExtractExcerpt(string? json, int maxLength)
         {
             if (string.IsNullOrEmpty(json))
                 return "[No data]";

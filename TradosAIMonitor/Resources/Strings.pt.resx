@@ -417,7 +417,7 @@ netsh winhttp reset proxy</value>
     <value>Alterações de preços</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>A lista de preços {0} tem novos preços para estes modelos que utiliza. Estão em dólares americanos por milhão de tokens: entrada / entrada em cache / saída. Os seus próprios preços e os custos já registados não mudam.</value>
+    <value>A lista de preços {0} tem novos preços para estes modelos que utiliza. Estão em dólares americanos por milhão de tokens: entrada / entrada em cache / escrita em cache / saída. Os seus próprios preços e os custos já registados não mudam.</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>Atual</value>
@@ -631,12 +631,45 @@ As suas definições de proxy serão repostas quando a aplicação for fechada.<
     <value>Remover o meu preço</value>
   </data>
   <data name="Prices_EntryHint" xml:space="preserve">
-    <value>Dólares americanos por milhão de tokens. Deixe vazio o preço de entrada em cache se os tokens em cache custarem o mesmo que a entrada. Um preço de 0 significa que o modelo é gratuito.</value>
+    <value>Dólares americanos por milhão de tokens. Deixe vazio o preço de entrada em cache se os tokens em cache custarem o mesmo que a entrada. Um preço de 0 significa que o modelo é gratuito. O seu próprio preço é usado em todas as chamadas ao modelo, sem tarifas adicionais.</value>
   </data>
   <data name="Prices_Invalid" xml:space="preserve">
     <value>Introduza os preços de entrada e saída como números de 0 a 10000, por exemplo 1.25.</value>
   </data>
   <data name="Prices_SaveQuestion" xml:space="preserve">
     <value>Pretende guardar o preço que escreveu para {0}?</value>
+  </data>
+  <data name="Tier_Standard" xml:space="preserve">
+    <value>Padrão</value>
+  </data>
+  <data name="Tier_Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="Tier_Flex" xml:space="preserve">
+    <value>Flex</value>
+  </data>
+  <data name="Tier_LongPrompt" xml:space="preserve">
+    <value>{0}, mais de {1:N0} tokens</value>
+  </data>
+  <data name="Main_CacheWrite" xml:space="preserve">
+    <value>Escrita em cache:</value>
+  </data>
+  <data name="Main_ServiceTier" xml:space="preserve">
+    <value>Nível de serviço:</value>
+  </data>
+  <data name="Export_CacheWriteTokens" xml:space="preserve">
+    <value>Tokens de escrita em cache</value>
+  </data>
+  <data name="Export_ServiceTier" xml:space="preserve">
+    <value>Nível de serviço</value>
+  </data>
+  <data name="Prices_ExtraRates" xml:space="preserve">
+    <value>Tarifas adicionais</value>
+  </data>
+  <data name="Prices_RateColumn" xml:space="preserve">
+    <value>Tarifa</value>
+  </data>
+  <data name="Prices_CacheWriteColumn" xml:space="preserve">
+    <value>Escrita em cache</value>
   </data>
 </root>

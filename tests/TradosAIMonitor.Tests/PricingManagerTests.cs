@@ -18,11 +18,19 @@ namespace TradosAIMonitor.Tests
                 PromptTokens = promptTokens,
                 CompletionTokens = completionTokens,
                 TotalTokens = promptTokens + completionTokens,
-                Cost = new PricingManager(database).CalculateCost(Provider.OpenAI.Id, model, promptTokens, completionTokens)
+                Cost = new PricingManager(database).CalculateCost(Provider.OpenAI.Id, model, Used(promptTokens, completionTokens))
             };
             database.LogApiCall(call);
             return call.Id;
         }
+
+        private static void AssertSame(ModelPrice expected, ModelPrice actual)
+        {
+            Assert.Equal(expected.AllRates, actual.AllRates);
+            Assert.Equal((expected.Source, expected.Date, expected.IsOwn), (actual.Source, actual.Date, actual.IsOwn));
+        }
+
+        private static TokenUsage Used(int promptTokens, int completionTokens) => new TokenUsage(promptTokens, 0, completionTokens, promptTokens + completionTokens);
 
         private static ModelPrice Price(string model, double input, double output)
         {
@@ -34,7 +42,7 @@ namespace TradosAIMonitor.Tests
         {
             using var file = new TemporaryDatabase();
 
-            var cost = new PricingManager(file.Open()).CalculateCost(Provider.OpenAI.Id, "gpt-4o", 1_000_000, 100_000, 400_000);
+            var cost = new PricingManager(file.Open()).CalculateCost(Provider.OpenAI.Id, "gpt-4o", new TokenUsage(1_000_000, 400_000, 100_000, 1_100_000));
 
             Assert.Equal(0.6 * 2.50 + 0.4 * 1.25 + 0.1 * 10.00, cost!.Value, 6);
         }
@@ -44,7 +52,7 @@ namespace TradosAIMonitor.Tests
         {
             using var file = new TemporaryDatabase();
 
-            Assert.Null(new PricingManager(file.Open()).CalculateCost(Provider.OpenAI.Id, "no-such-model", 100, 10));
+            Assert.Null(new PricingManager(file.Open()).CalculateCost(Provider.OpenAI.Id, "no-such-model", Used(100, 10)));
         }
 
         [Fact]
@@ -52,7 +60,7 @@ namespace TradosAIMonitor.Tests
         {
             using var file = new TemporaryDatabase();
 
-            Assert.Equal(0.0, new PricingManager(file.Open()).CalculateCost(Provider.OpenAI.Id, "no-such-model", 0, 0));
+            Assert.Equal(0.0, new PricingManager(file.Open()).CalculateCost(Provider.OpenAI.Id, "no-such-model", Used(0, 0)));
         }
 
         [Fact]
@@ -118,6 +126,85 @@ namespace TradosAIMonitor.Tests
             Assert.Equal(2.50, database.GetCallById(priced)!.Cost!.Value, 6);
         }
 
+        // Prices of gpt-5.6-sol: input 5, cached 0.5, cache write 6.25, output 30. A long prompt costs twice as much and its output half as much again
+        [Theory]
+        [InlineData("gpt-5.6-sol", null, 100_000, 0.5 + 0.3)]
+        [InlineData("gpt-5.6-sol", "default", 272_000, 1.36 + 0.3)]
+        [InlineData("gpt-5.6-sol", "default", 272_001, 2.72001 + 0.45)]
+        [InlineData("gpt-5.6-sol", "auto", 100_000, 0.5 + 0.3)]
+        [InlineData("gpt-5.6-sol", "priority", 100_000, 1.0 + 0.6)]
+        [InlineData("gpt-5.6-sol", "fast", 100_000, 1.0 + 0.6)]
+        [InlineData("gpt-5.6-sol", "priority", 300_000, 6.0 + 0.9)]
+        [InlineData("gpt-5.6-sol", "flex", 100_000, 0.25 + 0.15)]
+        [InlineData("gpt-5.6-sol", "flex", 300_000, 1.5 + 0.225)]
+        [InlineData("gpt-5.6-sol-2026-07-01", "flex", 100_000, 0.25 + 0.15)]
+        [InlineData("gpt-4.1", "default", 300_000, 0.6 + 0.08)] // The same price at any length
+        [InlineData("gpt-5.6-sol", "scale", 100_000, null)]
+        [InlineData("gpt-5.5", "priority", 300_000, null)] // OpenAI has no price for this
+        public void The_cost_uses_the_rates_of_the_tier_and_the_length_of_the_prompt(string model, string? tier, int promptTokens, double? expected)
+        {
+            using var file = new TemporaryDatabase();
+
+            var cost = new PricingManager(file.Open()).CalculateCost(Provider.OpenAI.Id, model, Used(promptTokens, 10_000) with { ServiceTier = tier });
+
+            Assert.Equal(expected.HasValue, cost.HasValue);
+            Assert.Equal(expected ?? 0, cost ?? 0, 6);
+        }
+
+        [Theory]
+        [InlineData("gpt-5.6-sol", "default", 0.03 * 5 + 0.02 * 0.5 + 0.05 * 6.25)]
+        [InlineData("gpt-5.6-sol", "priority", 0.03 * 10 + 0.02 * 1 + 0.05 * 12.5)]
+        [InlineData("gpt-5.5", "default", 0.03 * 5 + 0.02 * 0.5 + 0.05 * 5)] // Writing to the cache costs nothing extra
+        public void Each_prompt_token_is_charged_once(string model, string tier, double expected)
+        {
+            using var file = new TemporaryDatabase();
+
+            var cost = new PricingManager(file.Open()).CalculateCost(Provider.OpenAI.Id, model, new TokenUsage(100_000, 20_000, 0, 100_000, 50_000, tier));
+
+            Assert.Equal(expected, cost!.Value, 6);
+        }
+
+        [Fact]
+        public void Cache_writes_beyond_the_prompt_tokens_do_not_lower_the_cost()
+        {
+            Assert.Equal(6.25, new TokenRates(5, 0.5, 6.25, 30).CostOf(new TokenUsage(100, 0, 0, 100, 1_000_000)), 6);
+        }
+
+        [Fact]
+        public void The_users_price_is_used_as_entered_for_every_call()
+        {
+            using var file = new TemporaryDatabase();
+            var database = file.Open();
+            database.SaveOwnPrice(Price("gpt-5.6-sol", 2, 3));
+
+            var cost = new PricingManager(database).CalculateCost(Provider.OpenAI.Id, "gpt-5.6-sol", new TokenUsage(1_000_000, 0, 1_000_000, 2_000_000, 500_000, "scale"));
+
+            Assert.Equal(5.0, cost!.Value, 6);
+        }
+
+        [Fact]
+        public void A_call_priced_later_gets_the_rates_of_its_tier()
+        {
+            using var file = new TemporaryDatabase();
+            var database = file.Open();
+            var call = new ApiCallData { ProviderId = Provider.OpenAI.Id, Model = "later", PromptTokens = 1_000_000, CacheWriteTokens = 1_000_000, TotalTokens = 1_000_000, ServiceTier = "flex", Cost = null };
+            var unknown = new ApiCallData { ProviderId = Provider.OpenAI.Id, Model = "later", PromptTokens = 1_000_000, TotalTokens = 1_000_000, ServiceTier = "scale", Cost = null };
+            database.LogApiCall(call);
+            database.LogApiCall(unknown);
+            database.UpdatePriceList(new[]
+            {
+                new ModelPrice(Provider.OpenAI.Id, "later", 8, null, 9, "LiteLLM", DateTime.Today, false)
+                {
+                    ExtraRates = new[] { new TierRates(ServiceTier.Flex, 0, new TokenRates(4, null, 5, 6)) }
+                }
+            });
+
+            new PricingManager(database).PriceRecordedCalls();
+
+            Assert.Equal(5.0, database.GetCallById(call.Id)!.Cost!.Value, 6);
+            Assert.Null(database.GetCallById(unknown.Id)!.Cost);
+        }
+
         [Fact]
         public void A_model_with_a_price_of_zero_is_free()
         {
@@ -142,7 +229,8 @@ namespace TradosAIMonitor.Tests
 
             database.DeleteOwnPrice(Provider.OpenAI.Id, "gpt-4o");
 
-            Assert.Equal(DefaultPricing.Find(Provider.OpenAI.Id, "gpt-4o"), database.GetPrices().Find(Provider.OpenAI.Id, "gpt-4o"));
+            AssertSame(DefaultPricing.Find(Provider.OpenAI.Id, "gpt-4o")!, database.GetPrices().Find(Provider.OpenAI.Id, "gpt-4o")!);
+            Assert.NotEmpty(database.GetPrices().Find(Provider.OpenAI.Id, "gpt-4o")!.ExtraRates);
         }
 
         [Fact]
@@ -154,13 +242,13 @@ namespace TradosAIMonitor.Tests
             var call = new ApiCallData { ProviderId = "other", Model = "gpt-4o", PromptTokens = 1_000_000, TotalTokens = 1_000_000, Cost = null };
             database.LogApiCall(call);
             var pricing = new PricingManager(database);
-            Assert.Null(pricing.CalculateCost("other", "gpt-4o", 1_000_000, 0));
+            Assert.Null(pricing.CalculateCost("other", "gpt-4o", Used(1_000_000, 0)));
 
             database.SaveOwnPrice(other);
             pricing.PriceRecordedCalls();
 
             Assert.Equal(7.0, database.GetCallById(call.Id)!.Cost!.Value, 6);
-            Assert.Equal(2.5, pricing.CalculateCost(Provider.OpenAI.Id, "gpt-4o", 1_000_000, 0)!.Value, 6);
+            Assert.Equal(2.5, pricing.CalculateCost(Provider.OpenAI.Id, "gpt-4o", Used(1_000_000, 0))!.Value, 6);
 
             database.DeleteOwnPrice("other", "gpt-4o");
 

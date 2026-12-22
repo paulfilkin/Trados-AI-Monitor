@@ -414,7 +414,7 @@ netsh winhttp reset proxy</value>
     <value>Price Changes</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>The {0} price list has new prices for these models that you use. They are in US dollars per million tokens: input / cached input / output. Your own prices and the costs already recorded do not change.</value>
+    <value>The {0} price list has new prices for these models that you use. They are in US dollars per million tokens: input / cached input / cache write / output. Your own prices and the costs already recorded do not change.</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>Current</value>
@@ -628,12 +628,45 @@ Your proxy settings will be restored when the application closes.</value>
     <value>Remove My Price</value>
   </data>
   <data name="Prices_EntryHint" xml:space="preserve">
-    <value>US dollars per million tokens. Leave the cached input price empty if cached tokens cost the same as input. A price of 0 means that the model is free.</value>
+    <value>US dollars per million tokens. Leave the cached input price empty if cached tokens cost the same as input. A price of 0 means that the model is free. Your own price is used for every call to the model, with no extra rates.</value>
   </data>
   <data name="Prices_Invalid" xml:space="preserve">
     <value>Enter the input and output prices as numbers from 0 to 10000, such as 1.25.</value>
   </data>
   <data name="Prices_SaveQuestion" xml:space="preserve">
     <value>Do you want to save the price you typed for {0}?</value>
+  </data>
+  <data name="Tier_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Tier_Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="Tier_Flex" xml:space="preserve">
+    <value>Flex</value>
+  </data>
+  <data name="Tier_LongPrompt" xml:space="preserve">
+    <value>{0}, over {1:N0} tokens</value>
+  </data>
+  <data name="Main_CacheWrite" xml:space="preserve">
+    <value>Cache write:</value>
+  </data>
+  <data name="Main_ServiceTier" xml:space="preserve">
+    <value>Service tier:</value>
+  </data>
+  <data name="Export_CacheWriteTokens" xml:space="preserve">
+    <value>Cache Write Tokens</value>
+  </data>
+  <data name="Export_ServiceTier" xml:space="preserve">
+    <value>Service Tier</value>
+  </data>
+  <data name="Prices_ExtraRates" xml:space="preserve">
+    <value>Extra Rates</value>
+  </data>
+  <data name="Prices_RateColumn" xml:space="preserve">
+    <value>Rate</value>
+  </data>
+  <data name="Prices_CacheWriteColumn" xml:space="preserve">
+    <value>Cache Write</value>
   </data>
 </root>

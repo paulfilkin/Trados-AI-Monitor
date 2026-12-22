@@ -417,7 +417,7 @@ netsh winhttp reset proxy</value>
     <value>שינויי מחירים</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>במחירון {0} יש מחירים חדשים למודלים אלה שבשימושך. הם בדולרים אמריקאיים למיליון טוקנים: קלט / קלט במטמון / פלט. המחירים שלך ועלויות שכבר נרשמו אינם משתנים.</value>
+    <value>במחירון {0} יש מחירים חדשים למודלים אלה שבשימושך. הם בדולרים אמריקאיים למיליון טוקנים: קלט / קלט במטמון / כתיבה למטמון / פלט. המחירים שלך ועלויות שכבר נרשמו אינם משתנים.</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>נוכחי</value>
@@ -631,12 +631,45 @@ netsh winhttp reset proxy</value>
     <value>הסרת המחיר שלי</value>
   </data>
   <data name="Prices_EntryHint" xml:space="preserve">
-    <value>דולרים אמריקאיים למיליון טוקנים. יש להשאיר את מחיר הקלט במטמון ריק אם טוקנים במטמון עולים כמו קלט. מחיר 0 פירושו שהמודל חינמי.</value>
+    <value>דולרים אמריקאיים למיליון טוקנים. יש להשאיר את מחיר הקלט במטמון ריק אם טוקנים במטמון עולים כמו קלט. מחיר 0 פירושו שהמודל חינמי. המחיר שלך משמש לכל הקריאות למודל, ללא תעריפים נוספים.</value>
   </data>
   <data name="Prices_Invalid" xml:space="preserve">
     <value>יש להזין את מחירי הקלט והפלט כמספרים מ-0 עד 10000, למשל 1.25.</value>
   </data>
   <data name="Prices_SaveQuestion" xml:space="preserve">
     <value>לשמור את המחיר שהקלדת עבור {0}?</value>
+  </data>
+  <data name="Tier_Standard" xml:space="preserve">
+    <value>רגיל</value>
+  </data>
+  <data name="Tier_Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="Tier_Flex" xml:space="preserve">
+    <value>Flex</value>
+  </data>
+  <data name="Tier_LongPrompt" xml:space="preserve">
+    <value>{0}, מעל {1:N0} טוקנים</value>
+  </data>
+  <data name="Main_CacheWrite" xml:space="preserve">
+    <value>כתיבה למטמון:</value>
+  </data>
+  <data name="Main_ServiceTier" xml:space="preserve">
+    <value>רמת שירות:</value>
+  </data>
+  <data name="Export_CacheWriteTokens" xml:space="preserve">
+    <value>טוקנים שנכתבו למטמון</value>
+  </data>
+  <data name="Export_ServiceTier" xml:space="preserve">
+    <value>רמת שירות</value>
+  </data>
+  <data name="Prices_ExtraRates" xml:space="preserve">
+    <value>תעריפים נוספים</value>
+  </data>
+  <data name="Prices_RateColumn" xml:space="preserve">
+    <value>תעריף</value>
+  </data>
+  <data name="Prices_CacheWriteColumn" xml:space="preserve">
+    <value>כתיבה למטמון</value>
   </data>
 </root>

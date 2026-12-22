@@ -416,7 +416,7 @@ netsh winhttp reset proxy</value>
     <value>Preisänderungen</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>Die Preisliste {0} enthält neue Preise für diese von Ihnen verwendeten Modelle. Sie sind in US-Dollar pro Million Token angegeben: Eingabe / Eingabe im Cache / Ausgabe. Ihre eigenen Preise und bereits erfasste Kosten ändern sich nicht.</value>
+    <value>Die Preisliste {0} enthält neue Preise für diese von Ihnen verwendeten Modelle. Sie sind in US-Dollar pro Million Token angegeben: Eingabe / Eingabe im Cache / Cache-Schreiben / Ausgabe. Ihre eigenen Preise und bereits erfasste Kosten ändern sich nicht.</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>Aktuell</value>
@@ -630,12 +630,45 @@ Ihre Proxy-Einstellungen werden wiederhergestellt, wenn die Anwendung geschlosse
     <value>Eigenen Preis entfernen</value>
   </data>
   <data name="Prices_EntryHint" xml:space="preserve">
-    <value>US-Dollar pro Million Token. Lassen Sie den Preis für Eingabe im Cache leer, wenn Token im Cache so viel kosten wie die Eingabe. Ein Preis von 0 bedeutet, dass das Modell kostenlos ist.</value>
+    <value>US-Dollar pro Million Token. Lassen Sie den Preis für Eingabe im Cache leer, wenn Token im Cache so viel kosten wie die Eingabe. Ein Preis von 0 bedeutet, dass das Modell kostenlos ist. Ihr eigener Preis gilt für alle Aufrufe des Modells, ohne zusätzliche Tarife.</value>
   </data>
   <data name="Prices_Invalid" xml:space="preserve">
     <value>Geben Sie die Preise für Eingabe und Ausgabe als Zahlen von 0 bis 10000 ein, zum Beispiel 1.25.</value>
   </data>
   <data name="Prices_SaveQuestion" xml:space="preserve">
     <value>Möchten Sie den eingegebenen Preis für {0} speichern?</value>
+  </data>
+  <data name="Tier_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Tier_Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="Tier_Flex" xml:space="preserve">
+    <value>Flex</value>
+  </data>
+  <data name="Tier_LongPrompt" xml:space="preserve">
+    <value>{0}, über {1:N0} Token</value>
+  </data>
+  <data name="Main_CacheWrite" xml:space="preserve">
+    <value>Cache-Schreiben:</value>
+  </data>
+  <data name="Main_ServiceTier" xml:space="preserve">
+    <value>Dienststufe:</value>
+  </data>
+  <data name="Export_CacheWriteTokens" xml:space="preserve">
+    <value>Token für Cache-Schreiben</value>
+  </data>
+  <data name="Export_ServiceTier" xml:space="preserve">
+    <value>Dienststufe</value>
+  </data>
+  <data name="Prices_ExtraRates" xml:space="preserve">
+    <value>Zusätzliche Tarife</value>
+  </data>
+  <data name="Prices_RateColumn" xml:space="preserve">
+    <value>Tarif</value>
+  </data>
+  <data name="Prices_CacheWriteColumn" xml:space="preserve">
+    <value>Cache-Schreiben</value>
   </data>
 </root>

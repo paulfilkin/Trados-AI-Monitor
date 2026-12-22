@@ -417,7 +417,7 @@ netsh winhttp reset proxy</value>
     <value>Modifiche ai prezzi</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>Il listino {0} contiene nuovi prezzi per questi modelli in uso. Sono in dollari USA per milione di token: input / input in cache / output. I prezzi inseriti dall'utente e i costi già registrati non cambiano.</value>
+    <value>Il listino {0} contiene nuovi prezzi per questi modelli in uso. Sono in dollari USA per milione di token: input / input in cache / scrittura cache / output. I prezzi inseriti dall'utente e i costi già registrati non cambiano.</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>Attuale</value>
@@ -631,12 +631,45 @@ Le impostazioni del proxy verranno ripristinate alla chiusura dell’applicazion
     <value>Rimuovi il mio prezzo</value>
   </data>
   <data name="Prices_EntryHint" xml:space="preserve">
-    <value>Dollari USA per milione di token. Lasciare vuoto il prezzo dell'input in cache se i token in cache costano quanto l'input. Un prezzo di 0 significa che il modello è gratuito.</value>
+    <value>Dollari USA per milione di token. Lasciare vuoto il prezzo dell'input in cache se i token in cache costano quanto l'input. Un prezzo di 0 significa che il modello è gratuito. Il prezzo inserito dall'utente si applica a tutte le chiamate al modello, senza tariffe aggiuntive.</value>
   </data>
   <data name="Prices_Invalid" xml:space="preserve">
     <value>Inserire i prezzi di input e output come numeri da 0 a 10000, ad esempio 1.25.</value>
   </data>
   <data name="Prices_SaveQuestion" xml:space="preserve">
     <value>Salvare il prezzo digitato per {0}?</value>
+  </data>
+  <data name="Tier_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Tier_Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="Tier_Flex" xml:space="preserve">
+    <value>Flex</value>
+  </data>
+  <data name="Tier_LongPrompt" xml:space="preserve">
+    <value>{0}, oltre {1:N0} token</value>
+  </data>
+  <data name="Main_CacheWrite" xml:space="preserve">
+    <value>Scrittura cache:</value>
+  </data>
+  <data name="Main_ServiceTier" xml:space="preserve">
+    <value>Livello di servizio:</value>
+  </data>
+  <data name="Export_CacheWriteTokens" xml:space="preserve">
+    <value>Token di scrittura cache</value>
+  </data>
+  <data name="Export_ServiceTier" xml:space="preserve">
+    <value>Livello di servizio</value>
+  </data>
+  <data name="Prices_ExtraRates" xml:space="preserve">
+    <value>Tariffe aggiuntive</value>
+  </data>
+  <data name="Prices_RateColumn" xml:space="preserve">
+    <value>Tariffa</value>
+  </data>
+  <data name="Prices_CacheWriteColumn" xml:space="preserve">
+    <value>Scrittura cache</value>
   </data>
 </root>

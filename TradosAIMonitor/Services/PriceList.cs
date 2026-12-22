@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -11,9 +12,9 @@ using TradosAIMonitor.Data;
 namespace TradosAIMonitor.Services
 {
     /// <summary>
-    /// A model the user has called whose price would change. Current is null when it has none now.
+    /// Rates that would change, of a model the user has called. Current is null when it has none now, and New when the list no longer has them.
     /// </summary>
-    public record PriceChange(string ApiModelId, ModelPrice? Current, ModelPrice New);
+    public record PriceChange(string ApiModelId, string Tier, int AbovePromptTokens, TokenRates? Current, TokenRates? New);
 
     /// <summary>
     /// The LiteLLM price list: https://github.com/BerriAI/litellm, MIT licence.
@@ -29,6 +30,8 @@ namespace TradosAIMonitor.Services
             Timeout = TimeSpan.FromSeconds(30),
             MaxResponseContentBufferSize = 50_000_000
         };
+
+        private static readonly Regex ExtraRateName = new(@"^input_cost_per_token(?<suffix>(_above_(?<above>\d{1,6})k_tokens)?(_(?<tier>priority|flex))?)$");
 
         /// <summary>
         /// Downloads the list. The request carries nothing about the user.
@@ -66,7 +69,7 @@ namespace TradosAIMonitor.Services
             return prices.Values
                 .Where(price => !(prices.TryGetValue(WithoutDate(price.ApiModelId), out var undated)
                                   && undated != price
-                                  && undated with { ApiModelId = price.ApiModelId } == price))
+                                  && undated.AllRates.SequenceEqual(price.AllRates)))
                 .OrderBy(price => price.ApiModelId, StringComparer.Ordinal)
                 .ToList();
         }
@@ -80,7 +83,7 @@ namespace TradosAIMonitor.Services
         }
 
         /// <summary>
-        /// Lists the models in use whose price would change with a new list. The user's own prices never do.
+        /// Lists the rates that would change with a new list, for the models in use. The user's own prices never do.
         /// </summary>
         public static List<PriceChange> Compare(PriceBook prices, IEnumerable<ModelPrice> list, IEnumerable<CalledModel> called)
         {
@@ -91,10 +94,20 @@ namespace TradosAIMonitor.Services
                     model.ApiModelId,
                     Current: prices.Find(model.ProviderId, model.ApiModelId),
                     New: updated.Find(model.ProviderId, model.ApiModelId)))
-                .Where(model => model.New != null && (model.Current == null || !model.Current.CostsTheSameAs(model.New)))
-                .Select(model => new PriceChange(model.ApiModelId, model.Current, model.New!))
-                .OrderBy(change => change.ApiModelId, StringComparer.Ordinal)
+                .Where(model => model.New != null)
+                .OrderBy(model => model.ApiModelId, StringComparer.Ordinal)
+                .SelectMany(model => Compare(model.ApiModelId, model.Current, model.New!))
                 .ToList();
+        }
+
+        private static IEnumerable<PriceChange> Compare(string apiModelId, ModelPrice? current, ModelPrice updated)
+        {
+            var before = (current?.AllRates ?? Enumerable.Empty<TierRates>()).ToDictionary(rates => (rates.Tier, rates.AbovePromptTokens), rates => rates.Rates);
+            var after = updated.AllRates.ToDictionary(rates => (rates.Tier, rates.AbovePromptTokens), rates => rates.Rates);
+
+            return after.Keys.Union(before.Keys)
+                .Select(key => new PriceChange(apiModelId, key.Tier, key.AbovePromptTokens, before.GetValueOrDefault(key), after.GetValueOrDefault(key)))
+                .Where(change => change.Current != change.New);
         }
 
         private static bool IsRecorded(JsonProperty entry)
@@ -123,7 +136,33 @@ namespace TradosAIMonitor.Services
                 return null; // The list has no price for it
 
             return new ModelPrice(
-                Provider.OpenAI.Id, entry.Name, input.Value, PerMillion(entry, "cache_read_input_token_cost"), output.Value, SourceName, date, false);
+                Provider.OpenAI.Id, entry.Name, input.Value, PerMillion(entry, "cache_read_input_token_cost"), output.Value, SourceName, date, false)
+            {
+                CacheWritePrice = PerMillion(entry, "cache_creation_input_token_cost"),
+                ExtraRates = ReadExtraRates(entry)
+            };
+        }
+
+        // The list names them input_cost_per_token_flex, input_cost_per_token_above_272k_tokens and input_cost_per_token_above_272k_tokens_flex
+        private static List<TierRates> ReadExtraRates(JsonProperty entry)
+        {
+            var extraRates = new List<TierRates>();
+
+            foreach (var name in entry.Value.EnumerateObject().Select(property => ExtraRateName.Match(property.Name)).Where(name => name.Success))
+            {
+                var suffix = name.Groups["suffix"].Value;
+                var input = PerMillion(entry, "input_cost_per_token" + suffix);
+                var output = PerMillion(entry, "output_cost_per_token" + suffix);
+                if (suffix.Length == 0 || input is null or 0 || output is null or 0)
+                    continue;
+
+                extraRates.Add(new TierRates(
+                    name.Groups["tier"].Success ? name.Groups["tier"].Value : ServiceTier.Standard,
+                    name.Groups["above"].Success ? int.Parse(name.Groups["above"].Value, CultureInfo.InvariantCulture) * 1000 : 0,
+                    new TokenRates(input.Value, PerMillion(entry, "cache_read_input_token_cost" + suffix), PerMillion(entry, "cache_creation_input_token_cost" + suffix), output.Value)));
+            }
+
+            return TierRates.InOrder(extraRates);
         }
 
         private static double? PerMillion(JsonProperty entry, string name)

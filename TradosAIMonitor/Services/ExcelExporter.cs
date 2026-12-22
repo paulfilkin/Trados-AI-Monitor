@@ -28,11 +28,13 @@ namespace TradosAIMonitor.Services
                 worksheet.Cell(1, 6).Value = Strings.Export_CompletionTokens;
                 worksheet.Cell(1, 7).Value = Strings.Main_TotalTokens;
                 worksheet.Cell(1, 8).Value = Strings.Main_CostColumn;
-                worksheet.Cell(1, 9).Value = Strings.Main_Request;
-                worksheet.Cell(1, 10).Value = Strings.Main_Response;
+                worksheet.Cell(1, 9).Value = Strings.Export_CacheWriteTokens;
+                worksheet.Cell(1, 10).Value = Strings.Export_ServiceTier;
+                worksheet.Cell(1, 11).Value = Strings.Main_Request;
+                worksheet.Cell(1, 12).Value = Strings.Main_Response;
 
                 // Format header row
-                var headerRange = worksheet.Range(1, 1, 1, 10);
+                var headerRange = worksheet.Range(1, 1, 1, 12);
                 headerRange.Style.Font.Bold = true;
                 headerRange.Style.Fill.BackgroundColor = XLColor.FromArgb(79, 129, 189);
                 headerRange.Style.Font.FontColor = XLColor.White;
@@ -52,27 +54,29 @@ namespace TradosAIMonitor.Services
                     // Text is left out when Excel adds the column up
                     worksheet.Cell(row, 8).Value = call.Cost.HasValue ? call.Cost.Value : Strings.Main_NoPrice;
                     worksheet.Cell(row, 8).Style.NumberFormat.Format = "$0.0000";
-                    worksheet.Cell(row, 9).Value = FitCell(call.FullRequest ?? "");
-                    worksheet.Cell(row, 10).Value = FitCell(call.FullResponse ?? "");
+                    worksheet.Cell(row, 9).Value = call.CacheWriteTokens;
+                    worksheet.Cell(row, 10).Value = call.ServiceTier == null ? "" : TierText.Name(call.ServiceTier);
+                    worksheet.Cell(row, 11).Value = FitCell(call.FullRequest ?? "");
+                    worksheet.Cell(row, 12).Value = FitCell(call.FullResponse ?? "");
                     row++;
                 }
 
                 // Auto-fit columns for basic data
-                for (int col = 1; col <= 8; col++)
+                for (int col = 1; col <= 10; col++)
                 {
                     worksheet.Column(col).AdjustToContents();
                 }
 
                 // Set fixed width for request/response columns
-                worksheet.Column(9).Width = 50;
-                worksheet.Column(10).Width = 50;
+                worksheet.Column(11).Width = 50;
+                worksheet.Column(12).Width = 50;
 
                 // Enable text wrapping for request/response
-                worksheet.Column(9).Style.Alignment.WrapText = true;
-                worksheet.Column(10).Style.Alignment.WrapText = true;
+                worksheet.Column(11).Style.Alignment.WrapText = true;
+                worksheet.Column(12).Style.Alignment.WrapText = true;
 
                 // Set vertical alignment to top for ALL cells (including header)
-                var allCells = worksheet.Range(1, 1, row - 1, 10);
+                var allCells = worksheet.Range(1, 1, row - 1, 12);
                 allCells.Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
 
                 // Freeze header row

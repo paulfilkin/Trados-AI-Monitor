@@ -51,15 +51,19 @@ namespace TradosAIMonitor.Services
                 return null;
 
             // Extract cached tokens from prompt_tokens_details
-            int cachedTokens = usage.TryGetProperty("prompt_tokens_details", out var details) && details.ValueKind == JsonValueKind.Object
-                ? NumberOf(details, "cached_tokens")
-                : 0;
+            var hasDetails = usage.TryGetProperty("prompt_tokens_details", out var details) && details.ValueKind == JsonValueKind.Object;
+            int cachedTokens = hasDetails ? NumberOf(details, "cached_tokens") : 0;
+
+            // The tier that was used, which can differ from the one in the request
+            var tier = document.RootElement.TryGetProperty("service_tier", out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
             return new TokenUsage(
                 NumberOf(usage, "prompt_tokens"),
                 cachedTokens,
                 NumberOf(usage, "completion_tokens"),
-                NumberOf(usage, "total_tokens"));
+                NumberOf(usage, "total_tokens"),
+                hasDetails ? NumberOf(details, "cache_write_tokens") : 0,
+                tier);
         }
 
         private static int NumberOf(JsonElement element, string name)
@@ -88,5 +92,7 @@ namespace TradosAIMonitor.Services
         }
     }
 
-    public record TokenUsage(int PromptTokens, int CachedTokens, int CompletionTokens, int TotalTokens);
+    /// <param name="CacheWriteTokens">The prompt tokens that were written to the cache.</param>
+    /// <param name="ServiceTier">The tier the call was processed in. Null when the response does not say.</param>
+    public record TokenUsage(int PromptTokens, int CachedTokens, int CompletionTokens, int TotalTokens, int CacheWriteTokens = 0, string? ServiceTier = null);
 }

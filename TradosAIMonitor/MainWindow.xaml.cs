@@ -429,6 +429,8 @@ namespace TradosAIMonitor
             DetailModelText.Text = callData.Model;
             DetailPromptTokensText.Text = string.Format(Strings.Main_TokenCount, callData.PromptTokens);
             DetailCachedTokensText.Text = string.Format(Strings.Main_TokenCount, callData.CachedTokens);
+            DetailCacheWriteTokensText.Text = string.Format(Strings.Main_TokenCount, callData.CacheWriteTokens);
+            DetailServiceTierText.Text = callData.ServiceTier == null ? "-" : TierText.Name(callData.ServiceTier);
             DetailCompletionTokensText.Text = string.Format(Strings.Main_TokenCount, callData.CompletionTokens);
             DetailTotalTokensText.Text = string.Format(Strings.Main_TokenCount, callData.TotalTokens);
             DetailCostText.Text = CostText(callData.Cost);
@@ -444,6 +446,8 @@ namespace TradosAIMonitor
             DetailModelText.Text = "-";
             DetailPromptTokensText.Text = "-";
             DetailCachedTokensText.Text = "-";
+            DetailCacheWriteTokensText.Text = "-";
+            DetailServiceTierText.Text = "-";
             DetailCompletionTokensText.Text = "-";
             DetailTotalTokensText.Text = "-";
             DetailCostText.Text = "-";
@@ -541,14 +545,10 @@ namespace TradosAIMonitor
                     return;
                 }
 
-                // Get pricing for the model (the rates are unknown if not found)
-                // Without a cached price, cached tokens are charged at the input price
-                var pricing = _dbManager.GetPrices().Find(selectedCall.ProviderId, selectedCall.Model);
-                double? inputRate = pricing?.InputPrice;
-                double? cachedRate = pricing?.CachedInputPrice ?? pricing?.InputPrice;
-                double? outputRate = pricing?.OutputPrice;
+                // Get the rates the call was charged at (unknown if the model or its tier has no price)
+                var rates = _dbManager.GetPrices().Find(selectedCall.ProviderId, selectedCall.Model)?.RatesFor(selectedCall.Usage);
 
-                if (pricing == null)
+                if (rates == null)
                 {
                     LogManager.Info($"No pricing found for model '{selectedCall.Model}', so its rates are unknown");
                 }
@@ -569,16 +569,8 @@ namespace TradosAIMonitor
 
                         var result = await explainer.ExplainTokenUsageAsync(
                             settings.ExplanationPrompt,
-                            selectedCall.Model,
-                            selectedCall.PromptTokens,
-                            selectedCall.CachedTokens,
-                            selectedCall.CompletionTokens,
-                            selectedCall.TotalTokens,
-                            inputRate,
-                            cachedRate,
-                            outputRate,
-                            selectedCall.FullRequest,
-                            selectedCall.FullResponse);
+                            selectedCall,
+                            rates);
 
                         LogManager.Info("MainWindow: About to update TextBox");
 

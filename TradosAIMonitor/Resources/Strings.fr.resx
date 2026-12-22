@@ -417,7 +417,7 @@ netsh winhttp reset proxy</value>
     <value>Modifications de prix</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>La liste de prix {0} contient de nouveaux prix pour ces modèles que vous utilisez. Ils sont en dollars américains par million de jetons : entrée / entrée en cache / sortie. Vos propres prix et les coûts déjà enregistrés ne changent pas.</value>
+    <value>La liste de prix {0} contient de nouveaux prix pour ces modèles que vous utilisez. Ils sont en dollars américains par million de jetons : entrée / entrée en cache / écriture en cache / sortie. Vos propres prix et les coûts déjà enregistrés ne changent pas.</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>Actuel</value>
@@ -631,12 +631,45 @@ Vos paramètres de proxy seront rétablis à la fermeture de l’application.</v
     <value>Supprimer mon prix</value>
   </data>
   <data name="Prices_EntryHint" xml:space="preserve">
-    <value>Dollars américains par million de jetons. Laissez le prix d'entrée en cache vide si les jetons en cache coûtent autant que l'entrée. Un prix de 0 signifie que le modèle est gratuit.</value>
+    <value>Dollars américains par million de jetons. Laissez le prix d'entrée en cache vide si les jetons en cache coûtent autant que l'entrée. Un prix de 0 signifie que le modèle est gratuit. Votre propre prix s'applique à tous les appels au modèle, sans tarifs supplémentaires.</value>
   </data>
   <data name="Prices_Invalid" xml:space="preserve">
     <value>Saisissez les prix d'entrée et de sortie sous forme de nombres de 0 à 10000, par exemple 1.25.</value>
   </data>
   <data name="Prices_SaveQuestion" xml:space="preserve">
     <value>Voulez-vous enregistrer le prix que vous avez saisi pour {0} ?</value>
+  </data>
+  <data name="Tier_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Tier_Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="Tier_Flex" xml:space="preserve">
+    <value>Flex</value>
+  </data>
+  <data name="Tier_LongPrompt" xml:space="preserve">
+    <value>{0}, plus de {1:N0} jetons</value>
+  </data>
+  <data name="Main_CacheWrite" xml:space="preserve">
+    <value>Écriture en cache :</value>
+  </data>
+  <data name="Main_ServiceTier" xml:space="preserve">
+    <value>Niveau de service :</value>
+  </data>
+  <data name="Export_CacheWriteTokens" xml:space="preserve">
+    <value>Jetons d'écriture en cache</value>
+  </data>
+  <data name="Export_ServiceTier" xml:space="preserve">
+    <value>Niveau de service</value>
+  </data>
+  <data name="Prices_ExtraRates" xml:space="preserve">
+    <value>Tarifs supplémentaires</value>
+  </data>
+  <data name="Prices_RateColumn" xml:space="preserve">
+    <value>Tarif</value>
+  </data>
+  <data name="Prices_CacheWriteColumn" xml:space="preserve">
+    <value>Écriture en cache</value>
   </data>
 </root>

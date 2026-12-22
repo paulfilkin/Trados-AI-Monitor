@@ -21,6 +21,42 @@ namespace TradosAIMonitor.Services
         DateTime Date,
         bool IsOwn)
     {
+        /// <summary>
+        /// Null when tokens written to the cache cost the same as input.
+        /// </summary>
+        public double? CacheWritePrice { get; init; }
+
+        /// <summary>
+        /// The rates of the other tiers and of long prompts. The user's own price has none.
+        /// </summary>
+        public IReadOnlyList<TierRates> ExtraRates { get; init; } = Array.Empty<TierRates>();
+
+        /// <summary>
+        /// The standard rates and the extra ones.
+        /// </summary>
+        public IEnumerable<TierRates> AllRates =>
+            ExtraRates.Prepend(new TierRates(ServiceTier.Standard, 0, new TokenRates(InputPrice, CachedInputPrice, CacheWritePrice, OutputPrice)));
+
+        /// <summary>
+        /// Finds the rates that a call was charged at. Null when they are not known.
+        /// </summary>
+        public TokenRates? RatesFor(TokenUsage usage)
+        {
+            // The user's own price is used as entered for every call
+            if (IsOwn)
+                return AllRates.First().Rates;
+
+            // The length at which a prompt counts as long is the same for each tier of a model.
+            // A tier with no rates for long prompts must not get those for short ones
+            var above = AllRates.Where(rates => usage.PromptTokens > rates.AbovePromptTokens).Select(rates => rates.AbovePromptTokens).DefaultIfEmpty(0).Max();
+            var tier = ServiceTier.RatesOf(usage.ServiceTier);
+
+            return AllRates.FirstOrDefault(rates => rates.Tier == tier && rates.AbovePromptTokens == above)?.Rates;
+        }
+
+        /// <summary>
+        /// Compares the standard input, cached input and output prices.
+        /// </summary>
         public bool CostsTheSameAs(ModelPrice other)
         {
             return IsSame(InputPrice, other.InputPrice)

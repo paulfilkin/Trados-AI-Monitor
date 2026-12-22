@@ -153,6 +153,8 @@ TradosAIMonitor/
 │   ├── PriceRows.cs                # The models that the Prices page lists
 │   ├── PriceText.cs                # Shows and reads a price
 │   ├── PricingManager.cs           # Token cost calculations
+│   ├── TierText.cs                 # The names of the service tiers, as shown
+│   ├── TokenRates.cs               # What tokens cost, the rates of a tier, and the cost of a call
 │   ├── Provider.cs                 # The AI services whose calls are recorded
 │   ├── ProxySnapshot.cs            # Proxy state capture/restore
 │   ├── WindowPlacement.cs          # Main window size and position at startup
@@ -278,12 +280,14 @@ OnBeforeTunnelConnect():
 **Token Extraction:**
 ```json
 {
+  "service_tier": "default",
   "usage": {
     "prompt_tokens": 150,
     "completion_tokens": 75,
     "total_tokens": 225,
     "prompt_tokens_details": {
-      "cached_tokens": 50
+      "cached_tokens": 50,
+      "cache_write_tokens": 70
     }
   }
 }
@@ -318,8 +322,10 @@ CREATE TABLE ApiCalls (
     FullResponse TEXT,       -- Complete JSON response
     Reference1 TEXT,
     Reference2 TEXT,
-    PriceMissing INTEGER NOT NULL DEFAULT 0, -- 1 when the model had no price
-    Provider TEXT NOT NULL DEFAULT 'openai'  -- Provider.Id
+    PriceMissing INTEGER NOT NULL DEFAULT 0, -- 1 when the model, or the tier of the call, had no price
+    Provider TEXT NOT NULL DEFAULT 'openai', -- Provider.Id
+    CacheWriteTokens INTEGER NOT NULL DEFAULT 0,
+    ServiceTier TEXT         -- From the response. Empty when it did not say
 );
 
 CREATE INDEX idx_timestamp ON ApiCalls(Timestamp);
@@ -331,10 +337,24 @@ CREATE TABLE PriceList (
     ApiModelId TEXT NOT NULL,
     InputPrice REAL NOT NULL,
     CachedInputPrice REAL,              -- Empty: cached tokens cost the input price
+    CacheWritePrice REAL,               -- Empty: tokens written to the cache cost the input price
     OutputPrice REAL NOT NULL,
     Date TEXT NOT NULL,                 -- When the price was checked or fetched
     Source TEXT,                        -- The public list a fetched price came from. Empty: installed
     PRIMARY KEY (Provider, ApiModelId)
+);
+
+-- The rates of the other tiers and of long prompts, for the prices in the list
+CREATE TABLE ExtraRates (
+    Provider TEXT NOT NULL,
+    ApiModelId TEXT NOT NULL,
+    Tier TEXT NOT NULL,                 -- default, priority or flex
+    AbovePromptTokens INTEGER NOT NULL, -- 0: short prompts
+    InputPrice REAL NOT NULL,
+    CachedInputPrice REAL,
+    CacheWritePrice REAL,
+    OutputPrice REAL NOT NULL,
+    PRIMARY KEY (Provider, ApiModelId, Tier, AbovePromptTokens)
 );
 
 -- The prices the user entered
@@ -362,20 +382,29 @@ CREATE TABLE AppSettings (
 
 **Moving the Old Prices:** Earlier versions stored no provider, and kept every price in one table, `ModelPricing`. `MigrateDatabase` marks the calls as OpenAI's, the only provider recorded until then. `MoveOldPrices` moves the prices the user entered to `OwnPrices` and removes the table, in one transaction. A price of zero, a row that still has the placeholder ID of a new model, and a row where only the name was changed are not kept.
 
-**Installed Prices:** `DefaultPricing.cs` holds the prices the application is installed with, and their version, which is the date they were checked. At startup a newer version is added to `PriceList` without asking. It leaves a price alone if that was fetched after the installed ones were checked. The user's own prices and the recorded costs do not change.
+**Installed Prices:** `DefaultPricing.cs` holds the prices the application is installed with, and their version, which is the date they were checked. At startup a newer version is added to `PriceList` without asking. It leaves a price alone if that was fetched after the installed ones were checked. The user's own prices and the recorded costs do not change. When `MigrateDatabase` adds the `CacheWritePrice` column to an earlier database, it clears the stored version, so the installed prices are added again with their extra rates.
 
 **Finding a Price:** A price belongs to a provider and a model, because two providers can charge differently for the same model. `PriceBook.Find()` looks for the exact model name of that provider, then for the name without a trailing date (`gpt-5.5-2026-04-23`, then `gpt-5.5`). For each name the user's own price comes before the list. A price of zero means that the model is free.
 
-**Prices Page:** The first page of Settings lists the models the user has called or entered a price for. Those with no price come first, then the most called. A search looks through every model in the price list as well (`PriceRows.cs`). Selecting a model shows its price below the table, where the user can enter their own or remove it. A model that is not in the list gets a price by typing its ID in the search box. The provider filter is hidden until there is a second provider.
+**Prices Page:** The first page of Settings lists the models the user has called or entered a price for. Those with no price come first, then the most called. A search looks through every model in the price list as well (`PriceRows.cs`). Selecting a model shows its price below the table, where the user can enter their own or remove it. "Extra Rates" there opens a table of the rates of each tier and prompt length, which cannot be changed. A model that is not in the list gets a price by typing its ID in the search box. The provider filter is hidden until there is a second provider.
 
 **Fetching Prices:** "Fetch Prices" on that page downloads the LiteLLM price list from GitHub (`PriceList.cs`), and only when it is clicked. The request carries nothing about the user.
-- Only OpenAI models in chat mode are read, because only chat completions are recorded. Models with audio prices are left out, and so is a dated name that costs the same as the name without the date
+- Only OpenAI models in chat mode are read, because only chat completions are recorded. Models with audio prices are left out, and so is a dated name with the same rates as the name without the date
+- The extra rates are read from the names that end in `_above_NNNk_tokens`, `_priority` and `_flex`. One without an input and an output price is left out
 - If one of those prices cannot be used, nothing is changed. The list has to hold numbers from 0 to 10,000 dollars per million tokens
-- `PriceChangesWindow` shows the models the user has called whose price would change. The user accepts or cancels all of it. With no such change, the list is updated without asking
+- `PriceChangesWindow` shows each rate that would change, for the models the user has called. The user accepts or cancels all of it. With no such change, the list is updated without asking
 - A model that the fetched list leaves out keeps the price it has
 - The user's own prices never change
 
-The calculation uses the standard rate for short inputs. Higher rates for long inputs, charges for writing to the cache, and service tiers are not covered.
+**Rates of a Call:** `ModelPrice.RatesFor()` picks the rates and `TokenRates.CostOf()` works out the cost.
+- The tier is the one in the response, because OpenAI can process a priority request as standard. "fast" is another name for priority. A response that names no tier has the standard rates
+- A prompt over the model's threshold (272,000 tokens, cached ones included) has the rates of long prompts for all its tokens
+- Each prompt token is charged once: at the cached price if it was read from the cache, at the cache write price if it was written to it, and at the input price otherwise
+- A tier or a length with no rates of its own gives no price. For example, OpenAI has no priority rate for long prompts to `gpt-5.5`
+- The user's own price is used as entered for every call, with no extra rates
+- Batch jobs, the 12-hour cache and OpenAI's surcharge for regional processing are not covered
+
+**To confirm:** that OpenAI counts the tokens written to the cache as part of the prompt tokens. No such call has been recorded yet.
 
 **Calls Without a Price:** The cost is null in the application and `PriceMissing` is 1 in the database, where `Cost` holds 0. The list, the details and the Excel export show "No price", and the total and the average leave the call out. `PricingManager.PriceRecordedCalls()` gives these calls a cost once their model has a price. It runs at startup and as soon as a price is saved, removed or fetched. A call that already has a cost is never changed.
 
@@ -1001,7 +1030,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 - Educational value (prompt engineering insights)
 - Optional (doesn't require API key for core functionality)
 
-**Implementation:** User provides own API key, customisable prompt template, uses same token calculation logic.
+**Implementation:** User provides own API key, customisable prompt template, uses same token calculation logic. The template gets the rates the call was charged at. When the call wrote to the cache or used another tier, `BuildPrompt` adds a sentence that says so.
 
 ---
 

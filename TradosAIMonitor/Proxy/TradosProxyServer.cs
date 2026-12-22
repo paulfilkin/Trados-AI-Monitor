@@ -304,8 +304,8 @@ namespace TradosAIMonitor.Proxy
                     return;
                 }
 
-                // Calculate cost (passing cached tokens for proper pricing)
-                double? cost = _pricingManager.CalculateCost(provider.Id, call.Model, call.Usage.PromptTokens, call.Usage.CompletionTokens, call.Usage.CachedTokens);
+                // Calculate cost (from all of the usage: cached tokens, cache writes and the tier have prices of their own)
+                double? cost = _pricingManager.CalculateCost(provider.Id, call.Model, call.Usage);
 
                 // Create API call data
                 var apiCallData = new ApiCallData
@@ -315,6 +315,8 @@ namespace TradosAIMonitor.Proxy
                     Model = call.Model,
                     PromptTokens = call.Usage.PromptTokens,
                     CachedTokens = call.Usage.CachedTokens,
+                    CacheWriteTokens = call.Usage.CacheWriteTokens,
+                    ServiceTier = call.Usage.ServiceTier,
                     CompletionTokens = call.Usage.CompletionTokens,
                     TotalTokens = call.Usage.TotalTokens,
                     Cost = cost,

@@ -30,18 +30,21 @@ namespace TradosAIMonitor
             public Row(PriceChange change)
             {
                 ModelId = change.ApiModelId;
-                CurrentPrice = change.Current == null ? Strings.Main_NoPrice : Format(change.Current);
+                RateName = TierText.Name(change.Tier, change.AbovePromptTokens);
+                CurrentPrice = Format(change.Current);
                 NewPrice = Format(change.New);
             }
 
+            public string RateName { get; }
             public string ModelId { get; }
             public string CurrentPrice { get; }
             public string NewPrice { get; }
 
-            private static string Format(ModelPrice price)
+            private static string Format(TokenRates? rates)
             {
-                var cached = price.CachedInputPrice.HasValue ? PriceText.Format(price.CachedInputPrice) : "-";
-                return $"{PriceText.Format(price.InputPrice)} / {cached} / {PriceText.Format(price.OutputPrice)}";
+                return rates == null
+                    ? Strings.Main_NoPrice
+                    : string.Join(" / ", new[] { rates.InputPrice, rates.CachedInputPrice, rates.CacheWritePrice, rates.OutputPrice }.Select(price => price.HasValue ? PriceText.Format(price) : "-"));
             }
         }
     }
