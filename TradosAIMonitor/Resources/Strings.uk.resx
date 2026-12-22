@@ -315,18 +315,6 @@
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>Скопійовано</value>
   </data>
-  <data name="Settings_Title" xml:space="preserve">
-    <value>Налаштування – Ціни моделей</value>
-  </data>
-  <data name="Settings_ModelPricingHeader" xml:space="preserve">
-    <value>Конфігурація ціноутворення моделей</value>
-  </data>
-  <data name="Settings_CheckUpdates" xml:space="preserve">
-    <value>Перевірити оновлення:</value>
-  </data>
-  <data name="Settings_OpenAIHeader" xml:space="preserve">
-    <value>Налаштування пояснення OpenAI</value>
-  </data>
   <data name="Settings_OpenAIDescription" xml:space="preserve">
     <value>Налаштуйте параметри OpenAI API, щоб увімкнути функцію «Пояснити» у деталях виклику.
 Коли ви натискаєте «Пояснити» для будь-якого виклику API, система використовує налаштовану модель OpenAI, щоб створити детальний аналіз, який пояснює, чому кількість токенів є такою, як вона є, як розраховуються витрати та які чинники впливають на ці показники.</value>
@@ -346,38 +334,11 @@
   <data name="Settings_PromptTemplate" xml:space="preserve">
     <value>Шаблон підказки:</value>
   </data>
-  <data name="Settings_DeleteConfirm" xml:space="preserve">
-    <value>Ви впевнені, що хочете видалити ціноутворення для «{0}»?</value>
-  </data>
-  <data name="Settings_DeleteTitle" xml:space="preserve">
-    <value>Підтвердити видалення</value>
-  </data>
-  <data name="Settings_NoSelection" xml:space="preserve">
-    <value>Будь ласка, виберіть модель для видалення.</value>
-  </data>
-  <data name="Settings_NoSelectionTitle" xml:space="preserve">
-    <value>Не вибрано</value>
-  </data>
-  <data name="Settings_NewModelId" xml:space="preserve">
-    <value>new-model-id</value>
-  </data>
-  <data name="Settings_NewModelName" xml:space="preserve">
-    <value>Нова модель</value>
-  </data>
-  <data name="Settings_CachedInputColumn" xml:space="preserve">
-    <value>Кешоване введення ($/1M токенів)</value>
-  </data>
   <data name="Common_Close" xml:space="preserve">
     <value>Закрити</value>
   </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>Скасувати</value>
-  </data>
-  <data name="Common_Yes" xml:space="preserve">
-    <value>Так</value>
-  </data>
-  <data name="Common_No" xml:space="preserve">
-    <value>Ні</value>
   </data>
   <data name="Common_Error" xml:space="preserve">
     <value>Помилка</value>
@@ -395,59 +356,8 @@
     <value>Скинути</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
-  <data name="Settings_OpenAIPricingLink" xml:space="preserve">
-    <value>Ціни API OpenAI</value>
-  </data>
-  <data name="Settings_ApiModelIdColumn" xml:space="preserve">
-    <value>Ідентифікатор моделі API</value>
-  </data>
-  <data name="Settings_DisplayNameColumn" xml:space="preserve">
-    <value>Відображуване ім’я</value>
-  </data>
-  <data name="Settings_InputColumn" xml:space="preserve">
-    <value>Вхід ($/1M токенів)</value>
-  </data>
-  <data name="Settings_OutputColumn" xml:space="preserve">
-    <value>Вихід ($/1M токенів)</value>
-  </data>
-  <data name="Settings_LastCheckedColumn" xml:space="preserve">
-    <value>Остання перевірка</value>
-  </data>
-  <data name="Settings_AddNewModel" xml:space="preserve">
-    <value>Додати нову модель</value>
-  </data>
-  <data name="Settings_DeleteSelected" xml:space="preserve">
-    <value>Видалити вибране</value>
-  </data>
-  <data name="Settings_ResetToDefaults" xml:space="preserve">
-    <value>Скинути до стандартних</value>
-  </data>
-  <data name="Settings_ResetConfirm" xml:space="preserve">
-    <value>Це видалить усі користувацькі моделі та відновить таблицю цін за замовчуванням. Продовжити?</value>
-  </data>
-  <data name="Settings_ResetConfirmTitle" xml:space="preserve">
-    <value>Скинути ціни</value>
-  </data>
-  <data name="Settings_ResetComplete" xml:space="preserve">
-    <value>Таблицю цін скинуто до стандартних значень.</value>
-  </data>
   <data name="Settings_ResetCompleteTitle" xml:space="preserve">
     <value>Скидання завершено</value>
-  </data>
-  <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>Доступні оновлені стандартні ціни (версія {0}). Оновити таблицю цін? Нові моделі буде додано, а змінені вами моделі залишаться без змін.</value>
-  </data>
-  <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
-    <value>Доступні оновлення цін</value>
-  </data>
-  <data name="Settings_ResetRowTooltip" xml:space="preserve">
-    <value>Скинути цю модель до стандартних значень</value>
-  </data>
-  <data name="Settings_ResetRow" xml:space="preserve">
-    <value>Скинути</value>
-  </data>
-  <data name="Settings_DontAskAgain" xml:space="preserve">
-    <value>Не питати знову</value>
   </data>
   <data name="Settings_ProxyBypassHeader" xml:space="preserve">
     <value>Список обходу проксі</value>
@@ -477,9 +387,6 @@ netsh winhttp reset proxy</value>
   <data name="Main_CallsWithoutPrice" xml:space="preserve">
     <value>Виклики без ціни: {0}. Їх не враховано в загальній вартості та середньому значенні. Введіть ціну в налаштуваннях для: {1}</value>
   </data>
-  <data name="Settings_ModelIdInUse" xml:space="preserve">
-    <value>Ідентифікатор моделі «{0}» уже є в таблиці.</value>
-  </data>
   <data name="Settings_FetchPrices" xml:space="preserve">
     <value>Отримати ціни</value>
   </data>
@@ -495,7 +402,7 @@ netsh winhttp reset proxy</value>
     <value>Прайс-лист не вдалося прочитати, або він містить непридатну ціну.</value>
   </data>
   <data name="Settings_PricesUpToDate" xml:space="preserve">
-    <value>Ціни в таблиці актуальні.</value>
+    <value>Прайс-лист оновлено. Ціни моделей, якими ви користуєтеся, не змінилися.</value>
   </data>
   <data name="Settings_SourceColumn" xml:space="preserve">
     <value>Джерело</value>
@@ -510,22 +417,13 @@ netsh winhttp reset proxy</value>
     <value>Зміни цін</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>Ці ціни взято з прайс-листа {0}. Вони вказані в доларах США за мільйон токенів: вхідні / кешовані вхідні / вихідні. Позначте моделі, які потрібно оновити. Уже записані витрати не змінюються.</value>
+    <value>Прайс-лист {0} містить нові ціни для цих моделей, якими ви користуєтеся. Вони вказані в доларах США за мільйон токенів: вхід / кешований вхід / вихід. Ваші власні ціни та вже записані витрати не змінюються.</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>Поточна</value>
   </data>
   <data name="Prices_NewColumn" xml:space="preserve">
     <value>Нова</value>
-  </data>
-  <data name="Prices_NoteColumn" xml:space="preserve">
-    <value>Примітка</value>
-  </data>
-  <data name="Prices_NoteNew" xml:space="preserve">
-    <value>Нова модель</value>
-  </data>
-  <data name="Prices_NoteEdited" xml:space="preserve">
-    <value>Змінено вами</value>
   </data>
   <data name="Prices_Apply" xml:space="preserve">
     <value>Оновити</value>
@@ -671,5 +569,74 @@ netsh winhttp reset proxy</value>
   </data>
   <data name="App_StartErrorTitle" xml:space="preserve">
     <value>Помилка запуску</value>
+  </data>
+  <data name="Settings_PricesPage" xml:space="preserve">
+    <value>Ціни</value>
+  </data>
+  <data name="Settings_ProxyPage" xml:space="preserve">
+    <value>Проксі</value>
+  </data>
+  <data name="Prices_SearchHint" xml:space="preserve">
+    <value>Пошук серед усіх моделей</value>
+  </data>
+  <data name="Prices_AllProviders" xml:space="preserve">
+    <value>Усі постачальники</value>
+  </data>
+  <data name="Prices_ProviderColumn" xml:space="preserve">
+    <value>Постачальник</value>
+  </data>
+  <data name="Prices_CallsColumn" xml:space="preserve">
+    <value>Виклики</value>
+  </data>
+  <data name="Prices_InputColumn" xml:space="preserve">
+    <value>Вхід</value>
+  </data>
+  <data name="Prices_CachedColumn" xml:space="preserve">
+    <value>Кешований вхід</value>
+  </data>
+  <data name="Prices_OutputColumn" xml:space="preserve">
+    <value>Вихід</value>
+  </data>
+  <data name="Prices_Used" xml:space="preserve">
+    <value>Моделі, які ви викликали або для яких ввели ціну. Скористайтеся пошуком, щоб знайти будь-яку іншу модель.</value>
+  </data>
+  <data name="Prices_NoneUsed" xml:space="preserve">
+    <value>Викликів ще не записано. Скористайтеся пошуком, щоб знайти модель.</value>
+  </data>
+  <data name="Prices_Found" xml:space="preserve">
+    <value>Знайдено моделей: {0}</value>
+  </data>
+  <data name="Prices_EnterFor" xml:space="preserve">
+    <value>Ввести ціну для {0}</value>
+  </data>
+  <data name="Prices_NoPriceYet" xml:space="preserve">
+    <value>Для цієї моделі немає ціни, тому її виклики не мають вартості.</value>
+  </data>
+  <data name="Prices_FromOwn" xml:space="preserve">
+    <value>Ви ввели цю ціну {0}.</value>
+  </data>
+  <data name="Prices_FromInstalled" xml:space="preserve">
+    <value>Цю ціну встановлено разом із програмою та перевірено {0}.</value>
+  </data>
+  <data name="Prices_FromList" xml:space="preserve">
+    <value>Цю ціну взято з прайс-листа {0}, отриманого {1}.</value>
+  </data>
+  <data name="Prices_OfficialLink" xml:space="preserve">
+    <value>Офіційні ціни</value>
+  </data>
+  <data name="Prices_UseOwn" xml:space="preserve">
+    <value>Використати власну ціну</value>
+  </data>
+  <data name="Prices_RemoveOwn" xml:space="preserve">
+    <value>Видалити власну ціну</value>
+  </data>
+  <data name="Prices_EntryHint" xml:space="preserve">
+    <value>Долари США за мільйон токенів. Залиште ціну кешованого входу порожньою, якщо кешовані токени коштують стільки ж, як вхідні. Ціна 0 означає, що модель безкоштовна.</value>
+  </data>
+  <data name="Prices_Invalid" xml:space="preserve">
+    <value>Введіть ціни входу та виходу як числа від 0 до 10000, наприклад 1.25.</value>
+  </data>
+  <data name="Prices_SaveQuestion" xml:space="preserve">
+    <value>Зберегти введену ціну для {0}?</value>
   </data>
 </root>

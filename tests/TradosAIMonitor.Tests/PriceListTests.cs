@@ -14,6 +14,18 @@ namespace TradosAIMonitor.Tests
             return $"\"{id}\": {{\"input_cost_per_token\": {input}, \"output_cost_per_token\": {output}, \"litellm_provider\": \"{provider}\", \"mode\": \"{mode}\"{more}}}";
         }
 
+        private static readonly DateTime Today = new DateTime(2027, 1, 2);
+
+        private static ModelPrice Listed(string model, double input, double? cached, double output)
+        {
+            return new ModelPrice(Provider.OpenAI.Id, model, input, cached, output, "LiteLLM", Today, false);
+        }
+
+        private static ModelPrice Own(string model, double input, double output)
+        {
+            return new ModelPrice(Provider.OpenAI.Id, model, input, null, output, null, Today, true);
+        }
+
         private static string List(params string[] entries) => "{" + string.Join(",", entries) + "}";
 
         [Fact]
@@ -21,9 +33,9 @@ namespace TradosAIMonitor.Tests
         {
             var prices = PriceList.Read(List(
                 Entry("model-a", "2.4999999999999998e-06", "1e-05", ", \"cache_read_input_token_cost\": 1.25e-06"),
-                Entry("model-b")));
+                Entry("model-b")), Today);
 
-            Assert.Equal(new[] { new ListedPrice(Provider.OpenAI.Id, "model-a", 2.5, 1.25, 10), new ListedPrice(Provider.OpenAI.Id, "model-b", 2.5, null, 10) }, prices);
+            Assert.Equal(new[] { Listed("model-a", 2.5, 1.25, 10), Listed("model-b", 2.5, null, 10) }, prices);
         }
 
         [Fact]
@@ -37,7 +49,7 @@ namespace TradosAIMonitor.Tests
                 Entry("openai/other-name"),
                 Entry("ft:gpt-4o"),
                 Entry("audio", more: ", \"input_cost_per_audio_token\": 4e-05"),
-                Entry("no-price", "null")));
+                Entry("no-price", "null")), Today);
 
             Assert.Equal("wanted", Assert.Single(prices).ApiModelId);
         }
@@ -49,7 +61,7 @@ namespace TradosAIMonitor.Tests
                 Entry("gpt-4o"),
                 Entry("gpt-4o-2024-08-06"),
                 Entry("gpt-4o-2024-05-13", "5e-06"),
-                Entry("alone-2024-05-13")));
+                Entry("alone-2024-05-13")), Today);
 
             Assert.Equal(new[] { "alone-2024-05-13", "gpt-4o", "gpt-4o-2024-05-13" }, prices.Select(price => price.ApiModelId));
         }
@@ -60,7 +72,7 @@ namespace TradosAIMonitor.Tests
         [InlineData("{}")]
         public void A_list_that_cannot_be_read_is_refused(string json)
         {
-            Assert.Throws<InvalidDataException>(() => PriceList.Read(json));
+            Assert.Throws<InvalidDataException>(() => PriceList.Read(json, Today));
         }
 
         [Theory]
@@ -70,59 +82,66 @@ namespace TradosAIMonitor.Tests
         [InlineData("1e999")]
         public void A_price_that_cannot_be_used_refuses_the_whole_list(string input)
         {
-            Assert.Throws<InvalidDataException>(() => PriceList.Read(List(Entry("good"), Entry("bad", input))));
+            Assert.Throws<InvalidDataException>(() => PriceList.Read(List(Entry("good"), Entry("bad", input)), Today));
         }
 
         [Fact]
-        public void Only_new_and_different_prices_are_offered_and_edited_ones_start_unticked()
+        public void Only_changes_to_the_models_in_use_are_shown()
         {
-            using var file = new TemporaryDatabase();
-            var database = file.Open();
-            database.UpsertPricing(new ModelPricingData { ProviderId = Provider.OpenAI.Id, ApiModelId = "gpt-4.1", ModelName = "Mine", InputPrice = 9, OutputPrice = 9, LastChecked = DateTime.Today });
+            var prices = new PriceBook(
+                new[] { Own("mine", 9, 9) },
+                new[] { Listed("same", 1, null, 2), Listed("dearer", 1, null, 2), Listed("mine", 1, null, 2), Listed("not-called", 1, null, 2), Listed("left-out", 1, null, 2) });
+            var list = new[] { Listed("same", 1, null, 2), Listed("dearer", 3, 1, 2), Listed("mine", 3, null, 2), Listed("not-called", 3, null, 2), Listed("had-none", 5, null, 6) };
+            var called = new[] { "same", "dearer-2026-01-02", "mine", "left-out", "had-none", "still-none" }.Select(model => new CalledModel(Provider.OpenAI.Id, model, 1));
 
-            var changes = PriceList.Compare(database.GetAllPricing(), new[]
-            {
-                new ListedPrice(Provider.OpenAI.Id, "gpt-4o", 2.5, 1.25, 10),
-                new ListedPrice(Provider.OpenAI.Id, "gpt-5", 1, 0.125, 10),
-                new ListedPrice(Provider.OpenAI.Id, "gpt-4.1", 2, 0.5, 8),
-                new ListedPrice(Provider.OpenAI.Id, "brand-new", 1, null, 2)
-            });
+            var changes = PriceList.Compare(prices, list, called);
 
             Assert.Equal(
-                new[] { ("gpt-5", true), ("gpt-4.1", false), ("brand-new", true) },
-                changes.Select(change => (change.Listed.ApiModelId, change.IsSelected)));
+                new (string, double?, double)[] { ("dearer-2026-01-02", 1, 3), ("had-none", null, 5) },
+                changes.Select(change => (change.ApiModelId, change.Current?.InputPrice, change.New.InputPrice)));
         }
 
         [Fact]
-        public void Saved_prices_have_their_source_and_date_and_keep_the_name()
+        public void Updating_the_list_leaves_the_users_prices_and_the_recorded_costs()
         {
             using var file = new TemporaryDatabase();
             var database = file.Open();
+            var call = new ApiCallData { ProviderId = Provider.OpenAI.Id, Model = "gpt-5", PromptTokens = 10, TotalTokens = 10, Cost = 0.5 };
+            database.LogApiCall(call);
+            database.SaveOwnPrice(Own("gpt-4o", 99, 99));
 
-            database.ApplyListedPrices(
-                new[] { new ListedPrice(Provider.OpenAI.Id, "gpt-5", 1, null, 9), new ListedPrice(Provider.OpenAI.Id, "brand-new", 1, 0.1, 2) }, "LiteLLM", new DateTime(2027, 1, 2));
+            database.UpdatePriceList(new[] { Listed("gpt-4o", 1, null, 9), Listed("gpt-5", 1, null, 9), Listed("brand-new", 1, 0.1, 2) });
+            new PricingManager(database).PriceRecordedCalls();
 
-            var changed = database.GetPricing(Provider.OpenAI.Id, "gpt-5")!;
-            Assert.Equal(("GPT-5", 1.0, null, 9.0), (changed.ModelName, changed.InputPrice, changed.CachedInputPrice, changed.OutputPrice));
-            Assert.Equal(("LiteLLM", new DateTime(2027, 1, 2), false), (changed.Source, changed.LastChecked, changed.IsUserModified));
-            Assert.Equal("brand-new", database.GetPricing(Provider.OpenAI.Id, "brand-new")!.ModelName);
-            Assert.Null(database.GetPricing(Provider.OpenAI.Id, "gpt-4o")!.Source);
+            var prices = database.GetPrices();
+            Assert.Equal(Own("gpt-4o", 99, 99), prices.Find(Provider.OpenAI.Id, "gpt-4o"));
+            Assert.Equal(Listed("gpt-5", 1, null, 9), prices.Find(Provider.OpenAI.Id, "gpt-5"));
+            Assert.Equal(Listed("brand-new", 1, 0.1, 2), prices.Find(Provider.OpenAI.Id, "brand-new"));
+            Assert.Null(prices.Find(Provider.OpenAI.Id, "gpt-4.1")!.Source);
+            Assert.Equal(0.5, database.GetCallById(call.Id)!.Cost);
         }
 
         [Fact]
-        public void An_update_of_the_installed_prices_does_not_replace_a_later_fetched_price()
+        public void New_installed_prices_do_not_replace_a_later_fetched_price()
         {
             using var file = new TemporaryDatabase();
             var database = file.Open();
-            var later = DateTime.Parse(DefaultPricing.Version).AddDays(1);
-            database.ApplyListedPrices(new[] { new ListedPrice(Provider.OpenAI.Id, "gpt-5", 7, null, 7) }, "LiteLLM", later);
-            database.ApplyListedPrices(new[] { new ListedPrice(Provider.OpenAI.Id, "gpt-4o", 7, null, 7) }, "LiteLLM", later.AddDays(-9));
+            var installed = DateTime.Parse(DefaultPricing.Version);
+            database.SaveOwnPrice(Own("gpt-4.1", 99, 99));
+            database.UpdatePriceList(new[] { Listed("gpt-5", 7, null, 7) with { Date = installed.AddDays(1) } });
+            file.Execute(@"
+                UPDATE PriceList SET InputPrice = 7, Source = 'LiteLLM', Date = '2020-01-01' WHERE ApiModelId = 'gpt-4o';
+                DELETE FROM PriceList WHERE ApiModelId = 'gpt-5.5'");
 
-            database.ApplyDefaultPricingUpdates();
+            // Nothing changes until the application brings newer prices
+            Assert.Equal(7, file.Open().GetPrices().Find(Provider.OpenAI.Id, "gpt-4o")!.InputPrice);
+            file.Execute("UPDATE AppSettings SET DefaultPricingVersion = '2020-01-01'");
+            var prices = file.Open().GetPrices();
 
-            Assert.Equal(7, database.GetPricing(Provider.OpenAI.Id, "gpt-5")!.InputPrice);
-            Assert.Equal(2.5, database.GetPricing(Provider.OpenAI.Id, "gpt-4o")!.InputPrice);
-            Assert.Null(database.GetPricing(Provider.OpenAI.Id, "gpt-4o")!.Source);
+            Assert.Equal(7, prices.Find(Provider.OpenAI.Id, "gpt-5")!.InputPrice);
+            Assert.Equal(DefaultPricing.Find(Provider.OpenAI.Id, "gpt-4o"), prices.Find(Provider.OpenAI.Id, "gpt-4o"));
+            Assert.NotNull(prices.Find(Provider.OpenAI.Id, "gpt-5.5"));
+            Assert.Equal(99, prices.Find(Provider.OpenAI.Id, "gpt-4.1")!.InputPrice);
         }
     }
 }

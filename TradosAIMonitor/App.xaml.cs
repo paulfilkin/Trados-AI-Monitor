@@ -2,45 +2,14 @@
 using System.Configuration;
 using System.Data;
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Windows;
-using System.Windows.Data;
 using Microsoft.Win32;
 using TradosAIMonitor.Resources;
 using TradosAIMonitor.Services;
 
 namespace TradosAIMonitor
 {
-    public class NullableDoubleConverter : IValueConverter
-    {
-        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value == null)
-                return string.Empty;
-
-            if (value is double d)
-                return d.ToString("F3", culture);
-
-            return string.Empty;
-        }
-
-        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            if (value is string str)
-            {
-                str = str.Trim();
-                if (string.IsNullOrEmpty(str) || str == "-")
-                    return null;
-
-                if (double.TryParse(str, NumberStyles.Any, culture, out double result))
-                    return result;
-            }
-
-            return null;
-        }
-    }
-
     /// <summary>
     /// Interaction logic for App.xaml
     /// </summary>

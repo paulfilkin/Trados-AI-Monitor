@@ -126,11 +126,9 @@ TradosAIMonitor/
 ├── App.xaml[.cs]                   # Application entry point, startup logic
 ├── MainWindow.xaml[.cs]            # Primary UI, statistics dashboard
 ├── AboutWindow.xaml[.cs]           # About dialog
-├── SettingsWindow.xaml[.cs]        # Settings and pricing configuration
-├── PriceChangesWindow.xaml[.cs]    # Fetched prices, for the user to accept
+├── SettingsWindow.xaml[.cs]        # Settings: the Prices, Explain and Proxy pages
+├── PriceChangesWindow.xaml[.cs]    # Prices that a fetched list would change, to accept or cancel
 ├── Explanationwindow.xaml[.cs]     # AI explanation display
-├── CellModifiedConverter.cs        # Marks the prices the user has edited
-├── PriceSourceConverter.cs         # Shows where a price came from
 ├── LanguageManager.cs              # Localisation management
 ├── LocalMessageBox.cs              # Message boxes in the direction of the language
 ├── Settings.settings               # Sort column and direction of the call list
@@ -150,7 +148,10 @@ TradosAIMonitor/
 │   ├── Logmanager.cs               # NLog wrapper
 │   ├── MessageText.cs              # Character sets and JSON formatting
 │   ├── Openaiexplainer.cs          # AI explanation feature
+│   ├── PriceBook.cs                # The price list and the user's own prices, and which one a model has
 │   ├── PriceList.cs                # Downloads and reads the public price list
+│   ├── PriceRows.cs                # The models that the Prices page lists
+│   ├── PriceText.cs                # Shows and reads a price
 │   ├── PricingManager.cs           # Token cost calculations
 │   ├── Provider.cs                 # The AI services whose calls are recorded
 │   ├── ProxySnapshot.cs            # Proxy state capture/restore
@@ -324,16 +325,26 @@ CREATE TABLE ApiCalls (
 CREATE INDEX idx_timestamp ON ApiCalls(Timestamp);
 CREATE INDEX idx_model ON ApiCalls(Model);
 
-CREATE TABLE ModelPricing (
-    Provider TEXT NOT NULL DEFAULT 'openai', -- Provider.Id
+-- The price list: installed and fetched prices, per million tokens
+CREATE TABLE PriceList (
+    Provider TEXT NOT NULL,             -- Provider.Id
     ApiModelId TEXT NOT NULL,
-    ModelName TEXT NOT NULL,
-    InputPrice REAL NOT NULL,           -- Per million tokens
-    CachedInputPrice REAL,              -- Per million tokens. Empty: cached tokens cost the input price
-    OutputPrice REAL NOT NULL,          -- Per million tokens
-    LastChecked TEXT NOT NULL,
-    IsUserModified INTEGER DEFAULT 0,
-    Source TEXT,                        -- The public list a fetched price came from
+    InputPrice REAL NOT NULL,
+    CachedInputPrice REAL,              -- Empty: cached tokens cost the input price
+    OutputPrice REAL NOT NULL,
+    Date TEXT NOT NULL,                 -- When the price was checked or fetched
+    Source TEXT,                        -- The public list a fetched price came from. Empty: installed
+    PRIMARY KEY (Provider, ApiModelId)
+);
+
+-- The prices the user entered
+CREATE TABLE OwnPrices (
+    Provider TEXT NOT NULL,
+    ApiModelId TEXT NOT NULL,
+    InputPrice REAL NOT NULL,
+    CachedInputPrice REAL,
+    OutputPrice REAL NOT NULL,
+    Date TEXT NOT NULL,                 -- When the user entered the price
     PRIMARY KEY (Provider, ApiModelId)
 );
 
@@ -342,29 +353,31 @@ CREATE TABLE AppSettings (
     OpenAIApiKey TEXT,
     SelectedModel TEXT,
     ExplanationPrompt TEXT,
-    DefaultPricingVersion TEXT,         -- The installed prices the user last took or refused
+    DefaultPricingVersion TEXT,         -- The version of the installed prices last added to the price list
     ProxyBypassList TEXT
 );
 ```
 
 **Database Version:** `PRAGMA user_version`. 1 means that calls stored by version 1.3.2 and earlier have had their characters corrected (`RepairMisreadCalls`). It runs once, in one transaction, when the database is opened. Missing columns are added separately, by `MigrateDatabase`.
 
-**Adding the Provider:** Earlier versions stored neither the provider of a call nor that of a price. `AddProvider` marks all of them as OpenAI's, the only provider recorded until then. SQLite cannot change a primary key, so `ModelPricing` is made again and its rows are copied. Both tables change in one transaction. An earlier version of the application can still record calls in an updated database, but it cannot save prices.
+**Moving the Old Prices:** Earlier versions stored no provider, and kept every price in one table, `ModelPricing`. `MigrateDatabase` marks the calls as OpenAI's, the only provider recorded until then. `MoveOldPrices` moves the prices the user entered to `OwnPrices` and removes the table, in one transaction. A price of zero, a row that still has the placeholder ID of a new model, and a row where only the name was changed are not kept.
 
-**Default Pricing:** `DefaultPricing.cs` holds the prices the application is installed with, and their version. When a newer version has more or different prices, Settings offers to update the table. Models new since the user's version are added, prices the user has edited are kept, and models the user has deleted stay deleted.
+**Installed Prices:** `DefaultPricing.cs` holds the prices the application is installed with, and their version, which is the date they were checked. At startup a newer version is added to `PriceList` without asking. It leaves a price alone if that was fetched after the installed ones were checked. The user's own prices and the recorded costs do not change.
 
-**Finding a Price:** A price belongs to a provider and a model, because two providers can charge differently for the same model. `GetPricing()` looks for the exact model name of that provider, then for the name without a trailing date (`gpt-5.5-2026-04-23`, then `gpt-5.5`). A model with both prices at zero counts as having no price, because a new row in Settings starts at zero.
+**Finding a Price:** A price belongs to a provider and a model, because two providers can charge differently for the same model. `PriceBook.Find()` looks for the exact model name of that provider, then for the name without a trailing date (`gpt-5.5-2026-04-23`, then `gpt-5.5`). For each name the user's own price comes before the list. A price of zero means that the model is free.
 
-**Fetching Prices:** "Fetch Prices" in Settings downloads the LiteLLM price list from GitHub (`PriceList.cs`), and only when it is clicked. The request carries nothing about the user.
+**Prices Page:** The first page of Settings lists the models the user has called or entered a price for. Those with no price come first, then the most called. A search looks through every model in the price list as well (`PriceRows.cs`). Selecting a model shows its price below the table, where the user can enter their own or remove it. A model that is not in the list gets a price by typing its ID in the search box. The provider filter is hidden until there is a second provider.
+
+**Fetching Prices:** "Fetch Prices" on that page downloads the LiteLLM price list from GitHub (`PriceList.cs`), and only when it is clicked. The request carries nothing about the user.
 - Only OpenAI models in chat mode are read, because only chat completions are recorded. Models with audio prices are left out, and so is a dated name that costs the same as the name without the date
 - If one of those prices cannot be used, nothing is changed. The list has to hold numbers from 0 to 10,000 dollars per million tokens
-- `PriceChangesWindow` shows the models that are new or have a different price. Prices the user has edited start unticked. Nothing is saved until the user clicks Update, and then all of it is saved or none
-- `ModelPricing.Source` holds "LiteLLM" for a fetched price. It is empty for an installed price and for one the user entered, which `IsUserModified` tells apart
-- An update of the installed prices leaves a price alone if it was fetched after they were checked
+- `PriceChangesWindow` shows the models the user has called whose price would change. The user accepts or cancels all of it. With no such change, the list is updated without asking
+- A model that the fetched list leaves out keeps the price it has
+- The user's own prices never change
 
 The calculation uses the standard rate for short inputs. Higher rates for long inputs, charges for writing to the cache, and service tiers are not covered.
 
-**Calls Without a Price:** The cost is null in the application and `PriceMissing` is 1 in the database, where `Cost` holds 0. The list, the details and the Excel export show "No price", and the total and the average leave the call out. `PricingManager.PriceRecordedCalls()` gives these calls a cost once their model has a price. It runs at startup and when Settings closes. A call that already has a cost is never changed.
+**Calls Without a Price:** The cost is null in the application and `PriceMissing` is 1 in the database, where `Cost` holds 0. The list, the details and the Excel export show "No price", and the total and the average leave the call out. `PricingManager.PriceRecordedCalls()` gives these calls a cost once their model has a price. It runs at startup and as soon as a price is saved, removed or fetched. A call that already has a cost is never changed.
 
 **Key Operations:**
 - `LogApiCall()` - Inserts API call record with full JSON
@@ -372,7 +385,10 @@ The calculation uses the standard rate for short inputs. Higher rates for long i
 - `GetAllCalls()` - Every call, for the export
 - `GetStatistics()` - Totals over every call
 - `UpdateReference()` - Saves the references the user types
-- `UpsertPricing()` - Saves a price from Settings
+- `GetPrices()` - The price list and the user's own prices, as a `PriceBook`
+- `SaveOwnPrice()`, `DeleteOwnPrice()` - The user's own price of a model
+- `UpdatePriceList()` - Saves a fetched price list, all or none
+- `GetCalledModels()` - The models called, with the number of calls
 - `ClearAllData()` - Reset: deletes every call and keeps the prices and settings
 
 ### 4. ProxySnapshot.cs - State Management
@@ -853,7 +869,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 - `OpenAIApiKey` - User's OpenAI API key for Explain feature
 - `SelectedModel` - Model to use for explanations (e.g., "gpt-4o-mini")
 - `ExplanationPrompt` - Customisable prompt template
-- `DefaultPricingVersion` - The installed prices the user last took or refused
+- `DefaultPricingVersion` - The version of the installed prices last added to the price list
 - `ProxyBypassList` - Hosts that do not go through the proxy
 
 ### User Preferences

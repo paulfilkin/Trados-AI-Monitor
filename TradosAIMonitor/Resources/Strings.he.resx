@@ -315,18 +315,6 @@
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>הועתק</value>
   </data>
-  <data name="Settings_Title" xml:space="preserve">
-    <value>הגדרות - תמחור מודלים</value>
-  </data>
-  <data name="Settings_ModelPricingHeader" xml:space="preserve">
-    <value>תצורת תמחור מודלים</value>
-  </data>
-  <data name="Settings_CheckUpdates" xml:space="preserve">
-    <value>בדוק עדכונים:</value>
-  </data>
-  <data name="Settings_OpenAIHeader" xml:space="preserve">
-    <value>הגדרות הסבר של OpenAI</value>
-  </data>
   <data name="Settings_OpenAIDescription" xml:space="preserve">
     <value>הגדר את הגדרות OpenAI API כדי לאפשר את הפונקציה "הסבר" בפרטי הקריאה.
 בעת לחיצה על "הסבר" בכל קריאת API, המערכת משתמשת במודל שהוגדר כדי ליצור ניתוח מפורט המסביר מדוע מספר הטוקנים הוא כפי שהוא, כיצד מחושבות העלויות, ומהם הגורמים המשפיעים על המספרים.</value>
@@ -346,38 +334,11 @@
   <data name="Settings_PromptTemplate" xml:space="preserve">
     <value>תבנית פרומפט:</value>
   </data>
-  <data name="Settings_DeleteConfirm" xml:space="preserve">
-    <value>האם אתה בטוח שברצונך למחוק את התמחור עבור '{0}'?</value>
-  </data>
-  <data name="Settings_DeleteTitle" xml:space="preserve">
-    <value>אשר מחיקה</value>
-  </data>
-  <data name="Settings_NoSelection" xml:space="preserve">
-    <value>בחר מודל למחיקה.</value>
-  </data>
-  <data name="Settings_NoSelectionTitle" xml:space="preserve">
-    <value>לא נבחר</value>
-  </data>
-  <data name="Settings_NewModelId" xml:space="preserve">
-    <value>new-model-id</value>
-  </data>
-  <data name="Settings_NewModelName" xml:space="preserve">
-    <value>מודל חדש</value>
-  </data>
-  <data name="Settings_CachedInputColumn" xml:space="preserve">
-    <value>קלט במטמון ($/1M טוקנים)</value>
-  </data>
   <data name="Common_Close" xml:space="preserve">
     <value>סגור</value>
   </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>ביטול</value>
-  </data>
-  <data name="Common_Yes" xml:space="preserve">
-    <value>כן</value>
-  </data>
-  <data name="Common_No" xml:space="preserve">
-    <value>לא</value>
   </data>
   <data name="Common_Error" xml:space="preserve">
     <value>שגיאה</value>
@@ -395,59 +356,8 @@
     <value>איפוס</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
-  <data name="Settings_OpenAIPricingLink" xml:space="preserve">
-    <value>תמחור OpenAI API</value>
-  </data>
-  <data name="Settings_ApiModelIdColumn" xml:space="preserve">
-    <value>מזהה מודל API</value>
-  </data>
-  <data name="Settings_DisplayNameColumn" xml:space="preserve">
-    <value>שם תצוגה</value>
-  </data>
-  <data name="Settings_InputColumn" xml:space="preserve">
-    <value>קלט ($/1M טוקנים)</value>
-  </data>
-  <data name="Settings_OutputColumn" xml:space="preserve">
-    <value>פלט ($/1M טוקנים)</value>
-  </data>
-  <data name="Settings_LastCheckedColumn" xml:space="preserve">
-    <value>בדיקה אחרונה</value>
-  </data>
-  <data name="Settings_AddNewModel" xml:space="preserve">
-    <value>הוסף מודל חדש</value>
-  </data>
-  <data name="Settings_DeleteSelected" xml:space="preserve">
-    <value>מחק נבחר</value>
-  </data>
-  <data name="Settings_ResetToDefaults" xml:space="preserve">
-    <value>איפוס לברירת מחדל</value>
-  </data>
-  <data name="Settings_ResetConfirm" xml:space="preserve">
-    <value>פעולה זו תמחק את כל הדגמים המותאמים אישית ותשחזר את טבלת התמחור לברירת המחדל. האם להמשיך?</value>
-  </data>
-  <data name="Settings_ResetConfirmTitle" xml:space="preserve">
-    <value>איפוס תמחור</value>
-  </data>
-  <data name="Settings_ResetComplete" xml:space="preserve">
-    <value>טבלת התמחור אופסה לברירת המחדל.</value>
-  </data>
   <data name="Settings_ResetCompleteTitle" xml:space="preserve">
     <value>האיפוס הושלם</value>
-  </data>
-  <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>תמחור ברירת מחדל מעודכן זמין (גרסה {0}). האם לעדכן את טבלת התמחור? מודלים חדשים יתווספו, ומודלים ששינית לא ישתנו.</value>
-  </data>
-  <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
-    <value>עדכוני תמחור זמינים</value>
-  </data>
-  <data name="Settings_ResetRowTooltip" xml:space="preserve">
-    <value>אפס דגם זה לערכי ברירת מחדל</value>
-  </data>
-  <data name="Settings_ResetRow" xml:space="preserve">
-    <value>איפוס</value>
-  </data>
-  <data name="Settings_DontAskAgain" xml:space="preserve">
-    <value>אל תשאל שוב</value>
   </data>
   <data name="Settings_ProxyBypassHeader" xml:space="preserve">
     <value>רשימת עקיפת פרוקסי</value>
@@ -477,9 +387,6 @@ netsh winhttp reset proxy</value>
   <data name="Main_CallsWithoutPrice" xml:space="preserve">
     <value>קריאות ללא מחיר: {0}. הן אינן נכללות בסך כל העלות או בממוצע. הזן מחיר בהגדרות עבור: {1}</value>
   </data>
-  <data name="Settings_ModelIdInUse" xml:space="preserve">
-    <value>מזהה המודל '{0}' כבר קיים בטבלה.</value>
-  </data>
   <data name="Settings_FetchPrices" xml:space="preserve">
     <value>אחזר מחירים</value>
   </data>
@@ -495,7 +402,7 @@ netsh winhttp reset proxy</value>
     <value>לא ניתן לקרוא את המחירון, או שיש בו מחיר שלא ניתן להשתמש בו.</value>
   </data>
   <data name="Settings_PricesUpToDate" xml:space="preserve">
-    <value>המחירים בטבלה מעודכנים.</value>
+    <value>המחירון עודכן. מחירי המודלים שבשימושך לא השתנו.</value>
   </data>
   <data name="Settings_SourceColumn" xml:space="preserve">
     <value>מקור</value>
@@ -510,22 +417,13 @@ netsh winhttp reset proxy</value>
     <value>שינויי מחירים</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>מחירים אלה הם ממחירון {0}. הם בדולרים אמריקאיים למיליון אסימונים: קלט / קלט שמור במטמון / פלט. סמן את המודלים לעדכון. עלויות שכבר נרשמו אינן משתנות.</value>
+    <value>במחירון {0} יש מחירים חדשים למודלים אלה שבשימושך. הם בדולרים אמריקאיים למיליון טוקנים: קלט / קלט במטמון / פלט. המחירים שלך ועלויות שכבר נרשמו אינם משתנים.</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>נוכחי</value>
   </data>
   <data name="Prices_NewColumn" xml:space="preserve">
     <value>חדש</value>
-  </data>
-  <data name="Prices_NoteColumn" xml:space="preserve">
-    <value>הערה</value>
-  </data>
-  <data name="Prices_NoteNew" xml:space="preserve">
-    <value>מודל חדש</value>
-  </data>
-  <data name="Prices_NoteEdited" xml:space="preserve">
-    <value>נערך על ידך</value>
   </data>
   <data name="Prices_Apply" xml:space="preserve">
     <value>עדכן</value>
@@ -671,5 +569,74 @@ netsh winhttp reset proxy</value>
   </data>
   <data name="App_StartErrorTitle" xml:space="preserve">
     <value>שגיאת הפעלה</value>
+  </data>
+  <data name="Settings_PricesPage" xml:space="preserve">
+    <value>מחירים</value>
+  </data>
+  <data name="Settings_ProxyPage" xml:space="preserve">
+    <value>Proxy</value>
+  </data>
+  <data name="Prices_SearchHint" xml:space="preserve">
+    <value>חיפוש בכל המודלים</value>
+  </data>
+  <data name="Prices_AllProviders" xml:space="preserve">
+    <value>כל הספקים</value>
+  </data>
+  <data name="Prices_ProviderColumn" xml:space="preserve">
+    <value>ספק</value>
+  </data>
+  <data name="Prices_CallsColumn" xml:space="preserve">
+    <value>קריאות</value>
+  </data>
+  <data name="Prices_InputColumn" xml:space="preserve">
+    <value>קלט</value>
+  </data>
+  <data name="Prices_CachedColumn" xml:space="preserve">
+    <value>קלט במטמון</value>
+  </data>
+  <data name="Prices_OutputColumn" xml:space="preserve">
+    <value>פלט</value>
+  </data>
+  <data name="Prices_Used" xml:space="preserve">
+    <value>המודלים שקראת להם או שהזנת להם מחיר. אפשר למצוא כל מודל אחר באמצעות החיפוש.</value>
+  </data>
+  <data name="Prices_NoneUsed" xml:space="preserve">
+    <value>עדיין לא נרשמו קריאות. אפשר למצוא מודל באמצעות החיפוש.</value>
+  </data>
+  <data name="Prices_Found" xml:space="preserve">
+    <value>מודלים שנמצאו: {0}</value>
+  </data>
+  <data name="Prices_EnterFor" xml:space="preserve">
+    <value>הזנת מחיר עבור {0}</value>
+  </data>
+  <data name="Prices_NoPriceYet" xml:space="preserve">
+    <value>אין מחיר למודל זה, ולכן לקריאות שלו אין עלות.</value>
+  </data>
+  <data name="Prices_FromOwn" xml:space="preserve">
+    <value>הזנת מחיר זה בתאריך {0}.</value>
+  </data>
+  <data name="Prices_FromInstalled" xml:space="preserve">
+    <value>מחיר זה הותקן עם היישום ונבדק בתאריך {0}.</value>
+  </data>
+  <data name="Prices_FromList" xml:space="preserve">
+    <value>מחיר זה הוא ממחירון {0}, שאוחזר בתאריך {1}.</value>
+  </data>
+  <data name="Prices_OfficialLink" xml:space="preserve">
+    <value>מחירים רשמיים</value>
+  </data>
+  <data name="Prices_UseOwn" xml:space="preserve">
+    <value>שימוש במחיר שלי</value>
+  </data>
+  <data name="Prices_RemoveOwn" xml:space="preserve">
+    <value>הסרת המחיר שלי</value>
+  </data>
+  <data name="Prices_EntryHint" xml:space="preserve">
+    <value>דולרים אמריקאיים למיליון טוקנים. יש להשאיר את מחיר הקלט במטמון ריק אם טוקנים במטמון עולים כמו קלט. מחיר 0 פירושו שהמודל חינמי.</value>
+  </data>
+  <data name="Prices_Invalid" xml:space="preserve">
+    <value>יש להזין את מחירי הקלט והפלט כמספרים מ-0 עד 10000, למשל 1.25.</value>
+  </data>
+  <data name="Prices_SaveQuestion" xml:space="preserve">
+    <value>לשמור את המחיר שהקלדת עבור {0}?</value>
   </data>
 </root>

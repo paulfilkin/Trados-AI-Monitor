@@ -313,18 +313,6 @@
   <data name="Explanation_CopiedTitle" xml:space="preserve">
     <value>تم النسخ</value>
   </data>
-  <data name="Settings_Title" xml:space="preserve">
-    <value>الإعدادات - تسعير النماذج</value>
-  </data>
-  <data name="Settings_ModelPricingHeader" xml:space="preserve">
-    <value>تكوين تسعير النماذج</value>
-  </data>
-  <data name="Settings_CheckUpdates" xml:space="preserve">
-    <value>التحقق من وجود تحديثات:</value>
-  </data>
-  <data name="Settings_OpenAIHeader" xml:space="preserve">
-    <value>إعدادات شرح OpenAI</value>
-  </data>
   <data name="Settings_OpenAIDescription" xml:space="preserve">
     <value>قم بإعداد إعدادات OpenAI API لتمكين ميزة "الشرح" في تفاصيل الاستدعاء.
 عند النقر على "شرح" في أي استدعاء API، يستخدم النظام النموذج الذي قمت بتكوينه لتوليد تحليل مفصّل يوضح سبب عدد الرموز (Tokens)، وكيفية حساب التكاليف، والعوامل التي تؤثر في الأرقام.</value>
@@ -344,38 +332,11 @@
   <data name="Settings_PromptTemplate" xml:space="preserve">
     <value>قالب المطالبة:</value>
   </data>
-  <data name="Settings_DeleteConfirm" xml:space="preserve">
-    <value>هل أنت متأكد أنك تريد حذف التسعير لـ '{0}'؟</value>
-  </data>
-  <data name="Settings_DeleteTitle" xml:space="preserve">
-    <value>تأكيد الحذف</value>
-  </data>
-  <data name="Settings_NoSelection" xml:space="preserve">
-    <value>يرجى تحديد نموذج للحذف.</value>
-  </data>
-  <data name="Settings_NoSelectionTitle" xml:space="preserve">
-    <value>لم يتم الاختيار</value>
-  </data>
-  <data name="Settings_NewModelId" xml:space="preserve">
-    <value>new-model-id</value>
-  </data>
-  <data name="Settings_NewModelName" xml:space="preserve">
-    <value>نموذج جديد</value>
-  </data>
-  <data name="Settings_CachedInputColumn" xml:space="preserve">
-    <value>المدخلات المخبأة (دولار أمريكي لكل مليون رمز)</value>
-  </data>
   <data name="Common_Close" xml:space="preserve">
     <value>إغلاق</value>
   </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>إلغاء</value>
-  </data>
-  <data name="Common_Yes" xml:space="preserve">
-    <value>نعم</value>
-  </data>
-  <data name="Common_No" xml:space="preserve">
-    <value>لا</value>
   </data>
   <data name="Common_Error" xml:space="preserve">
     <value>خطأ</value>
@@ -393,59 +354,8 @@
     <value>إعادة تعيين</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
-  <data name="Settings_OpenAIPricingLink" xml:space="preserve">
-    <value>تسعير OpenAI API</value>
-  </data>
-  <data name="Settings_ApiModelIdColumn" xml:space="preserve">
-    <value>معرّف نموذج API</value>
-  </data>
-  <data name="Settings_InputColumn" xml:space="preserve">
-    <value>الإدخال ($/لكل مليون رمز)</value>
-  </data>
-  <data name="Settings_DisplayNameColumn" xml:space="preserve">
-    <value>اسم العرض</value>
-  </data>
-  <data name="Settings_OutputColumn" xml:space="preserve">
-    <value>الإخراج ($/لكل مليون رمز)</value>
-  </data>
-  <data name="Settings_LastCheckedColumn" xml:space="preserve">
-    <value>آخر فحص</value>
-  </data>
-  <data name="Settings_AddNewModel" xml:space="preserve">
-    <value>إضافة نموذج جديد</value>
-  </data>
-  <data name="Settings_DeleteSelected" xml:space="preserve">
-    <value>حذف المحدد</value>
-  </data>
-  <data name="Settings_ResetToDefaults" xml:space="preserve">
-    <value>إعادة التعيين إلى الافتراضي</value>
-  </data>
-  <data name="Settings_ResetConfirm" xml:space="preserve">
-    <value>سيؤدي هذا إلى حذف جميع النماذج المخصصة واستعادة جدول الأسعار الافتراضي. هل أنت متأكد؟</value>
-  </data>
-  <data name="Settings_ResetConfirmTitle" xml:space="preserve">
-    <value>إعادة تعيين الأسعار</value>
-  </data>
-  <data name="Settings_ResetComplete" xml:space="preserve">
-    <value>تمت إعادة تعيين جدول الأسعار إلى الإعدادات الافتراضية.</value>
-  </data>
   <data name="Settings_ResetCompleteTitle" xml:space="preserve">
     <value>اكتملت إعادة التعيين</value>
-  </data>
-  <data name="Settings_UpdatesAvailable" xml:space="preserve">
-    <value>تتوفر أسعار افتراضية محدثة (الإصدار {0}). هل تريد تحديث جدول الأسعار؟ ستتم إضافة النماذج الجديدة، ولن تتغير النماذج التي عدّلتها.</value>
-  </data>
-  <data name="Settings_UpdatesAvailableTitle" xml:space="preserve">
-    <value>تحديثات الأسعار متاحة</value>
-  </data>
-  <data name="Settings_ResetRowTooltip" xml:space="preserve">
-    <value>إعادة تعيين هذا النموذج إلى القيم الافتراضية</value>
-  </data>
-  <data name="Settings_ResetRow" xml:space="preserve">
-    <value>إعادة تعيين</value>
-  </data>
-  <data name="Settings_DontAskAgain" xml:space="preserve">
-    <value>لا تسألني مرة أخرى</value>
   </data>
   <data name="Settings_ProxyBypassHeader" xml:space="preserve">
     <value>قائمة تجاوز الوكيل</value>
@@ -475,9 +385,6 @@ netsh winhttp reset proxy</value>
   <data name="Main_CallsWithoutPrice" xml:space="preserve">
     <value>الطلبات التي ليس لها سعر: {0}. وهي غير مدرجة في إجمالي التكلفة أو المتوسط. أدخل سعرًا في الإعدادات للنماذج التالية: {1}</value>
   </data>
-  <data name="Settings_ModelIdInUse" xml:space="preserve">
-    <value>معرّف النموذج '{0}' موجود بالفعل في الجدول.</value>
-  </data>
   <data name="Settings_FetchPrices" xml:space="preserve">
     <value>جلب الأسعار</value>
   </data>
@@ -493,7 +400,7 @@ netsh winhttp reset proxy</value>
     <value>تعذرت قراءة قائمة الأسعار، أو أنها تحتوي على سعر لا يمكن استخدامه.</value>
   </data>
   <data name="Settings_PricesUpToDate" xml:space="preserve">
-    <value>الأسعار في الجدول محدثة.</value>
+    <value>حُدِّثت قائمة الأسعار. لم تتغير أسعار النماذج التي تستخدمها.</value>
   </data>
   <data name="Settings_SourceColumn" xml:space="preserve">
     <value>المصدر</value>
@@ -508,22 +415,13 @@ netsh winhttp reset proxy</value>
     <value>تغييرات الأسعار</value>
   </data>
   <data name="Prices_Intro" xml:space="preserve">
-    <value>هذه الأسعار من قائمة أسعار {0}، وهي بالدولار الأمريكي لكل مليون رمز: الإدخال / الإدخال المخزن مؤقتًا / الإخراج. حدد النماذج المطلوب تحديثها. لا تتغير التكاليف المسجلة بالفعل.</value>
+    <value>تحتوي قائمة أسعار {0} على أسعار جديدة لهذه النماذج التي تستخدمها. الأسعار بالدولار الأمريكي لكل مليون رمز: الإدخال / الإدخال المخزّن مؤقتًا / الإخراج. لا تتغير أسعارك الخاصة ولا التكاليف المسجّلة بالفعل.</value>
   </data>
   <data name="Prices_CurrentColumn" xml:space="preserve">
     <value>الحالي</value>
   </data>
   <data name="Prices_NewColumn" xml:space="preserve">
     <value>الجديد</value>
-  </data>
-  <data name="Prices_NoteColumn" xml:space="preserve">
-    <value>ملاحظة</value>
-  </data>
-  <data name="Prices_NoteNew" xml:space="preserve">
-    <value>نموذج جديد</value>
-  </data>
-  <data name="Prices_NoteEdited" xml:space="preserve">
-    <value>عدّلته أنت</value>
   </data>
   <data name="Prices_Apply" xml:space="preserve">
     <value>تحديث</value>
@@ -669,5 +567,74 @@ netsh winhttp reset proxy</value>
   </data>
   <data name="App_StartErrorTitle" xml:space="preserve">
     <value>خطأ في بدء التشغيل</value>
+  </data>
+  <data name="Settings_PricesPage" xml:space="preserve">
+    <value>الأسعار</value>
+  </data>
+  <data name="Settings_ProxyPage" xml:space="preserve">
+    <value>الوكيل</value>
+  </data>
+  <data name="Prices_SearchHint" xml:space="preserve">
+    <value>البحث في جميع النماذج</value>
+  </data>
+  <data name="Prices_AllProviders" xml:space="preserve">
+    <value>جميع المزوّدين</value>
+  </data>
+  <data name="Prices_ProviderColumn" xml:space="preserve">
+    <value>المزوّد</value>
+  </data>
+  <data name="Prices_CallsColumn" xml:space="preserve">
+    <value>الاستدعاءات</value>
+  </data>
+  <data name="Prices_InputColumn" xml:space="preserve">
+    <value>الإدخال</value>
+  </data>
+  <data name="Prices_CachedColumn" xml:space="preserve">
+    <value>الإدخال المخزّن مؤقتًا</value>
+  </data>
+  <data name="Prices_OutputColumn" xml:space="preserve">
+    <value>الإخراج</value>
+  </data>
+  <data name="Prices_Used" xml:space="preserve">
+    <value>النماذج التي استدعيتها أو أدخلت سعرًا لها. استخدم البحث للعثور على أي نموذج آخر.</value>
+  </data>
+  <data name="Prices_NoneUsed" xml:space="preserve">
+    <value>لم تُسجَّل أي استدعاءات بعد. استخدم البحث للعثور على نموذج.</value>
+  </data>
+  <data name="Prices_Found" xml:space="preserve">
+    <value>النماذج التي عُثر عليها: {0}</value>
+  </data>
+  <data name="Prices_EnterFor" xml:space="preserve">
+    <value>إدخال سعر لـ {0}</value>
+  </data>
+  <data name="Prices_NoPriceYet" xml:space="preserve">
+    <value>لا يوجد سعر لهذا النموذج، لذلك ليس لاستدعاءاته تكلفة.</value>
+  </data>
+  <data name="Prices_FromOwn" xml:space="preserve">
+    <value>أدخلت هذا السعر بتاريخ {0}.</value>
+  </data>
+  <data name="Prices_FromInstalled" xml:space="preserve">
+    <value>ثُبِّت هذا السعر مع التطبيق وجرى التحقق منه بتاريخ {0}.</value>
+  </data>
+  <data name="Prices_FromList" xml:space="preserve">
+    <value>هذا السعر من قائمة أسعار {0}، وجُلب بتاريخ {1}.</value>
+  </data>
+  <data name="Prices_OfficialLink" xml:space="preserve">
+    <value>الأسعار الرسمية</value>
+  </data>
+  <data name="Prices_UseOwn" xml:space="preserve">
+    <value>استخدام سعري الخاص</value>
+  </data>
+  <data name="Prices_RemoveOwn" xml:space="preserve">
+    <value>إزالة سعري</value>
+  </data>
+  <data name="Prices_EntryHint" xml:space="preserve">
+    <value>بالدولار الأمريكي لكل مليون رمز. اترك سعر الإدخال المخزّن مؤقتًا فارغًا إذا كانت تكلفة الرموز المخزّنة مؤقتًا مساوية لتكلفة الإدخال. السعر 0 يعني أن النموذج مجاني.</value>
+  </data>
+  <data name="Prices_Invalid" xml:space="preserve">
+    <value>أدخل سعري الإدخال والإخراج كأرقام من 0 إلى 10000، مثل 1.25.</value>
+  </data>
+  <data name="Prices_SaveQuestion" xml:space="preserve">
+    <value>هل تريد حفظ السعر الذي كتبته لـ {0}؟</value>
   </data>
 </root>

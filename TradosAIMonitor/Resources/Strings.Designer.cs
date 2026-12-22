@@ -227,24 +227,6 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No.
-        /// </summary>
-        public static string Common_No {
-            get {
-                return ResourceManager.GetString("Common_No", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Yes.
-        /// </summary>
-        public static string Common_Yes {
-            get {
-                return ResourceManager.GetString("Common_Yes", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Close.
         /// </summary>
         public static string Explanation_Close {
@@ -756,110 +738,11 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Add New Model.
-        /// </summary>
-        public static string Settings_AddNewModel {
-            get {
-                return ResourceManager.GetString("Settings_AddNewModel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to OpenAI API Key:.
         /// </summary>
         public static string Settings_ApiKey {
             get {
                 return ResourceManager.GetString("Settings_ApiKey", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to API Model ID.
-        /// </summary>
-        public static string Settings_ApiModelIdColumn {
-            get {
-                return ResourceManager.GetString("Settings_ApiModelIdColumn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Cached Input ($/1M tokens).
-        /// </summary>
-        public static string Settings_CachedInputColumn {
-            get {
-                return ResourceManager.GetString("Settings_CachedInputColumn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Check for updates:.
-        /// </summary>
-        public static string Settings_CheckUpdates {
-            get {
-                return ResourceManager.GetString("Settings_CheckUpdates", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Are you sure you want to delete the pricing for &apos;{0}&apos;?.
-        /// </summary>
-        public static string Settings_DeleteConfirm {
-            get {
-                return ResourceManager.GetString("Settings_DeleteConfirm", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Delete Selected.
-        /// </summary>
-        public static string Settings_DeleteSelected {
-            get {
-                return ResourceManager.GetString("Settings_DeleteSelected", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Confirm Deletion.
-        /// </summary>
-        public static string Settings_DeleteTitle {
-            get {
-                return ResourceManager.GetString("Settings_DeleteTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Display Name.
-        /// </summary>
-        public static string Settings_DisplayNameColumn {
-            get {
-                return ResourceManager.GetString("Settings_DisplayNameColumn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Don&apos;t ask me again.
-        /// </summary>
-        public static string Settings_DontAskAgain {
-            get {
-                return ResourceManager.GetString("Settings_DontAskAgain", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Input ($/1M tokens).
-        /// </summary>
-        public static string Settings_InputColumn {
-            get {
-                return ResourceManager.GetString("Settings_InputColumn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Last Checked.
-        /// </summary>
-        public static string Settings_LastCheckedColumn {
-            get {
-                return ResourceManager.GetString("Settings_LastCheckedColumn", resourceCulture);
             }
         }
         
@@ -873,84 +756,12 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Model Pricing Configuration.
-        /// </summary>
-        public static string Settings_ModelPricingHeader {
-            get {
-                return ResourceManager.GetString("Settings_ModelPricingHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to new-model-id.
-        /// </summary>
-        public static string Settings_NewModelId {
-            get {
-                return ResourceManager.GetString("Settings_NewModelId", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to New Model.
-        /// </summary>
-        public static string Settings_NewModelName {
-            get {
-                return ResourceManager.GetString("Settings_NewModelName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Please select a model to delete..
-        /// </summary>
-        public static string Settings_NoSelection {
-            get {
-                return ResourceManager.GetString("Settings_NoSelection", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to No Selection.
-        /// </summary>
-        public static string Settings_NoSelectionTitle {
-            get {
-                return ResourceManager.GetString("Settings_NoSelectionTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Configure OpenAI API settings to enable the &apos;Explain&apos; feature in Call Details. 
         ///When you click &apos;Explain&apos; on any API call, the system uses your configured OpenAI model to generate a detailed breakdown of why token counts are what they are, how costs are calculated, and factors affecting the numbers..
         /// </summary>
         public static string Settings_OpenAIDescription {
             get {
                 return ResourceManager.GetString("Settings_OpenAIDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to OpenAI Explanation Settings.
-        /// </summary>
-        public static string Settings_OpenAIHeader {
-            get {
-                return ResourceManager.GetString("Settings_OpenAIHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to OpenAI API Pricing.
-        /// </summary>
-        public static string Settings_OpenAIPricingLink {
-            get {
-                return ResourceManager.GetString("Settings_OpenAIPricingLink", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Output ($/1M tokens).
-        /// </summary>
-        public static string Settings_OutputColumn {
-            get {
-                return ResourceManager.GetString("Settings_OutputColumn", resourceCulture);
             }
         }
         
@@ -1000,92 +811,11 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Pricing table has been reset to defaults..
-        /// </summary>
-        public static string Settings_ResetComplete {
-            get {
-                return ResourceManager.GetString("Settings_ResetComplete", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Reset Complete.
         /// </summary>
         public static string Settings_ResetCompleteTitle {
             get {
                 return ResourceManager.GetString("Settings_ResetCompleteTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This will delete all custom models and restore the default pricing table. Are you sure?.
-        /// </summary>
-        public static string Settings_ResetConfirm {
-            get {
-                return ResourceManager.GetString("Settings_ResetConfirm", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Reset Pricing.
-        /// </summary>
-        public static string Settings_ResetConfirmTitle {
-            get {
-                return ResourceManager.GetString("Settings_ResetConfirmTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Reset.
-        /// </summary>
-        public static string Settings_ResetRow {
-            get {
-                return ResourceManager.GetString("Settings_ResetRow", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Reset this model to default values.
-        /// </summary>
-        public static string Settings_ResetRowTooltip {
-            get {
-                return ResourceManager.GetString("Settings_ResetRowTooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Reset to Defaults.
-        /// </summary>
-        public static string Settings_ResetToDefaults {
-            get {
-                return ResourceManager.GetString("Settings_ResetToDefaults", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Settings - Model Pricing.
-        /// </summary>
-        public static string Settings_Title {
-            get {
-                return ResourceManager.GetString("Settings_Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Updated default pricing is available (version {0}). Would you like to update your pricing table? This will only update models you haven&apos;t modified..
-        /// </summary>
-        public static string Settings_UpdatesAvailable {
-            get {
-                return ResourceManager.GetString("Settings_UpdatesAvailable", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Pricing Updates Available.
-        /// </summary>
-        public static string Settings_UpdatesAvailableTitle {
-            get {
-                return ResourceManager.GetString("Settings_UpdatesAvailableTitle", resourceCulture);
             }
         }
         
@@ -1104,15 +834,6 @@ namespace TradosAIMonitor.Resources {
         public static string Main_CallsWithoutPrice {
             get {
                 return ResourceManager.GetString("Main_CallsWithoutPrice", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The model ID '{0}' is already in the table..
-        /// </summary>
-        public static string Settings_ModelIdInUse {
-            get {
-                return ResourceManager.GetString("Settings_ModelIdInUse", resourceCulture);
             }
         }
         
@@ -1155,7 +876,7 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The prices in the table are up to date..
+        ///   Looks up a localized string similar to The price list has been updated. The prices of the models you use are the same..
         /// </summary>
         public static string Settings_PricesUpToDate {
             get {
@@ -1200,7 +921,7 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to These prices are from the {0} price list. They are in US dollars per million tokens: input / cached input / output. Tick the models to update. Costs already recorded do not change..
+        ///   Looks up a localized string similar to The {0} price list has new prices for these models that you use. They are in US dollars per million tokens: input / cached input / output. Your own prices and the costs already recorded do not change..
         /// </summary>
         public static string Prices_Intro {
             get {
@@ -1223,33 +944,6 @@ namespace TradosAIMonitor.Resources {
         public static string Prices_NewColumn {
             get {
                 return ResourceManager.GetString("Prices_NewColumn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Note.
-        /// </summary>
-        public static string Prices_NoteColumn {
-            get {
-                return ResourceManager.GetString("Prices_NoteColumn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to New model.
-        /// </summary>
-        public static string Prices_NoteNew {
-            get {
-                return ResourceManager.GetString("Prices_NoteNew", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Edited by you.
-        /// </summary>
-        public static string Prices_NoteEdited {
-            get {
-                return ResourceManager.GetString("Prices_NoteEdited", resourceCulture);
             }
         }
         
@@ -1629,6 +1323,213 @@ namespace TradosAIMonitor.Resources {
         public static string App_StartErrorTitle {
             get {
                 return ResourceManager.GetString("App_StartErrorTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prices.
+        /// </summary>
+        public static string Settings_PricesPage {
+            get {
+                return ResourceManager.GetString("Settings_PricesPage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Proxy.
+        /// </summary>
+        public static string Settings_ProxyPage {
+            get {
+                return ResourceManager.GetString("Settings_ProxyPage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search all models.
+        /// </summary>
+        public static string Prices_SearchHint {
+            get {
+                return ResourceManager.GetString("Prices_SearchHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All providers.
+        /// </summary>
+        public static string Prices_AllProviders {
+            get {
+                return ResourceManager.GetString("Prices_AllProviders", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Provider.
+        /// </summary>
+        public static string Prices_ProviderColumn {
+            get {
+                return ResourceManager.GetString("Prices_ProviderColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calls.
+        /// </summary>
+        public static string Prices_CallsColumn {
+            get {
+                return ResourceManager.GetString("Prices_CallsColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Input.
+        /// </summary>
+        public static string Prices_InputColumn {
+            get {
+                return ResourceManager.GetString("Prices_InputColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cached Input.
+        /// </summary>
+        public static string Prices_CachedColumn {
+            get {
+                return ResourceManager.GetString("Prices_CachedColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Output.
+        /// </summary>
+        public static string Prices_OutputColumn {
+            get {
+                return ResourceManager.GetString("Prices_OutputColumn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The models you have called or entered a price for. Search to find any other model..
+        /// </summary>
+        public static string Prices_Used {
+            get {
+                return ResourceManager.GetString("Prices_Used", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No calls have been recorded yet. Search to find a model..
+        /// </summary>
+        public static string Prices_NoneUsed {
+            get {
+                return ResourceManager.GetString("Prices_NoneUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Models found: {0}.
+        /// </summary>
+        public static string Prices_Found {
+            get {
+                return ResourceManager.GetString("Prices_Found", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a Price for {0}.
+        /// </summary>
+        public static string Prices_EnterFor {
+            get {
+                return ResourceManager.GetString("Prices_EnterFor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is no price for this model, so its calls have no cost..
+        /// </summary>
+        public static string Prices_NoPriceYet {
+            get {
+                return ResourceManager.GetString("Prices_NoPriceYet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You entered this price on {0}..
+        /// </summary>
+        public static string Prices_FromOwn {
+            get {
+                return ResourceManager.GetString("Prices_FromOwn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This price came with the application and was checked on {0}..
+        /// </summary>
+        public static string Prices_FromInstalled {
+            get {
+                return ResourceManager.GetString("Prices_FromInstalled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This price is from the {0} price list, fetched on {1}..
+        /// </summary>
+        public static string Prices_FromList {
+            get {
+                return ResourceManager.GetString("Prices_FromList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Official prices.
+        /// </summary>
+        public static string Prices_OfficialLink {
+            get {
+                return ResourceManager.GetString("Prices_OfficialLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use My Own Price.
+        /// </summary>
+        public static string Prices_UseOwn {
+            get {
+                return ResourceManager.GetString("Prices_UseOwn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove My Price.
+        /// </summary>
+        public static string Prices_RemoveOwn {
+            get {
+                return ResourceManager.GetString("Prices_RemoveOwn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to US dollars per million tokens. Leave the cached input price empty if cached tokens cost the same as input. A price of 0 means that the model is free..
+        /// </summary>
+        public static string Prices_EntryHint {
+            get {
+                return ResourceManager.GetString("Prices_EntryHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter the input and output prices as numbers from 0 to 10000, such as 1.25..
+        /// </summary>
+        public static string Prices_Invalid {
+            get {
+                return ResourceManager.GetString("Prices_Invalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Do you want to save the price you typed for {0}?.
+        /// </summary>
+        public static string Prices_SaveQuestion {
+            get {
+                return ResourceManager.GetString("Prices_SaveQuestion", resourceCulture);
             }
         }
     }
