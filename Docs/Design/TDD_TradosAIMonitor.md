@@ -620,6 +620,8 @@ LanguageManager.SetLanguage("de");   // sets the culture and saves it
 
 `ExcelExporter.Export` writes all the recorded calls with ClosedXML. A cell in Excel holds 32,767 characters. A longer text is cut and ends with a note that says so, because the library refuses it and would stop the whole export.
 
+**Token Columns:** Prompt, completion, total, cached and cache-write tokens. The cached and the cache-write tokens are part of the prompt tokens and have prices of their own. To work out a cost from the file, take both away from the prompt tokens before using the input price.
+
 ### 9. WindowPlacement.cs - Startup Position
 
 **Operation:** `MainWindow` calls `OpenOnPointerMonitor` in its constructor, which reads the size in the XAML. The rest happens when the window has a handle and is not shown yet.

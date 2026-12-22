@@ -1587,6 +1587,15 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cached Tokens.
+        /// </summary>
+        public static string Export_CachedTokens {
+            get {
+                return ResourceManager.GetString("Export_CachedTokens", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Cache Write Tokens.
         /// </summary>
         public static string Export_CacheWriteTokens {
