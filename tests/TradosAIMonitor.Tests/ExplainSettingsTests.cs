@@ -59,6 +59,7 @@ Keep the explanation practical and to the point and DO NOT offer further assista
 
             Assert.Equal((Provider.OpenAI.Id, new ExplainAccount("test-key", "gpt-4o"), "my.host"), (settings.ExplainProviderId, settings.ExplainAccount, settings.ProxyBypassList));
             Assert.Equal(isReplaced ? ExplainPrompt.Default : prompt, settings.ExplanationPrompt);
+            Assert.False(file.Holds("test-key"));
             // The second start changes nothing
             Assert.Equal(settings.ExplainAccount, file.Open().GetAppSettings().ExplainAccount);
         }

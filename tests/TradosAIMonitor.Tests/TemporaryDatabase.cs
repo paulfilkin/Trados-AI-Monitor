@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using System;
 using System.IO;
+using System.Text;
 using TradosAIMonitor.Data;
 
 namespace TradosAIMonitor.Tests
@@ -24,6 +25,16 @@ namespace TradosAIMonitor.Tests
             var command = connection.CreateCommand();
             command.CommandText = sql;
             command.ExecuteNonQuery();
+        }
+
+        /// <summary>
+        /// Whether a text is anywhere in the file, stored or left behind.
+        /// </summary>
+        public bool Holds(string text)
+        {
+            using var stream = new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var reader = new StreamReader(stream, Encoding.Latin1);
+            return reader.ReadToEnd().Contains(text, StringComparison.Ordinal);
         }
 
         public void Dispose()
