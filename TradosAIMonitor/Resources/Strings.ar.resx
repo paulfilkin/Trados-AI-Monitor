@@ -609,4 +609,143 @@ netsh winhttp reset proxy</value>
   <data name="Export_TextCut" xml:space="preserve">
     <value>[تم القطع هنا. تتسع خلية Excel لما يصل إلى {0} حرف.]</value>
   </data>
+  <data name="Main_Ref1Column" xml:space="preserve">
+    <value>مرجع 1</value>
+  </data>
+  <data name="Main_Ref2Column" xml:space="preserve">
+    <value>مرجع 2</value>
+  </data>
+  <data name="Main_DateTimeColumn" xml:space="preserve">
+    <value>التاريخ/الوقت</value>
+  </data>
+  <data name="Main_ModelColumn" xml:space="preserve">
+    <value>النموذج</value>
+  </data>
+  <data name="Main_TokensColumn" xml:space="preserve">
+    <value>الرموز</value>
+  </data>
+  <data name="Main_CostColumn" xml:space="preserve">
+    <value>التكلفة</value>
+  </data>
+  <data name="Main_TokenCount" xml:space="preserve">
+    <value>{0:N0} رمز</value>
+  </data>
+  <data name="Main_ExpandTooltip" xml:space="preserve">
+    <value>توسيع إلى ملء الشاشة</value>
+  </data>
+  <data name="Main_CollapseTooltip" xml:space="preserve">
+    <value>الخروج من ملء الشاشة</value>
+  </data>
+  <data name="Main_ExplainTooltip" xml:space="preserve">
+    <value>شرح استخدام الرموز (Tokens) وتكلفة هذا الطلب باستخدام OpenAI</value>
+  </data>
+  <data name="Main_CopyError" xml:space="preserve">
+    <value>تعذر نسخ النص:
+
+{0}</value>
+  </data>
+  <data name="Main_ResetConfirm" xml:space="preserve">
+    <value>هل أنت متأكد؟ سيؤدي هذا إلى حذف سجل الطلبات وجميع الإحصاءات نهائيًا.</value>
+  </data>
+  <data name="Main_ResetConfirmTitle" xml:space="preserve">
+    <value>تأكيد إعادة التعيين</value>
+  </data>
+  <data name="Main_ResetComplete" xml:space="preserve">
+    <value>تمت إعادة تعيين جميع البيانات.</value>
+  </data>
+  <data name="Explanation_Generating" xml:space="preserve">
+    <value>جارٍ إنشاء الشرح...
+
+قد يستغرق هذا بضع لحظات.</value>
+  </data>
+  <data name="Explanation_Usage" xml:space="preserve">
+    <value>الرموز المستخدمة لهذا الشرح: {0:N0} (الإدخال {1:N0}، الإخراج {2:N0}) • التكلفة: {3}</value>
+  </data>
+  <data name="Explanation_Error" xml:space="preserve">
+    <value>تعذر إنشاء الشرح:
+
+{0}</value>
+  </data>
+  <data name="Explanation_ApiError" xml:space="preserve">
+    <value>أرجع OpenAI خطأ ({0}):
+
+{1}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>لم يُرجع OpenAI أي شرح.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>تعذرت قراءة استجابة OpenAI:
+
+{0}</value>
+  </data>
+  <data name="Explanation_Timeout" xml:space="preserve">
+    <value>لم يستجب OpenAI في الوقت المحدد:
+
+{0}</value>
+  </data>
+  <data name="Explanation_NetworkError" xml:space="preserve">
+    <value>تعذر الوصول إلى OpenAI:
+
+{0}</value>
+  </data>
+  <data name="Export_ExcelFiles" xml:space="preserve">
+    <value>ملفات Excel</value>
+  </data>
+  <data name="Export_AllFiles" xml:space="preserve">
+    <value>جميع الملفات</value>
+  </data>
+  <data name="Export_Complete" xml:space="preserve">
+    <value>الطلبات التي تم تصديرها: {0}
+
+{1}</value>
+  </data>
+  <data name="Export_CompleteTitle" xml:space="preserve">
+    <value>اكتمل التصدير</value>
+  </data>
+  <data name="Export_Error" xml:space="preserve">
+    <value>فشل التصدير:
+
+{0}</value>
+  </data>
+  <data name="Export_SheetName" xml:space="preserve">
+    <value>طلبات API</value>
+  </data>
+  <data name="Export_Ref1" xml:space="preserve">
+    <value>المرجع 1</value>
+  </data>
+  <data name="Export_Ref2" xml:space="preserve">
+    <value>المرجع 2</value>
+  </data>
+  <data name="Export_PromptTokens" xml:space="preserve">
+    <value>رموز المطالبة (Prompt)</value>
+  </data>
+  <data name="Export_CompletionTokens" xml:space="preserve">
+    <value>رموز الإكمال (Completion)</value>
+  </data>
+  <data name="App_CriticalError" xml:space="preserve">
+    <value>حدث خطأ فادح، وسيتم إغلاق التطبيق الآن:
+
+{0}
+
+ستتم استعادة إعدادات الوكيل تلقائيًا.</value>
+  </data>
+  <data name="App_CriticalErrorTitle" xml:space="preserve">
+    <value>خطأ فادح</value>
+  </data>
+  <data name="App_Error" xml:space="preserve">
+    <value>حدث خطأ:
+
+{0}
+
+ستتم استعادة إعدادات الوكيل عند إغلاق التطبيق.</value>
+  </data>
+  <data name="App_StartError" xml:space="preserve">
+    <value>تعذر فتح النافذة الرئيسية:
+
+{0}</value>
+  </data>
+  <data name="App_StartErrorTitle" xml:space="preserve">
+    <value>خطأ في بدء التشغيل</value>
+  </data>
 </root>

@@ -682,6 +682,7 @@ LanguageManager.ChangeLanguage("de");
 WPF does not take the direction from the language, so the application sets it:
 - Every window sets `FlowDirection = LanguageManager.FlowDirection` in its constructor, and everything inside inherits it. A new window has to do the same
 - Message boxes go through `LocalMessageBox.Show`, which adds the right-to-left options
+- A number with a word after it, such as the token counts, follows the language
 - JSON, model names, dates, numbers, prices and addresses stay left to right. Text uses the `LeftToRightText` and `LeftToRightCell` styles in `App.xaml`, which keep it beside its label, and text boxes set `FlowDirection="LeftToRight"`
 
 **Testing Required For:**
@@ -698,9 +699,13 @@ WPF does not take the direction from the language, so the application sets it:
 
 2. **Missing Translations:**
    - Problem: Key exists in English but not in translation
-   - Effect: Falls back to English (expected behaviour)
+   - Effect: Falls back to English
+   - `LanguageTests.cs` fails when a translation lacks a text, or has different placeholders
 
-3. **Retrofit Complexity:**
+3. **Plurals:**
+   - Languages form them differently, so a count is written after a colon: "Calls exported: 5"
+
+4. **Retrofit Complexity:**
    - Always use resource strings from day one
    - Retrofitting hardcoded strings is error-prone
 

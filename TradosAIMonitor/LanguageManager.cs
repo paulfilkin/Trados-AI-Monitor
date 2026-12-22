@@ -41,6 +41,8 @@ namespace TradosAIMonitor
             {
                 var culture = new CultureInfo(languageCode);
                 CultureInfo.CurrentUICulture = culture;
+                // An error on another thread is reported from that thread
+                CultureInfo.DefaultThreadCurrentUICulture = culture;
                 CultureInfo.CurrentCulture = culture;
 
                 // Save the preference

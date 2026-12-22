@@ -611,4 +611,143 @@ netsh winhttp reset proxy</value>
   <data name="Export_TextCut" xml:space="preserve">
     <value>[Coupé ici. Une cellule Excel contient au maximum {0} caractères.]</value>
   </data>
+  <data name="Main_Ref1Column" xml:space="preserve">
+    <value>Réf. 1</value>
+  </data>
+  <data name="Main_Ref2Column" xml:space="preserve">
+    <value>Réf. 2</value>
+  </data>
+  <data name="Main_DateTimeColumn" xml:space="preserve">
+    <value>Date/Heure</value>
+  </data>
+  <data name="Main_ModelColumn" xml:space="preserve">
+    <value>Modèle</value>
+  </data>
+  <data name="Main_TokensColumn" xml:space="preserve">
+    <value>Jetons</value>
+  </data>
+  <data name="Main_CostColumn" xml:space="preserve">
+    <value>Coût</value>
+  </data>
+  <data name="Main_TokenCount" xml:space="preserve">
+    <value>{0:N0} jetons</value>
+  </data>
+  <data name="Main_ExpandTooltip" xml:space="preserve">
+    <value>Passer en plein écran</value>
+  </data>
+  <data name="Main_CollapseTooltip" xml:space="preserve">
+    <value>Quitter le plein écran</value>
+  </data>
+  <data name="Main_ExplainTooltip" xml:space="preserve">
+    <value>Expliquer l’utilisation des jetons et le coût de cet appel avec OpenAI</value>
+  </data>
+  <data name="Main_CopyError" xml:space="preserve">
+    <value>Impossible de copier le texte :
+
+{0}</value>
+  </data>
+  <data name="Main_ResetConfirm" xml:space="preserve">
+    <value>Êtes-vous sûr ? Tout l’historique des appels et toutes les statistiques seront définitivement supprimés.</value>
+  </data>
+  <data name="Main_ResetConfirmTitle" xml:space="preserve">
+    <value>Confirmer la réinitialisation</value>
+  </data>
+  <data name="Main_ResetComplete" xml:space="preserve">
+    <value>Toutes les données ont été réinitialisées.</value>
+  </data>
+  <data name="Explanation_Generating" xml:space="preserve">
+    <value>Génération de l’explication...
+
+Cela peut prendre quelques instants.</value>
+  </data>
+  <data name="Explanation_Usage" xml:space="preserve">
+    <value>Jetons utilisés pour cette explication : {0:N0} (entrée {1:N0}, sortie {2:N0}) • Coût : {3}</value>
+  </data>
+  <data name="Explanation_Error" xml:space="preserve">
+    <value>Impossible de générer l’explication :
+
+{0}</value>
+  </data>
+  <data name="Explanation_ApiError" xml:space="preserve">
+    <value>OpenAI a renvoyé une erreur ({0}) :
+
+{1}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>OpenAI n’a renvoyé aucune explication.</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>Impossible de lire la réponse d’OpenAI :
+
+{0}</value>
+  </data>
+  <data name="Explanation_Timeout" xml:space="preserve">
+    <value>OpenAI n’a pas répondu à temps :
+
+{0}</value>
+  </data>
+  <data name="Explanation_NetworkError" xml:space="preserve">
+    <value>Impossible de joindre OpenAI :
+
+{0}</value>
+  </data>
+  <data name="Export_ExcelFiles" xml:space="preserve">
+    <value>Fichiers Excel</value>
+  </data>
+  <data name="Export_AllFiles" xml:space="preserve">
+    <value>Tous les fichiers</value>
+  </data>
+  <data name="Export_Complete" xml:space="preserve">
+    <value>Appels exportés : {0}
+
+{1}</value>
+  </data>
+  <data name="Export_CompleteTitle" xml:space="preserve">
+    <value>Exportation terminée</value>
+  </data>
+  <data name="Export_Error" xml:space="preserve">
+    <value>L’exportation a échoué :
+
+{0}</value>
+  </data>
+  <data name="Export_SheetName" xml:space="preserve">
+    <value>Appels API</value>
+  </data>
+  <data name="Export_Ref1" xml:space="preserve">
+    <value>Référence 1</value>
+  </data>
+  <data name="Export_Ref2" xml:space="preserve">
+    <value>Référence 2</value>
+  </data>
+  <data name="Export_PromptTokens" xml:space="preserve">
+    <value>Jetons d’invite</value>
+  </data>
+  <data name="Export_CompletionTokens" xml:space="preserve">
+    <value>Jetons de complétion</value>
+  </data>
+  <data name="App_CriticalError" xml:space="preserve">
+    <value>Une erreur critique s’est produite et l’application va se fermer :
+
+{0}
+
+Vos paramètres de proxy seront rétablis automatiquement.</value>
+  </data>
+  <data name="App_CriticalErrorTitle" xml:space="preserve">
+    <value>Erreur critique</value>
+  </data>
+  <data name="App_Error" xml:space="preserve">
+    <value>Une erreur s’est produite :
+
+{0}
+
+Vos paramètres de proxy seront rétablis à la fermeture de l’application.</value>
+  </data>
+  <data name="App_StartError" xml:space="preserve">
+    <value>Impossible d’ouvrir la fenêtre principale :
+
+{0}</value>
+  </data>
+  <data name="App_StartErrorTitle" xml:space="preserve">
+    <value>Erreur de démarrage</value>
+  </data>
 </root>

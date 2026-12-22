@@ -1,5 +1,10 @@
+using System.Collections;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows;
+using TradosAIMonitor.Resources;
 using Xunit;
 
 namespace TradosAIMonitor.Tests
@@ -44,6 +49,45 @@ namespace TradosAIMonitor.Tests
         public void A_culture_has_the_code_of_its_translation(string culture, string expected)
         {
             Assert.Equal(expected, LanguageManager.CodeOf(new CultureInfo(culture)));
+        }
+
+        [Theory]
+        [InlineData("ar")]
+        [InlineData("de")]
+        [InlineData("es")]
+        [InlineData("fr")]
+        [InlineData("he")]
+        [InlineData("it")]
+        [InlineData("ja")]
+        [InlineData("ko")]
+        [InlineData("pt")]
+        [InlineData("uk")]
+        [InlineData("zh-CN")]
+        public void A_translation_has_every_text_with_the_same_placeholders(string language)
+        {
+            var english = TextsOf(CultureInfo.InvariantCulture);
+            var translation = TextsOf(new CultureInfo(language));
+
+            Assert.Empty(english.Keys.Except(translation.Keys));
+            foreach (var (key, text) in english)
+                Assert.True(PlaceholdersOf(text).SequenceEqual(PlaceholdersOf(translation[key])), key);
+
+            // Excel refuses a longer name for a sheet, or one with these characters
+            Assert.InRange(translation["Export_SheetName"].Length, 1, 31);
+            Assert.Equal(-1, translation["Export_SheetName"].IndexOfAny(@":\/?*[]".ToCharArray()));
+        }
+
+        private static Dictionary<string, string> TextsOf(CultureInfo culture)
+        {
+            return Strings.ResourceManager.GetResourceSet(culture, true, false)!
+                .Cast<DictionaryEntry>()
+                .Where(entry => entry.Value is string)
+                .ToDictionary(entry => (string)entry.Key, entry => (string)entry.Value!);
+        }
+
+        private static IEnumerable<string> PlaceholdersOf(string text)
+        {
+            return Regex.Matches(text, @"\{\d[^}]*\}").Select(match => match.Value).Distinct().Order();
         }
 
         [Fact]

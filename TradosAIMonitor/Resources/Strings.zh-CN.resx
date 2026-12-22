@@ -611,4 +611,143 @@ netsh winhttp reset proxy</value>
   <data name="Export_TextCut" xml:space="preserve">
     <value>[在此处截断。Excel 单元格最多可容纳 {0} 个字符。]</value>
   </data>
+  <data name="Main_Ref1Column" xml:space="preserve">
+    <value>参考 1</value>
+  </data>
+  <data name="Main_Ref2Column" xml:space="preserve">
+    <value>参考 2</value>
+  </data>
+  <data name="Main_DateTimeColumn" xml:space="preserve">
+    <value>日期/时间</value>
+  </data>
+  <data name="Main_ModelColumn" xml:space="preserve">
+    <value>模型</value>
+  </data>
+  <data name="Main_TokensColumn" xml:space="preserve">
+    <value>令牌</value>
+  </data>
+  <data name="Main_CostColumn" xml:space="preserve">
+    <value>成本</value>
+  </data>
+  <data name="Main_TokenCount" xml:space="preserve">
+    <value>{0:N0} 个令牌</value>
+  </data>
+  <data name="Main_ExpandTooltip" xml:space="preserve">
+    <value>展开为全屏</value>
+  </data>
+  <data name="Main_CollapseTooltip" xml:space="preserve">
+    <value>退出全屏</value>
+  </data>
+  <data name="Main_ExplainTooltip" xml:space="preserve">
+    <value>使用 OpenAI 解释此调用的令牌使用情况和成本</value>
+  </data>
+  <data name="Main_CopyError" xml:space="preserve">
+    <value>无法复制文本：
+
+{0}</value>
+  </data>
+  <data name="Main_ResetConfirm" xml:space="preserve">
+    <value>确定吗？这将永久删除所有调用历史记录和统计信息。</value>
+  </data>
+  <data name="Main_ResetConfirmTitle" xml:space="preserve">
+    <value>确认重置</value>
+  </data>
+  <data name="Main_ResetComplete" xml:space="preserve">
+    <value>所有数据已重置。</value>
+  </data>
+  <data name="Explanation_Generating" xml:space="preserve">
+    <value>正在生成说明...
+
+这可能需要一些时间。</value>
+  </data>
+  <data name="Explanation_Usage" xml:space="preserve">
+    <value>此说明使用的令牌：{0:N0}（输入 {1:N0}，输出 {2:N0}）• 成本：{3}</value>
+  </data>
+  <data name="Explanation_Error" xml:space="preserve">
+    <value>无法生成说明：
+
+{0}</value>
+  </data>
+  <data name="Explanation_ApiError" xml:space="preserve">
+    <value>OpenAI 返回错误 ({0})：
+
+{1}</value>
+  </data>
+  <data name="Explanation_Empty" xml:space="preserve">
+    <value>OpenAI 未返回说明。</value>
+  </data>
+  <data name="Explanation_Unreadable" xml:space="preserve">
+    <value>无法读取 OpenAI 的响应：
+
+{0}</value>
+  </data>
+  <data name="Explanation_Timeout" xml:space="preserve">
+    <value>OpenAI 未及时响应：
+
+{0}</value>
+  </data>
+  <data name="Explanation_NetworkError" xml:space="preserve">
+    <value>无法连接到 OpenAI：
+
+{0}</value>
+  </data>
+  <data name="Export_ExcelFiles" xml:space="preserve">
+    <value>Excel 文件</value>
+  </data>
+  <data name="Export_AllFiles" xml:space="preserve">
+    <value>所有文件</value>
+  </data>
+  <data name="Export_Complete" xml:space="preserve">
+    <value>已导出的调用：{0}
+
+{1}</value>
+  </data>
+  <data name="Export_CompleteTitle" xml:space="preserve">
+    <value>导出完成</value>
+  </data>
+  <data name="Export_Error" xml:space="preserve">
+    <value>导出失败：
+
+{0}</value>
+  </data>
+  <data name="Export_SheetName" xml:space="preserve">
+    <value>API 调用</value>
+  </data>
+  <data name="Export_Ref1" xml:space="preserve">
+    <value>参考 1</value>
+  </data>
+  <data name="Export_Ref2" xml:space="preserve">
+    <value>参考 2</value>
+  </data>
+  <data name="Export_PromptTokens" xml:space="preserve">
+    <value>提示令牌</value>
+  </data>
+  <data name="Export_CompletionTokens" xml:space="preserve">
+    <value>完成令牌</value>
+  </data>
+  <data name="App_CriticalError" xml:space="preserve">
+    <value>发生严重错误，应用程序即将关闭：
+
+{0}
+
+您的代理设置将自动恢复。</value>
+  </data>
+  <data name="App_CriticalErrorTitle" xml:space="preserve">
+    <value>严重错误</value>
+  </data>
+  <data name="App_Error" xml:space="preserve">
+    <value>发生错误：
+
+{0}
+
+您的代理设置将在应用程序关闭时恢复。</value>
+  </data>
+  <data name="App_StartError" xml:space="preserve">
+    <value>无法打开主窗口：
+
+{0}</value>
+  </data>
+  <data name="App_StartErrorTitle" xml:space="preserve">
+    <value>启动错误</value>
+  </data>
 </root>

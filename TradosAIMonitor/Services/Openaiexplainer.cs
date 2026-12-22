@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using TradosAIMonitor.Resources;
 using TradosAIMonitor.Services;
 
 namespace TradosAIMonitor
@@ -111,7 +112,7 @@ namespace TradosAIMonitor
                     var errorContent = await response.Content.ReadAsStringAsync();
                     return new ExplanationResult
                     {
-                        Text = $"Error: OpenAI API returned {response.StatusCode}\n\n{errorContent}"
+                        Text = string.Format(Strings.Explanation_ApiError, (int)response.StatusCode, errorContent)
                     };
                 }
 
@@ -121,13 +122,13 @@ namespace TradosAIMonitor
                 var jsonDoc = JsonDocument.Parse(responseJson2);
 
                 // Extract content
-                string explanationText = "No explanation returned";
+                string explanationText = Strings.Explanation_Empty;
                 if (jsonDoc.RootElement.TryGetProperty("choices", out var choices) &&
                     choices.GetArrayLength() > 0 &&
                     choices[0].TryGetProperty("message", out var message) &&
                     message.TryGetProperty("content", out var contentProp))
                 {
-                    explanationText = contentProp.GetString() ?? "No explanation returned";
+                    explanationText = contentProp.GetString() ?? Strings.Explanation_Empty;
                 }
 
                 // Extract usage info
@@ -165,7 +166,7 @@ namespace TradosAIMonitor
                 LogManager.Info($"ExplainTokenUsageAsync: JSON Error: {jsonEx.Message}");
                 return new ExplanationResult
                 {
-                    Text = $"Error: Failed to parse OpenAI response\n\n{jsonEx.Message}"
+                    Text = string.Format(Strings.Explanation_Unreadable, jsonEx.Message)
                 };
             }
             catch (TaskCanceledException tcEx)
@@ -173,7 +174,7 @@ namespace TradosAIMonitor
                 LogManager.Info($"ExplainTokenUsageAsync: Timeout: {tcEx.Message}");
                 return new ExplanationResult
                 {
-                    Text = $"Error: Request timed out\n\n{tcEx.Message}"
+                    Text = string.Format(Strings.Explanation_Timeout, tcEx.Message)
                 };
             }
             catch (HttpRequestException httpEx)
@@ -181,7 +182,7 @@ namespace TradosAIMonitor
                 LogManager.Info($"ExplainTokenUsageAsync: HTTP Error: {httpEx.Message}");
                 return new ExplanationResult
                 {
-                    Text = $"Error: Network error\n\n{httpEx.Message}"
+                    Text = string.Format(Strings.Explanation_NetworkError, httpEx.Message)
                 };
             }
             catch (Exception ex)
@@ -190,7 +191,7 @@ namespace TradosAIMonitor
                 LogManager.Info($"Stack trace: {ex.StackTrace}");
                 return new ExplanationResult
                 {
-                    Text = $"Error calling OpenAI API:\n\n{ex.Message}\n\nStack trace:\n{ex.StackTrace}"
+                    Text = string.Format(Strings.Explanation_Error, ex.Message)
                 };
             }
         }

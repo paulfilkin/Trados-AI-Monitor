@@ -17,19 +17,19 @@ namespace TradosAIMonitor.Services
         {
             using (var workbook = new XLWorkbook())
             {
-                var worksheet = workbook.Worksheets.Add("API Calls");
+                var worksheet = workbook.Worksheets.Add(Strings.Export_SheetName);
 
                 // Headers
-                worksheet.Cell(1, 1).Value = "Reference 1";
-                worksheet.Cell(1, 2).Value = "Reference 2";
-                worksheet.Cell(1, 3).Value = "Timestamp";
-                worksheet.Cell(1, 4).Value = "Model";
-                worksheet.Cell(1, 5).Value = "Prompt Tokens";
-                worksheet.Cell(1, 6).Value = "Completion Tokens";
-                worksheet.Cell(1, 7).Value = "Total Tokens";
-                worksheet.Cell(1, 8).Value = "Cost";
-                worksheet.Cell(1, 9).Value = "Request";
-                worksheet.Cell(1, 10).Value = "Response";
+                worksheet.Cell(1, 1).Value = Strings.Export_Ref1;
+                worksheet.Cell(1, 2).Value = Strings.Export_Ref2;
+                worksheet.Cell(1, 3).Value = Strings.Main_DateTimeColumn;
+                worksheet.Cell(1, 4).Value = Strings.Main_ModelColumn;
+                worksheet.Cell(1, 5).Value = Strings.Export_PromptTokens;
+                worksheet.Cell(1, 6).Value = Strings.Export_CompletionTokens;
+                worksheet.Cell(1, 7).Value = Strings.Main_TotalTokens;
+                worksheet.Cell(1, 8).Value = Strings.Main_CostColumn;
+                worksheet.Cell(1, 9).Value = Strings.Main_Request;
+                worksheet.Cell(1, 10).Value = Strings.Main_Response;
 
                 // Format header row
                 var headerRange = worksheet.Range(1, 1, 1, 10);
