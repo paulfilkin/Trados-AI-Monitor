@@ -1,14 +1,37 @@
-# Trados AI Monitor
+<p align="center">
+  <img src="TradosAIMonitor/TradosAIMonitor.png" width="256" alt="The Trados AI Monitor icon: a green pulse line across a blue clock face">
+</p>
 
-Trados AI Monitor is a Windows desktop program that shows what Trados Studio's AI calls cost.  It records each call that Trados Studio makes to OpenAI, Anthropic or Google Gemini, with its tokens, its cost, and the full request and response.  You keep working in Trados Studio as usual.
+<h1 align="center">Trados AI Monitor</h1>
 
-It's free, under the MIT licence.
+<p align="center">
+  <strong>See what Trados Studio's AI calls cost.</strong>
+</p>
 
-![The main window with monitoring running.  The totals are at the top, the list of calls is on the left, and the details of the selected call are on the right.](Docs/Help/images/trados-ai-monitor-overview-01.png)
+<p align="center">
+  A free Windows desktop app that records Trados Studio's calls to OpenAI, Anthropic and Google Gemini,<br>
+  with the tokens, the cost, and the full request and response of each.
+</p>
+
+<p align="center">
+  <a href="https://github.com/paulfilkin/Trados-AI-Monitor/releases/latest">Download</a> ·
+  <a href="https://multifarious.filkin.com/docs/trados-ai-monitor/overview/">Help</a> ·
+  <a href="Docs/CHANGELOG_TradosAIMonitor.md">Changelog</a> ·
+  <a href="Docs/Design/TDD_TradosAIMonitor.md">Design</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
+## Why
+
+When you translate with AI in Trados Studio and your own API key, the provider charges you for every call.  A call carries more than your segment: the instructions to the model go with it each time, and many models also charge for thinking that you never see.
+
+Trados AI Monitor shows each call as it happens, with what was sent, what came back and what it cost.  You keep working in Trados Studio as usual, and can add up the cost of a job afterwards.
+
+<p align="center">
+  <img src="Docs/Help/images/trados-ai-monitor-overview-01.png" alt="The main window with monitoring running. The totals are at the top, the list of calls is on the left, and the details of the selected call are on the right.">
+</p>
 
 *The calls in the pictures are invented, and the prices are examples.*
-
-[Download](#download) · [Help](https://multifarious.filkin.com/docs/trados-ai-monitor/overview/) · [Changelog](Docs/CHANGELOG_TradosAIMonitor.md) · [Report a problem](https://github.com/paulfilkin/Trados-AI-Monitor/issues)
 
 ## What it does
 
@@ -21,7 +44,9 @@ It's free, under the MIT licence.
 - **Explain.**  An AI of your choice explains why a call used the tokens it did, and what would lower the cost.  This uses your own API key, and the provider charges you for it.
 - **12 languages.**  Arabic, Chinese (simplified), English, French, German, Hebrew, Italian, Japanese, Korean, Portuguese, Spanish and Ukrainian.
 
-![The Prices page with a model selected.  Below the list are its input, cached input and output prices, and a table of its extra rates.](Docs/Help/images/trados-ai-monitor-prices-01.png)
+<p align="center">
+  <img src="Docs/Help/images/trados-ai-monitor-prices-01.png" alt="The Prices page with a model selected. Below the list are its input, cached input and output prices, and a table of its extra rates.">
+</p>
 
 ## How it works
 
