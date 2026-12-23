@@ -367,6 +367,19 @@ Utilisez Trados Studio normalement – tous ses appels aux fournisseurs d'IA pri
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>Le port 8888 est déjà utilisé par un autre programme. Fermez ce programme et réessayez.</value>
   </data>
+  <data name="Certificate_TrustMessage" xml:space="preserve">
+    <value>Pour lire les appels d'IA de Trados Studio, Trados AI Monitor a besoin d'un certificat sur cet ordinateur. Il est réservé à votre compte Windows et ne fonctionne que pour les fournisseurs d'IA.
+
+Windows va maintenant vous demander s'il faut l'installer. Choisissez Oui.</value>
+  </data>
+  <data name="Certificate_RemoveMessage" xml:space="preserve">
+    <value>Windows vous demandera s'il faut supprimer un certificat dont Trados AI Monitor n'a plus besoin. Choisissez Oui.</value>
+  </data>
+  <data name="Certificate_NotTrustedError" xml:space="preserve">
+    <value>Windows ne fait pas confiance au certificat de Trados AI Monitor ; les appels d'IA de Trados Studio échoueraient donc. Rien n'a été modifié.
+
+Relancez la surveillance et choisissez Oui lorsque Windows pose la question. Si Windows ne demande rien, votre organisation ne l'autorise peut-être pas.</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>Le proxy Windows n'a pas pu être défini ; les appels d'IA ne seraient donc pas enregistrés.</value>
   </data>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
@@ -313,14 +314,20 @@ namespace TradosAIMonitor
             LogManager.Info("StartProxy() called");
             try
             {
+                var certificate = MonitorCertificate.LoadOrCreate();
+                AskToTrust(certificate);
+
                 LogManager.Info("Creating TradosProxyServer");
-                _proxyServer = new TradosProxyServer(_dbManager);
+                _proxyServer = new TradosProxyServer(_dbManager, certificate);
 
                 LogManager.Info("Attaching ApiCallLogged event");
                 _proxyServer.ApiCallLogged += OnApiCallLogged;
 
                 LogManager.Info("Calling _proxyServer.Start()");
                 _proxyServer.Start();
+
+                // Only now that the new one works
+                TrustedCertificates.RemoveEarlier(certificate);
 
                 LogManager.Info("Updating UI");
                 // Update UI
@@ -347,6 +354,29 @@ namespace TradosAIMonitor
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
+        }
+
+        // Windows' own questions don't say what the certificate is for, so the application explains them first
+        private static void AskToTrust(X509Certificate2 certificate)
+        {
+            var isTrusted = TrustedCertificates.Contains(certificate);
+            var messages = new List<string>();
+            if (!isTrusted)
+                messages.Add(Strings.Certificate_TrustMessage);
+            if (TrustedCertificates.HasEarlier(certificate))
+                messages.Add(Strings.Certificate_RemoveMessage);
+
+            if (messages.Count > 0)
+            {
+                LocalMessageBox.Show(
+                    string.Join(Environment.NewLine + Environment.NewLine, messages),
+                    Strings.App_Title,
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+
+            if (!isTrusted)
+                TrustedCertificates.Add(certificate);
         }
 
         private void StopProxy()

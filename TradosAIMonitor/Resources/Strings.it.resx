@@ -367,6 +367,19 @@ Impossibile avviare il monitoraggio</value>
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>La porta 8888 è già utilizzata da un altro programma. Chiudilo e riprova.</value>
   </data>
+  <data name="Certificate_TrustMessage" xml:space="preserve">
+    <value>Per leggere le chiamate IA di Trados Studio, Trados AI Monitor ha bisogno di un certificato su questo computer. È solo per il tuo account Windows e funziona solo per i fornitori di IA.
+
+Windows ora chiederà se installarlo. Scegli Sì.</value>
+  </data>
+  <data name="Certificate_RemoveMessage" xml:space="preserve">
+    <value>Windows chiederà se eliminare un certificato che non serve più a Trados AI Monitor. Scegli Sì.</value>
+  </data>
+  <data name="Certificate_NotTrustedError" xml:space="preserve">
+    <value>Windows non considera attendibile il certificato di Trados AI Monitor, quindi le chiamate IA di Trados Studio non riuscirebbero. Non è stato modificato nulla.
+
+Avvia di nuovo il monitoraggio e scegli Sì quando Windows lo chiede. Se Windows non chiede nulla, la tua organizzazione potrebbe non consentirlo.</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>Impossibile impostare il proxy di Windows, quindi le chiamate IA non verrebbero registrate.</value>
   </data>

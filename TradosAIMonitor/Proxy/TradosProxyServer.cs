@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
 using Titanium.Web.Proxy;
@@ -23,6 +24,7 @@ namespace TradosAIMonitor.Proxy
         private ExplicitProxyEndPoint? _explicitEndPoint;
         private readonly DatabaseManager _dbManager;
         private readonly PricingManager _pricingManager;
+        private readonly X509Certificate2 _certificate;
         private ProxySnapshot.ProxyState? _originalProxyState;
 
         // Other programs that called a provider, so that each is logged once and not at every connection
@@ -33,8 +35,9 @@ namespace TradosAIMonitor.Proxy
 
         public event EventHandler<ApiCallLoggedEventArgs>? ApiCallLogged;
 
-        public TradosProxyServer(DatabaseManager dbManager)
+        public TradosProxyServer(DatabaseManager dbManager, X509Certificate2 certificate)
         {
+            _certificate = certificate;
             _dbManager = dbManager;
             _pricingManager = new PricingManager(dbManager);
         }
@@ -51,10 +54,15 @@ namespace TradosAIMonitor.Proxy
             LogManager.Info("Taking proxy snapshot");
             _originalProxyState = ProxySnapshot.TakeSnapshot();
             LogManager.Info("Creating ProxyServer instance");
-            _proxyServer = new ProxyServer();
-            LogManager.Info("Ensuring root certificate");
-            // Enable certificate generation and installation
-            _proxyServer.CertificateManager.EnsureRootCertificate();
+            _proxyServer = CreateProxyServer(_certificate);
+            LogManager.Info("Checking that Windows accepts the certificate");
+            // Trados Studio's calls would fail without this, so it comes before any change to the proxy settings
+            if (!IsAccepted(_proxyServer))
+            {
+                _proxyServer.Dispose();
+                _proxyServer = null;
+                throw new InvalidOperationException(Strings.Certificate_NotTrustedError);
+            }
             LogManager.Info($"Creating explicit endpoint on port {Port}");
             _explicitEndPoint = CreateEndPoint(Port);
 
@@ -111,6 +119,48 @@ namespace TradosAIMonitor.Proxy
             LogManager.Info("Proxy settings propagated");
             IsRunning = true;
             LogManager.Info("TradosProxyServer started successfully");
+        }
+
+        /// <summary>
+        /// A proxy server that signs with the application's own certificate. The library neither saves it nor adds it to Windows' trusted ones.
+        /// </summary>
+        public static ProxyServer CreateProxyServer(X509Certificate2 certificate)
+        {
+            var proxyServer = new ProxyServer(userTrustRootCertificate: false);
+
+            // The certificate is limited to the providers' hosts, and one for *.openai.com would be outside that
+            proxyServer.CertificateManager.DisableWildCardCertificates = true;
+            proxyServer.CertificateManager.RootCertificate = certificate;
+            return proxyServer;
+        }
+
+        /// <summary>
+        /// Whether Windows accepts what the proxy will show Trados Studio, for every provider.
+        /// </summary>
+        /// <param name="trustOnly">For tests: the one certificate to trust, instead of those that Windows trusts.</param>
+        public static bool IsAccepted(ProxyServer proxyServer, X509Certificate2? trustOnly = null)
+        {
+            foreach (var provider in Provider.All)
+            {
+                // On another thread, because the library would wait for this one.
+                // Not disposed, because the library keeps it and shows it to Trados Studio
+                var certificate = Task.Run(() => proxyServer.CertificateManager.CreateServerCertificate(provider.Host)).GetAwaiter().GetResult();
+                using var chain = new X509Chain();
+                chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+                if (trustOnly != null)
+                {
+                    chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
+                    chain.ChainPolicy.CustomTrustStore.Add(trustOnly);
+                }
+
+                if (certificate == null || !chain.Build(certificate))
+                {
+                    LogManager.Warn($"The certificate for {provider.Host} is not accepted: {string.Join(", ", chain.ChainStatus.Select(status => status.Status))}");
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         /// <summary>
