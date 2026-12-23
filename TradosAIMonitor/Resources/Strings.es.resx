@@ -268,13 +268,22 @@ Error al iniciar la monitorización</value>
     <value>Acerca de</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>Trados AI Monitor ofrece visibilidad en tiempo real del uso de la API de OpenAI dentro de Trados Studio. Supervise el consumo de tokens, controle los costes y optimice su flujo de trabajo de traducción con IA.</value>
+    <value>Trados AI Monitor muestra cuántos tokens usan las llamadas de IA de Trados Studio y cuánto cuestan.</value>
+  </data>
+  <data name="About_HelpHeader" xml:space="preserve">
+    <value>Ayuda</value>
+  </data>
+  <data name="About_HelpText" xml:space="preserve">
+    <value>Cómo instalar y usar Trados AI Monitor:</value>
+  </data>
+  <data name="About_HelpUrl" xml:space="preserve">
+    <value>multifarious.filkin.com/docs/trados-ai-monitor/overview</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>Soporte</value>
   </data>
   <data name="About_SupportText" xml:space="preserve">
-    <value>¿Necesita ayuda? Visite nuestro sitio de soporte:</value>
+    <value>Para informar de un problema o hacer una pregunta:</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
     <value>github.com/paulfilkin/multifarious-support</value>

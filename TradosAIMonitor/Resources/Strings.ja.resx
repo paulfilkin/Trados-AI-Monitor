@@ -268,13 +268,22 @@ Trados AI Monitorの起動に失敗:
     <value>情報</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>Trados AI Monitor は、Trados Studio 内での OpenAI API の使用状況をリアルタイムで可視化します。トークン消費を追跡し、コストを監視し、AI 翻訳ワークフローを最適化します。</value>
+    <value>Trados AI Monitor は、Trados Studio の AI 呼び出しが使用するトークン数とその費用を表示します。</value>
+  </data>
+  <data name="About_HelpHeader" xml:space="preserve">
+    <value>ヘルプ</value>
+  </data>
+  <data name="About_HelpText" xml:space="preserve">
+    <value>Trados AI Monitor のインストール方法と使い方:</value>
+  </data>
+  <data name="About_HelpUrl" xml:space="preserve">
+    <value>multifarious.filkin.com/docs/trados-ai-monitor/overview</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>サポート</value>
   </data>
   <data name="About_SupportText" xml:space="preserve">
-    <value>サポートが必要ですか? サポートサイトをご覧ください:</value>
+    <value>問題の報告やご質問はこちら:</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
     <value>github.com/paulfilkin/multifarious-support</value>

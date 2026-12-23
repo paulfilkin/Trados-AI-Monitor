@@ -266,13 +266,22 @@
     <value>حول</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>يوفّر Trados AI Monitor رؤية فورية لاستخدام واجهة OpenAI API داخل Trados Studio. تتبّع استهلاك الرموز، راقب التكاليف، وحسّن سير عمل الترجمة بالذكاء الاصطناعي.</value>
+    <value>يعرض Trados AI Monitor عدد الرموز التي تستخدمها استدعاءات الذكاء الاصطناعي في Trados Studio وتكلفتها.</value>
+  </data>
+  <data name="About_HelpHeader" xml:space="preserve">
+    <value>المساعدة</value>
+  </data>
+  <data name="About_HelpText" xml:space="preserve">
+    <value>كيفية تثبيت Trados AI Monitor واستخدامه:</value>
+  </data>
+  <data name="About_HelpUrl" xml:space="preserve">
+    <value>multifarious.filkin.com/docs/trados-ai-monitor/overview</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>الدعم</value>
   </data>
   <data name="About_SupportText" xml:space="preserve">
-    <value>هل تحتاج إلى مساعدة؟ قم بزيارة موقع الدعم لدينا:</value>
+    <value>للإبلاغ عن مشكلة أو طرح سؤال:</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
     <value>github.com/paulfilkin/multifarious-support</value>

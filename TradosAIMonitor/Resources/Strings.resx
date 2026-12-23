@@ -266,13 +266,22 @@ Just use Trados Studio normally - all its calls to the supported AI providers wi
     <value>About</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>Trados AI Monitor is a professional tool built with modern technology and design.</value>
+    <value>Trados AI Monitor shows how many tokens Trados Studio's AI calls use, and what they cost.</value>
+  </data>
+  <data name="About_HelpHeader" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="About_HelpText" xml:space="preserve">
+    <value>How to install and use Trados AI Monitor:</value>
+  </data>
+  <data name="About_HelpUrl" xml:space="preserve">
+    <value>multifarious.filkin.com/docs/trados-ai-monitor/overview</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>Support</value>
   </data>
   <data name="About_SupportText" xml:space="preserve">
-    <value>Need help? Visit our support website:</value>
+    <value>To report a problem or ask a question:</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
     <value>github.com/paulfilkin/multifarious-support</value>

@@ -97,7 +97,7 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Trados AI Monitor is a professional tool built with modern technology and design..
+        ///   Looks up a localized string similar to Trados AI Monitor shows how many tokens Trados Studio's AI calls use, and what they cost..
         /// </summary>
         public static string About_Description {
             get {
@@ -111,6 +111,33 @@ namespace TradosAIMonitor.Resources {
         public static string About_Error {
             get {
                 return ResourceManager.GetString("About_Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Help.
+        /// </summary>
+        public static string About_HelpHeader {
+            get {
+                return ResourceManager.GetString("About_HelpHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to How to install and use Trados AI Monitor:.
+        /// </summary>
+        public static string About_HelpText {
+            get {
+                return ResourceManager.GetString("About_HelpText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to multifarious.filkin.com/docs/trados-ai-monitor/overview.
+        /// </summary>
+        public static string About_HelpUrl {
+            get {
+                return ResourceManager.GetString("About_HelpUrl", resourceCulture);
             }
         }
         
@@ -142,7 +169,7 @@ namespace TradosAIMonitor.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Need help? Visit our support website:.
+        ///   Looks up a localized string similar to To report a problem or ask a question:.
         /// </summary>
         public static string About_SupportText {
             get {

@@ -268,13 +268,22 @@
     <value>关于</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>Trados AI Monitor 在 Trados Studio 中提供对 OpenAI API 使用情况的实时可视化。跟踪令牌消耗、监控成本并优化您的 AI 翻译工作流程。</value>
+    <value>Trados AI Monitor 显示 Trados Studio 的 AI 调用使用了多少令牌以及费用是多少。</value>
+  </data>
+  <data name="About_HelpHeader" xml:space="preserve">
+    <value>帮助</value>
+  </data>
+  <data name="About_HelpText" xml:space="preserve">
+    <value>如何安装和使用 Trados AI Monitor：</value>
+  </data>
+  <data name="About_HelpUrl" xml:space="preserve">
+    <value>multifarious.filkin.com/docs/trados-ai-monitor/overview</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>支持</value>
   </data>
   <data name="About_SupportText" xml:space="preserve">
-    <value>需要帮助？请访问我们的支持网站：</value>
+    <value>报告问题或提出疑问：</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
     <value>github.com/paulfilkin/multifarious-support</value>

@@ -266,14 +266,22 @@ Verwenden Sie Trados Studio wie gewohnt – alle seine Aufrufe an die unterstüt
     <value>Über</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>Trados AI Monitor bietet Echtzeittransparenz über die Nutzung der OpenAI API in Trados Studio.
-Verfolgen Sie den Token-Verbrauch, überwachen Sie die Kosten und optimieren Sie Ihren KI-gestützten Übersetzungsworkflow.</value>
+    <value>Trados AI Monitor zeigt, wie viele Token die KI-Aufrufe von Trados Studio verbrauchen und was sie kosten.</value>
+  </data>
+  <data name="About_HelpHeader" xml:space="preserve">
+    <value>Hilfe</value>
+  </data>
+  <data name="About_HelpText" xml:space="preserve">
+    <value>So installieren und verwenden Sie Trados AI Monitor:</value>
+  </data>
+  <data name="About_HelpUrl" xml:space="preserve">
+    <value>multifarious.filkin.com/docs/trados-ai-monitor/overview</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>Support</value>
   </data>
   <data name="About_SupportText" xml:space="preserve">
-    <value>Benötigen Sie Hilfe? Besuchen Sie unsere Support-Website:</value>
+    <value>So melden Sie ein Problem oder stellen eine Frage:</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
     <value>github.com/paulfilkin/multifarious-support</value>

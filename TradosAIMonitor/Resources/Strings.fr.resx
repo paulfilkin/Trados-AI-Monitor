@@ -268,13 +268,22 @@ Utilisez Trados Studio normalement – tous ses appels aux fournisseurs d'IA pri
     <value>À propos</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>Trados AI Monitor offre une visibilité en temps réel sur l’utilisation de l’API OpenAI dans Trados Studio. Suivez la consommation de jetons, surveillez les coûts et optimisez votre flux de traduction IA.</value>
+    <value>Trados AI Monitor indique combien de jetons les appels d'IA de Trados Studio utilisent et ce qu'ils coûtent.</value>
+  </data>
+  <data name="About_HelpHeader" xml:space="preserve">
+    <value>Aide</value>
+  </data>
+  <data name="About_HelpText" xml:space="preserve">
+    <value>Comment installer et utiliser Trados AI Monitor :</value>
+  </data>
+  <data name="About_HelpUrl" xml:space="preserve">
+    <value>multifarious.filkin.com/docs/trados-ai-monitor/overview</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>Assistance</value>
   </data>
   <data name="About_SupportText" xml:space="preserve">
-    <value>Besoin d’aide ? Visitez notre site d’assistance :</value>
+    <value>Pour signaler un problème ou poser une question :</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
     <value>github.com/paulfilkin/multifarious-support</value>

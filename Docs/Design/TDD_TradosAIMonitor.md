@@ -669,6 +669,14 @@ LanguageManager.SetLanguage("de");   // sets the culture and saves it
 
 **Token Columns:** Prompt, completion, total, cached and cache-write tokens. The cached and the cache-write tokens are part of the prompt tokens and have prices of their own. To work out a cost from the file, take both away from the prompt tokens before using the input price.
 
+### About Window
+
+**Links:** Both open in the browser.
+- **Help**, how to install and use the application: `https://multifarious.filkin.com/docs/trados-ai-monitor/overview/`
+- **Support**, to report a problem or ask a question: `https://github.com/paulfilkin/multifarious-support`
+
+**Height:** Follows the text, which has a different length in each language. The text scrolls only when the screen is too small for it.
+
 ### 9. WindowPlacement.cs - Startup Position
 
 **Operation:** `MainWindow` calls `OpenOnPointerMonitor` in its constructor, which reads the size in the XAML. The rest happens when the window has a handle and is not shown yet.

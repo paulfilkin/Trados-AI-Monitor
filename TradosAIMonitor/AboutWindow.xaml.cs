@@ -13,6 +13,9 @@ namespace TradosAIMonitor
         {
             InitializeComponent();
             FlowDirection = LanguageManager.FlowDirection;
+
+            // The height follows the text. On a screen too small for it, the text scrolls
+            MaxHeight = SystemParameters.WorkArea.Height;
             LoadAboutInfo();
         }
 
@@ -31,7 +34,7 @@ namespace TradosAIMonitor
 
         private void Hyperlink_RequestNavigate(object sender, RequestNavigateEventArgs e)
         {
-            // Open the support URL in default browser
+            // Open the help or support URL in default browser
             try
             {
                 Process.Start(new ProcessStartInfo
