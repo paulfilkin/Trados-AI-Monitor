@@ -1,0 +1,24 @@
+When Trados Studio starts up, it checks Windows to see if a proxy is configured. If there's no proxy, it remembers "no proxy" and uses that setting for the entire time it's running.
+
+<strong>The problem:</strong>
+<ol>
+ 	<li>You open Trados Studio (no proxy running yet)</li>
+ 	<li>Trados checks: "Is there a proxy?" → No</li>
+ 	<li>Trados remembers: "Use direct connection"</li>
+ 	<li>You start your monitoring application</li>
+ 	<li>Monitoring sets up the proxy</li>
+ 	<li>Trados is still using its remembered "direct connection" and ignores the proxy</li>
+</ol>
+<strong>The solution:</strong>
+
+Start Trados AI Monitor <strong>FIRST</strong>, then open Trados Studio. That way when Trados checks for a proxy at startup, it finds yours and uses it.
+
+<strong>If Trados is already running:</strong>
+
+Close Trados completely (check Task Manager to make sure), then reopen it. This forces Trados to check for the proxy again and discover your monitoring application.
+
+This is standard behaviour for many applications - they check proxy settings once at startup rather than continuously checking for changes. I can't be sure exactly how Trados Studio is working here, but in testing this is the sequence that consistently works so I think my assumptions are correct.
+
+<strong>About the UAC prompt:</strong>
+
+When you start monitoring, Windows will ask "Do you want to allow this app to make changes to your device?" This is required because Trados uses WinHTTP proxy settings (not just Internet Settings), and configuring WinHTTP requires administrator privileges. The prompt appears once when you start monitoring - click "Yes" to allow the proxy to be configured properly. Without this, Trados won't use the proxy and calls won't be captured.

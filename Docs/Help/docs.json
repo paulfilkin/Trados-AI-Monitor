@@ -1,0 +1,123 @@
+{
+    "format": 1,
+    "site": "https://multifarious.filkin.com/",
+    "exported": "2026-12-23 13:15:18",
+    "application": {
+        "slug": "trados-ai-monitor",
+        "name": "Trados AI Monitor",
+        "description": ""
+    },
+    "sections": [],
+    "articles": [
+        {
+            "id": 9624,
+            "slug": "overview",
+            "title": "Overview",
+            "excerpt": "",
+            "section": "",
+            "order": 1,
+            "modified": "2026-12-20 12:57:45",
+            "status": "publish"
+        },
+        {
+            "id": 9625,
+            "slug": "the-problem-it-solves",
+            "title": "The Problem It Solves",
+            "excerpt": "",
+            "section": "",
+            "order": 2,
+            "modified": "2026-12-20 12:53:46",
+            "status": "publish"
+        },
+        {
+            "id": 9626,
+            "slug": "how-it-works",
+            "title": "How It Works",
+            "excerpt": "",
+            "section": "",
+            "order": 3,
+            "modified": "2026-12-20 12:53:47",
+            "status": "publish"
+        },
+        {
+            "id": 9627,
+            "slug": "key-features",
+            "title": "Key Features",
+            "excerpt": "",
+            "section": "",
+            "order": 4,
+            "modified": "2026-12-20 12:53:47",
+            "status": "publish"
+        },
+        {
+            "id": 9630,
+            "slug": "technical-details",
+            "title": "Technical Details",
+            "excerpt": "",
+            "section": "",
+            "order": 5,
+            "modified": "2026-12-20 12:53:47",
+            "status": "publish"
+        },
+        {
+            "id": 9631,
+            "slug": "quick-start-guidance",
+            "title": "Quick Start Guidance",
+            "excerpt": "",
+            "section": "",
+            "order": 6,
+            "modified": "2026-12-20 12:53:47",
+            "status": "publish"
+        },
+        {
+            "id": 9633,
+            "slug": "troubleshooting-diagnostics",
+            "title": "Troubleshooting/Diagnostics",
+            "excerpt": "",
+            "section": "",
+            "order": 7,
+            "modified": "2026-12-20 12:53:47",
+            "status": "publish"
+        },
+        {
+            "id": 9634,
+            "slug": "session-id",
+            "title": "Session ID",
+            "excerpt": "",
+            "section": "",
+            "order": 8,
+            "modified": "2026-12-20 12:53:47",
+            "status": "publish"
+        },
+        {
+            "id": 9635,
+            "slug": "automatic-cleanup",
+            "title": "Automatic Cleanup",
+            "excerpt": "",
+            "section": "",
+            "order": 9,
+            "modified": "2026-12-20 12:53:47",
+            "status": "publish"
+        }
+    ],
+    "images": [
+        {
+            "file": "tradosAImonitor_main-scaled.png",
+            "id": 8785,
+            "url": "https://multifarious.filkin.com/wp-content/uploads/2025/10/tradosAImonitor_main-scaled.png",
+            "sha1": "ada89f201f4910ea9333cc709713dc777bb77a67"
+        },
+        {
+            "file": "tradosAImonitor_settings-scaled.png",
+            "id": 8786,
+            "url": "https://multifarious.filkin.com/wp-content/uploads/2025/10/tradosAImonitor_settings-scaled.png",
+            "sha1": "4572eae9a82e9898c00957b75d47309b55443114"
+        },
+        {
+            "file": "tradosAImonitor_explain.png",
+            "id": 8787,
+            "url": "https://multifarious.filkin.com/wp-content/uploads/2025/10/tradosAImonitor_explain.png",
+            "sha1": "fff2d39d6e0b62692642e5b2cc32ca7b014c2dad"
+        }
+    ]
+}

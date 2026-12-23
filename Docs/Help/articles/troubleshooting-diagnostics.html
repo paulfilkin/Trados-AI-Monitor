@@ -1,0 +1,87 @@
+<p class="font-claude-response-body whitespace-normal break-words">Trados AI Monitor creates files for operation and diagnostics. Understanding these files can help you troubleshoot issues or provide information to support.</p>
+
+<h3 class="font-claude-response-heading text-text-100 mt-1 -mb-0.5">Log Files</h3>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>Location:</strong> <code class="bg-text-200/5 border border-0.5 border-border-300 text-danger-000 whitespace-pre-wrap rounded-[0.4rem] px-1 py-px text-[0.9rem]">C:\Users\[username]\AppData\Roaming\TradosAIMonitor\logs\</code></p>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>Quick Access:</strong> Press <code class="bg-text-200/5 border border-0.5 border-border-300 text-danger-000 whitespace-pre-wrap rounded-[0.4rem] px-1 py-px text-[0.9rem]">Win + R</code>, type <code class="bg-text-200/5 border border-0.5 border-border-300 text-danger-000 whitespace-pre-wrap rounded-[0.4rem] px-1 py-px text-[0.9rem]">%AppData%\TradosAIMonitor\logs\</code>, press Enter</p>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>Files:</strong></p>
+
+<ul class="[&amp;:not(:last-child)_ul]:pb-1 [&amp;:not(:last-child)_ol]:pb-1 list-disc space-y-2.5 pl-7">
+ 	<li class="whitespace-normal break-words"><code class="bg-text-200/5 border border-0.5 border-border-300 text-danger-000 whitespace-pre-wrap rounded-[0.4rem] px-1 py-px text-[0.9rem]">TradosAIMonitor-YYYY-MM-DD.log</code> - Daily log file with all application activity</li>
+ 	<li class="whitespace-normal break-words"><code class="bg-text-200/5 border border-0.5 border-border-300 text-danger-000 whitespace-pre-wrap rounded-[0.4rem] px-1 py-px text-[0.9rem]">archive\</code> folder - Previous days' logs (kept for 7 days, then automatically deleted)</li>
+</ul>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>What They Contain:</strong></p>
+
+<ul class="[&amp;:not(:last-child)_ul]:pb-1 [&amp;:not(:last-child)_ol]:pb-1 list-disc space-y-2.5 pl-7">
+ 	<li class="whitespace-normal break-words">Application startup and shutdown</li>
+ 	<li class="whitespace-normal break-words">Proxy operations (start, stop, errors)</li>
+ 	<li class="whitespace-normal break-words">API calls captured from Trados Studio</li>
+ 	<li class="whitespace-normal break-words">Error messages with details</li>
+ 	<li class="whitespace-normal break-words">License validation</li>
+ 	<li class="whitespace-normal break-words">Database operations</li>
+</ul>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>When to Check:</strong></p>
+
+<ul class="[&amp;:not(:last-child)_ul]:pb-1 [&amp;:not(:last-child)_ol]:pb-1 list-disc space-y-2.5 pl-7">
+ 	<li class="whitespace-normal break-words">Application won't start</li>
+ 	<li class="whitespace-normal break-words">API calls aren't being captured</li>
+ 	<li class="whitespace-normal break-words">Proxy configuration problems</li>
+ 	<li class="whitespace-normal break-words">Unexpected errors or crashes</li>
+</ul>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>How to View:</strong> Open the most recent <code class="bg-text-200/5 border border-0.5 border-border-300 text-danger-000 whitespace-pre-wrap rounded-[0.4rem] px-1 py-px text-[0.9rem]">.log</code> file with Notepad. Search for <code class="bg-text-200/5 border border-0.5 border-border-300 text-danger-000 whitespace-pre-wrap rounded-[0.4rem] px-1 py-px text-[0.9rem]">ERROR</code> or <code class="bg-text-200/5 border border-0.5 border-border-300 text-danger-000 whitespace-pre-wrap rounded-[0.4rem] px-1 py-px text-[0.9rem]">WARN</code> to find problems quickly.</p>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>For Support:</strong> If you need help, attach the most recent log file when contacting support.</p>
+
+<h3 class="font-claude-response-heading text-text-100 mt-1 -mb-0.5">Proxy Snapshot File</h3>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>Location:</strong> <code class="bg-text-200/5 border border-0.5 border-border-300 text-danger-000 whitespace-pre-wrap rounded-[0.4rem] px-1 py-px text-[0.9rem]">C:\Users\[username]\AppData\Local\Temp\</code></p>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>Quick Access:</strong> Press <code class="bg-text-200/5 border border-0.5 border-border-300 text-danger-000 whitespace-pre-wrap rounded-[0.4rem] px-1 py-px text-[0.9rem]">Win + R</code>, type <code class="bg-text-200/5 border border-0.5 border-border-300 text-danger-000 whitespace-pre-wrap rounded-[0.4rem] px-1 py-px text-[0.9rem]">%TEMP%</code>, press Enter</p>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>Filename:</strong> <code class="bg-text-200/5 border border-0.5 border-border-300 text-danger-000 whitespace-pre-wrap rounded-[0.4rem] px-1 py-px text-[0.9rem]">TradosProxy_Snapshot_[sessionId].json</code></p>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>What It Does:</strong></p>
+
+<ul class="[&amp;:not(:last-child)_ul]:pb-1 [&amp;:not(:last-child)_ol]:pb-1 list-disc space-y-2.5 pl-7">
+ 	<li class="whitespace-normal break-words">Captures your original proxy settings before monitoring starts</li>
+ 	<li class="whitespace-normal break-words">Ensures your proxy configuration is restored when monitoring stops</li>
+ 	<li class="whitespace-normal break-words">Used to recover proxy settings if the application crashes</li>
+ 	<li class="whitespace-normal break-words">Protects corporate proxy configurations</li>
+</ul>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>When It's Created:</strong></p>
+
+<ul class="[&amp;:not(:last-child)_ul]:pb-1 [&amp;:not(:last-child)_ol]:pb-1 list-disc space-y-2.5 pl-7">
+ 	<li class="whitespace-normal break-words">When you start the application</li>
+ 	<li class="whitespace-normal break-words">Deleted automatically when you close the application normally</li>
+</ul>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>What It Contains:</strong></p>
+
+<ul class="[&amp;:not(:last-child)_ul]:pb-1 [&amp;:not(:last-child)_ol]:pb-1 list-disc space-y-2.5 pl-7">
+ 	<li class="whitespace-normal break-words">Whether proxy was enabled</li>
+ 	<li class="whitespace-normal break-words">Proxy server address</li>
+ 	<li class="whitespace-normal break-words">Bypass list for local addresses</li>
+ 	<li class="whitespace-normal break-words">PAC file URL (if used)</li>
+ 	<li class="whitespace-normal break-words">WinHTTP proxy settings</li>
+</ul>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>Why It Matters:</strong> Without this file, the application couldn't restore your original internet settings after monitoring. The Watchdog uses this file to restore your proxy if the application crashes.</p>
+
+<h3 class="font-claude-response-heading text-text-100 mt-1 -mb-0.5">Heartbeat File</h3>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>Location:</strong> <code class="bg-text-200/5 border border-0.5 border-border-300 text-danger-000 whitespace-pre-wrap rounded-[0.4rem] px-1 py-px text-[0.9rem]">C:\Users\[username]\AppData\Local\Temp\</code></p>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>Filename:</strong> <code class="bg-text-200/5 border border-0.5 border-border-300 text-danger-000 whitespace-pre-wrap rounded-[0.4rem] px-1 py-px text-[0.9rem]">TradosProxy_Heartbeat_[sessionId].txt</code></p>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>What It Does:</strong></p>
+
+<ul class="[&amp;:not(:last-child)_ul]:pb-1 [&amp;:not(:last-child)_ol]:pb-1 list-disc space-y-2.5 pl-7">
+ 	<li class="whitespace-normal break-words">Proves the application is still running</li>
+ 	<li class="whitespace-normal break-words">Updated every 2 seconds with current timestamp</li>
+ 	<li class="whitespace-normal break-words">Monitored by Watchdog.exe to detect crashes</li>
+</ul>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>How It Works:</strong></p>
+
+<ol class="[&amp;:not(:last-child)_ul]:pb-1 [&amp;:not(:last-child)_ol]:pb-1 list-decimal space-y-2.5 pl-7">
+ 	<li class="whitespace-normal break-words">Application writes current time to this file every 2 seconds</li>
+ 	<li class="whitespace-normal break-words">Watchdog checks if the timestamp is getting updated</li>
+ 	<li class="whitespace-normal break-words">If updates stop for 8+ seconds → Watchdog assumes crash</li>
+ 	<li class="whitespace-normal break-words">Watchdog restores your proxy settings automatically</li>
+ 	<li class="whitespace-normal break-words">Watchdog cleans up and exits</li>
+</ol>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>When It's Created:</strong></p>
+
+<ul class="[&amp;:not(:last-child)_ul]:pb-1 [&amp;:not(:last-child)_ol]:pb-1 list-disc space-y-2.5 pl-7">
+ 	<li class="whitespace-normal break-words">When you start the application</li>
+ 	<li class="whitespace-normal break-words">Deleted automatically when you close the application normally</li>
+</ul>
+<p class="font-claude-response-body whitespace-normal break-words"><strong>Why It Matters:</strong> This file is your safety net. If the application crashes or freezes, Watchdog detects it and restores your internet connection automatically.</p>
