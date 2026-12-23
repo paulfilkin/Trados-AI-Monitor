@@ -171,7 +171,7 @@ TradosAIMonitor/
 │   ├── Refusal.cs                  # Reads why a provider refused a call
 │   ├── TrustedCertificates.cs      # Asks Windows to trust it, and removes earlier ones
 │   ├── UninstallCleanup.cs         # What the application does when it is uninstalled
-│   ├── WindowPlacement.cs          # Main window size and position at startup
+│   ├── WindowPlacement.cs          # Size and position of the windows when they open
 │   └── WinHttpCleanup.cs           # Clears a WinHTTP proxy left by an earlier version
 │
 ├── Resources/
@@ -681,7 +681,7 @@ LanguageManager.SetLanguage("de");   // sets the culture and saves it
 
 **Height:** Follows the text, which has a different length in each language. The text scrolls only when the screen is too small for it.
 
-### 9. WindowPlacement.cs - Startup Position
+### 9. WindowPlacement.cs - Size and Position
 
 **Operation:** `MainWindow` calls `OpenOnPointerMonitor` in its constructor, which reads the size in the XAML. The rest happens when the window has a handle and is not shown yet.
 1. Find the monitor with the mouse pointer, its working area and its scaling
@@ -691,7 +691,7 @@ LanguageManager.SetLanguage("de");   // sets the culture and saves it
 
 **Why It Exists:** WPF works out the first size at the main monitor's scaling and keeps those pixels on the monitor it opens on. With the main monitor at 225%, the window was larger than a 1920 x 1080 monitor at 100% and its title bar was off the screen.
 
-The other windows open over the main window and take their scaling from its monitor.
+**Windows with an owner:** `SettingsWindow`, `UpdateWindow`, `PriceChangesWindow` and `ExplanationWindow` call `OpenOverOwner`. It works the same way with the owner's monitor. `FitOver` centres the window over its owner and moves it as far as it takes to stay inside the working area. `AboutWindow` does not use it, because its height follows its text.
 
 ### 10. WinHttpCleanup.cs - Leftover WinHTTP Proxy
 
@@ -906,8 +906,6 @@ WPF does not take the direction from the language, so the application sets it:
 **Output Type:** WinExe (Windows application, no console)
 
 **Self-Contained:** The installer is made from a self-contained publish. The zip on GitHub is not self-contained and needs the .NET 10 Desktop Runtime.
-
-**Windows Forms:** `UseWindowsForms` is on because `SettingsWindow` uses it to find its monitor.
 
 ### Helper Programs
 

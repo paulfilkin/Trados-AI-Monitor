@@ -59,5 +59,38 @@ namespace TradosAIMonitor.Tests
             Assert.Equal(900, fit.MinWidth);
             Assert.Equal(600, fit.MinHeight);
         }
+
+        [Fact]
+        public void A_window_over_its_owner_has_its_normal_size_on_a_monitor_with_less_scaling()
+        {
+            // Settings, over the main window on a monitor above a main one at 225%
+            var fit = WindowPlacement.FitOver(new PixelRect(2134, -914, 1000, 700), new PixelRect(1674, -1080, 1920, 1032), scale: 1,
+                width: 1000, height: 820, minWidth: 820, minHeight: 560);
+
+            Assert.Equal(new PixelRect(2134, -974, 1000, 820), fit.Bounds);
+        }
+
+        [Theory]
+        [InlineData(-900, -1080, -246, -1080)]
+        [InlineData(1400, -300, 674, -868)]
+        public void A_window_over_its_owner_stays_inside_the_monitor(int ownerLeft, int ownerTop, int expectedLeft, int expectedTop)
+        {
+            var fit = WindowPlacement.FitOver(new PixelRect(ownerLeft, ownerTop, 1000, 700), new PixelRect(-246, -1080, 1920, 1032), scale: 1,
+                width: 1000, height: 820, minWidth: 820, minHeight: 560);
+
+            Assert.Equal(new PixelRect(expectedLeft, expectedTop, 1000, 820), fit.Bounds);
+        }
+
+        [Fact]
+        public void A_window_over_its_owner_shrinks_on_a_monitor_that_is_too_small()
+        {
+            var workArea = new PixelRect(0, 0, 1600, 900);
+
+            var fit = WindowPlacement.FitOver(new PixelRect(100, 100, 1400, 700), workArea, scale: 2, width: 1000, height: 820, minWidth: 820, minHeight: 560);
+
+            Assert.Equal(workArea, fit.Bounds);
+            Assert.Equal(800, fit.MinWidth);
+            Assert.Equal(450, fit.MinHeight);
+        }
     }
 }

@@ -1,5 +1,6 @@
 using System.Windows;
 using TradosAIMonitor.Resources;
+using TradosAIMonitor.Services;
 
 namespace TradosAIMonitor
 {
@@ -11,6 +12,7 @@ namespace TradosAIMonitor
         {
             InitializeComponent();
             FlowDirection = LanguageManager.FlowDirection;
+            WindowPlacement.OpenOverOwner(this);
             DataContext = this;
         }
 

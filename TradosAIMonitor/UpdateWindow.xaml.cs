@@ -20,6 +20,7 @@ namespace TradosAIMonitor
         {
             InitializeComponent();
             FlowDirection = LanguageManager.FlowDirection;
+            WindowPlacement.OpenOverOwner(this);
 
             _release = release;
             HeadingText.Text = string.Format(Strings.Update_Heading, release.Version);

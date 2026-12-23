@@ -15,6 +15,7 @@ namespace TradosAIMonitor
         {
             InitializeComponent();
             FlowDirection = LanguageManager.FlowDirection;
+            WindowPlacement.OpenOverOwner(this);
 
             IntroText.Text = string.Format(Strings.Prices_Intro, PriceList.SourceName);
             ChangesGrid.ItemsSource = changes.Select(change => new Row(change)).ToList();

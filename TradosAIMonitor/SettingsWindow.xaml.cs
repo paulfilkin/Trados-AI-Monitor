@@ -11,7 +11,6 @@ using TradosAIMonitor.Data;
 using TradosAIMonitor.Resources;
 using TradosAIMonitor.Services;
 using TradosAIMonitor.Updates;
-using WinForms = System.Windows.Forms;
 using System.ComponentModel;
 
 namespace TradosAIMonitor
@@ -29,8 +28,8 @@ namespace TradosAIMonitor
         {
             InitializeComponent();
             FlowDirection = LanguageManager.FlowDirection;
+            WindowPlacement.OpenOverOwner(this);
 
-            // Ensure window appears on a visible screen
             Loaded += SettingsWindow_Loaded;
             Closing += SettingsWindow_Closing;
 
@@ -537,45 +536,7 @@ namespace TradosAIMonitor
 
         private void SettingsWindow_Loaded(object? sender, RoutedEventArgs e)
         {
-            EnsureWindowIsVisible();
             SearchBox.Focus();
-        }
-
-        private void EnsureWindowIsVisible()
-        {
-            // Get DPI scale factor for this window
-            var source = PresentationSource.FromVisual(this);
-            double dpiScaleX = source?.CompositionTarget?.TransformToDevice.M11 ?? 1.0;
-            double dpiScaleY = source?.CompositionTarget?.TransformToDevice.M22 ?? 1.0;
-
-            // Get the screen where the owner window is (or current screen if no owner)
-            WinForms.Screen targetScreen;
-
-            if (this.Owner != null)
-            {
-                var ownerCentre = new System.Drawing.Point(
-                    (int)((this.Owner.Left + this.Owner.Width / 2) * dpiScaleX),
-                    (int)((this.Owner.Top + this.Owner.Height / 2) * dpiScaleY));
-                targetScreen = WinForms.Screen.FromPoint(ownerCentre);
-            }
-            else
-            {
-                targetScreen = WinForms.Screen.FromPoint(
-                    new System.Drawing.Point((int)(this.Left * dpiScaleX), (int)(this.Top * dpiScaleY)));
-            }
-
-            var workingArea = targetScreen.WorkingArea;
-
-            // Convert physical pixels to WPF units
-            double maxWidth = (workingArea.Width / dpiScaleX) - 100;
-            double maxHeight = (workingArea.Height / dpiScaleY) - 100;
-
-            if (this.Width > maxWidth) this.Width = maxWidth;
-            if (this.Height > maxHeight) this.Height = maxHeight;
-
-            // Centre the window on the target screen (convert back to WPF units)
-            this.Left = (workingArea.Left / dpiScaleX) + ((workingArea.Width / dpiScaleX) - this.Width) / 2;
-            this.Top = (workingArea.Top / dpiScaleY) + ((workingArea.Height / dpiScaleY) - this.Height) / 2;
         }
     }
 }
