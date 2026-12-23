@@ -72,6 +72,7 @@
 ### The window and the export
 
 - The main window opens whole on the monitor with the mouse pointer, and shows the cost column.
+- Settings opens at its normal size on a monitor with less scaling than the main one.  It was far too large there.
 - After a restart the list shows the latest 100 calls instead of the first 100.
 - Accented and other special characters are shown correctly.  Calls already recorded are repaired.
 - The Excel export has the service tier, the cached and cache-write tokens, a mark for explanations and the reason for a
