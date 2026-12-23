@@ -213,9 +213,7 @@
 Trados Studio를 평소처럼 사용하면 지원되는 AI 제공업체에 대한 Trados Studio의 모든 호출이 기록됩니다. 다른 프로그램의 호출은 기록되지 않습니다.</value>
   </data>
   <data name="Main_StartedTitle" xml:space="preserve">
-    <value>Trados Studio를 정상적으로 사용 - 모든 OpenAI 호출이 캡처됩니다.
-Trados AI Monitor 시작 실패:
-모니터링 시작 실패</value>
+    <value>Trados AI Monitor 시작됨</value>
   </data>
   <data name="Main_StartError" xml:space="preserve">
     <value>모니터링을 시작하지 못했습니다:
@@ -375,6 +373,69 @@ Trados AI Monitor 시작 실패:
   </data>
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>다른 프로그램에서 이미 포트 8888을 사용하고 있습니다. 해당 프로그램을 닫고 다시 시도하세요.</value>
+  </data>
+  <data name="Update_Notice" xml:space="preserve">
+    <value>업데이트 있음: {0}</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>소프트웨어 업데이트</value>
+  </data>
+  <data name="Update_Heading" xml:space="preserve">
+    <value>Trados AI Monitor {0}을(를) 사용할 수 있습니다</value>
+  </data>
+  <data name="Update_Current" xml:space="preserve">
+    <value>현재 버전은 {0}입니다.</value>
+  </data>
+  <data name="Update_NotesHeader" xml:space="preserve">
+    <value>새로운 기능</value>
+  </data>
+  <data name="Update_InstallHint" xml:space="preserve">
+    <value>Trados AI Monitor가 업데이트를 다운로드하고 정품인지 확인합니다. 그런 다음 종료하고 업데이트한 후 다시 시작합니다. 모니터링 중이면 먼저 중지되며, 이후에 다시 시작하면 됩니다.</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>다운로드 및 설치({0}MB)</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>나중에</value>
+  </data>
+  <data name="Update_Progress" xml:space="preserve">
+    <value>다운로드 중: {0}%</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>업데이트 확인 중...</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>최신 버전입니다({0}).</value>
+  </data>
+  <data name="Update_ErrorConnection" xml:space="preserve">
+    <value>웹사이트에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.</value>
+  </data>
+  <data name="Update_ErrorAnswer" xml:space="preserve">
+    <value>웹사이트에서 예기치 않은 응답을 보냈습니다. 나중에 다시 시도하세요.</value>
+  </data>
+  <data name="Update_ErrorNotGenuine" xml:space="preserve">
+    <value>다운로드한 파일이 게시된 파일과 달라서 삭제했습니다. 아무것도 설치되지 않았습니다.</value>
+  </data>
+  <data name="Update_ErrorFile" xml:space="preserve">
+    <value>업데이트를 저장할 수 없습니다: {0}</value>
+  </data>
+  <data name="Update_ErrorStart" xml:space="preserve">
+    <value>설치 프로그램을 시작할 수 없습니다: {0}</value>
+  </data>
+  <data name="Update_OtherCopy" xml:space="preserve">
+    <value>다른 Trados AI Monitor가 실행 중입니다. 종료한 후 다시 시도하세요.</value>
+  </data>
+  <data name="Settings_UpdatesPage" xml:space="preserve">
+    <value>업데이트</value>
+  </data>
+  <data name="Settings_UpdatesCheck" xml:space="preserve">
+    <value>Trados AI Monitor를 시작할 때 업데이트 확인</value>
+  </data>
+  <data name="Settings_UpdatesHint" xml:space="preserve">
+    <value>확인할 때 응용 프로그램의 이름과 버전을 multifarious.filkin.com으로 보냅니다. 사용자나 작업에 대한 정보는 보내지 않습니다.</value>
+  </data>
+  <data name="Settings_UpdatesCheckNow" xml:space="preserve">
+    <value>지금 확인</value>
   </data>
   <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
     <value>기록된 호출, 가격, 설정, API 키 및 로그도 삭제하시겠습니까?

@@ -374,6 +374,69 @@
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>المنفذ 8888 مستخدم بالفعل من قِبل برنامج آخر. أغلق ذلك البرنامج وحاول مرة أخرى.</value>
   </data>
+  <data name="Update_Notice" xml:space="preserve">
+    <value>يتوفر تحديث: {0}</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>تحديث البرنامج</value>
+  </data>
+  <data name="Update_Heading" xml:space="preserve">
+    <value>يتوفر Trados AI Monitor {0}</value>
+  </data>
+  <data name="Update_Current" xml:space="preserve">
+    <value>لديك الإصدار {0}.</value>
+  </data>
+  <data name="Update_NotesHeader" xml:space="preserve">
+    <value>ما الجديد</value>
+  </data>
+  <data name="Update_InstallHint" xml:space="preserve">
+    <value>ينزّل Trados AI Monitor التحديث ويتحقق من أنه أصلي. ثم يُغلق ويُحدَّث ويبدأ من جديد. إذا كانت المراقبة قيد التشغيل، فستتوقف أولاً، ثم تبدأها أنت مجددًا بعد ذلك.</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>تنزيل وتثبيت ({0} ميغابايت)</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>لاحقًا</value>
+  </data>
+  <data name="Update_Progress" xml:space="preserve">
+    <value>جارٍ التنزيل: {0}%</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>جارٍ البحث عن تحديثات...</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>لديك أحدث إصدار ({0}).</value>
+  </data>
+  <data name="Update_ErrorConnection" xml:space="preserve">
+    <value>تعذر الوصول إلى الموقع. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</value>
+  </data>
+  <data name="Update_ErrorAnswer" xml:space="preserve">
+    <value>أعطى الموقع إجابة غير متوقعة. حاول مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="Update_ErrorNotGenuine" xml:space="preserve">
+    <value>الملف الذي تم تنزيله ليس الملف المنشور، لذلك تم حذفه. لم يتم تثبيت أي شيء.</value>
+  </data>
+  <data name="Update_ErrorFile" xml:space="preserve">
+    <value>تعذر حفظ التحديث: {0}</value>
+  </data>
+  <data name="Update_ErrorStart" xml:space="preserve">
+    <value>تعذر بدء برنامج التثبيت: {0}</value>
+  </data>
+  <data name="Update_OtherCopy" xml:space="preserve">
+    <value>هناك نسخة أخرى من Trados AI Monitor قيد التشغيل. أغلقها ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="Settings_UpdatesPage" xml:space="preserve">
+    <value>التحديثات</value>
+  </data>
+  <data name="Settings_UpdatesCheck" xml:space="preserve">
+    <value>البحث عن تحديثات عند بدء Trados AI Monitor</value>
+  </data>
+  <data name="Settings_UpdatesHint" xml:space="preserve">
+    <value>يرسل البحث اسم التطبيق وإصداره إلى multifarious.filkin.com. ولا يرسل أي شيء عنك أو عن عملك.</value>
+  </data>
+  <data name="Settings_UpdatesCheckNow" xml:space="preserve">
+    <value>البحث الآن</value>
+  </data>
   <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
     <value>هل تريد أيضًا حذف الاستدعاءات المسجلة والأسعار والإعدادات ومفاتيح API والسجلات؟
 

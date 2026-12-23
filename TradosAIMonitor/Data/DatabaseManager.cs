@@ -112,7 +112,8 @@ namespace TradosAIMonitor.Data
                     ExplainProvider TEXT,
                     ExplanationPrompt TEXT,
                     DefaultPricingVersion TEXT,
-                    ProxyBypassList TEXT
+                    ProxyBypassList TEXT,
+                    CheckForUpdates INTEGER NOT NULL DEFAULT 1
                 );
 
                 CREATE TABLE IF NOT EXISTS ExplainAccounts (
@@ -223,6 +224,7 @@ namespace TradosAIMonitor.Data
 
             bool hasDefaultPricingVersion = false;
             bool hasProxyBypassList = false;
+            bool hasCheckForUpdates = false;
 
             using (var reader = checkSettingsCommand.ExecuteReader())
             {
@@ -231,6 +233,7 @@ namespace TradosAIMonitor.Data
                     var columnName = reader.GetString(1);
                     if (columnName == "DefaultPricingVersion") hasDefaultPricingVersion = true;
                     if (columnName == "ProxyBypassList") hasProxyBypassList = true;
+                    if (columnName == "CheckForUpdates") hasCheckForUpdates = true;
                 }
             }
 
@@ -255,6 +258,14 @@ namespace TradosAIMonitor.Data
                 updateCommand.ExecuteNonQuery();
 
                 LogManager.Info("Database migrated: Added ProxyBypassList column to AppSettings");
+            }
+
+            if (!hasCheckForUpdates)
+            {
+                var alterCommand = connection.CreateCommand();
+                alterCommand.CommandText = "ALTER TABLE AppSettings ADD COLUMN CheckForUpdates INTEGER NOT NULL DEFAULT 1";
+                alterCommand.ExecuteNonQuery();
+                LogManager.Info("Database migrated: Added CheckForUpdates column to AppSettings");
             }
 
             // Check if CacheWritePrice column exists in PriceList
@@ -1087,7 +1098,7 @@ namespace TradosAIMonitor.Data
             connection.Open();
 
             var command = connection.CreateCommand();
-            command.CommandText = "SELECT ExplainProvider, ExplanationPrompt, ProxyBypassList FROM AppSettings WHERE Id = 1";
+            command.CommandText = "SELECT ExplainProvider, ExplanationPrompt, ProxyBypassList, CheckForUpdates FROM AppSettings WHERE Id = 1";
 
             var settings = new AppSettingsData();
             using (var reader = command.ExecuteReader())
@@ -1097,6 +1108,7 @@ namespace TradosAIMonitor.Data
                     settings.ExplainProviderId = reader.IsDBNull(0) ? Provider.OpenAI.Id : reader.GetString(0);
                     settings.ExplanationPrompt = reader.IsDBNull(1) ? "" : reader.GetString(1);
                     settings.ProxyBypassList = reader.IsDBNull(2) ? DefaultProxyBypassList : reader.GetString(2);
+                    settings.CheckForUpdates = reader.GetInt32(3) == 1;
                 }
             }
 
@@ -1119,15 +1131,17 @@ namespace TradosAIMonitor.Data
             var command = connection.CreateCommand();
             // The version of the installed prices is in the same row and stays as it is
             command.CommandText = @"
-                INSERT INTO AppSettings (Id, ExplainProvider, ExplanationPrompt, ProxyBypassList)
-                VALUES (1, @provider, @prompt, @bypass)
+                INSERT INTO AppSettings (Id, ExplainProvider, ExplanationPrompt, ProxyBypassList, CheckForUpdates)
+                VALUES (1, @provider, @prompt, @bypass, @updates)
                 ON CONFLICT (Id) DO UPDATE SET
                     ExplainProvider = excluded.ExplainProvider,
                     ExplanationPrompt = excluded.ExplanationPrompt,
-                    ProxyBypassList = excluded.ProxyBypassList;";
+                    ProxyBypassList = excluded.ProxyBypassList,
+                    CheckForUpdates = excluded.CheckForUpdates;";
             command.Parameters.AddWithValue("@provider", settings.ExplainProviderId);
             command.Parameters.AddWithValue("@prompt", settings.ExplanationPrompt ?? "");
             command.Parameters.AddWithValue("@bypass", settings.ProxyBypassList ?? DefaultProxyBypassList);
+            command.Parameters.AddWithValue("@updates", settings.CheckForUpdates ? 1 : 0);
             command.ExecuteNonQuery();
 
             foreach (var (providerId, account) in settings.ExplainAccounts)
@@ -1205,12 +1219,13 @@ namespace TradosAIMonitor.Data
         public double? Cost { get; set; } = 0.0;
 
         /// <summary>
-        /// Whether the provider refused the call, which then used nothing and cost nothing.
+        /// Whether the provider refused the call, or failed to answer it, which then used nothing and cost nothing.
         /// </summary>
         public bool IsRefused { get; set; }
 
         /// <summary>
-        /// The HTTP status of the response. Null when it is not known, as for a call that an earlier version recorded.
+        /// The HTTP status of the response. Null when it is not known, as for a call that an earlier version recorded,
+        /// or when it says nothing about a call that failed.
         /// </summary>
         public int? StatusCode { get; set; }
 
@@ -1259,5 +1274,10 @@ namespace TradosAIMonitor.Data
 
         public string ExplanationPrompt { get; set; } = "";
         public string ProxyBypassList { get; set; } = DatabaseManager.DefaultProxyBypassList;
+
+        /// <summary>
+        /// Whether the application looks for a newer version at each start.
+        /// </summary>
+        public bool CheckForUpdates { get; set; } = true;
     }
 }

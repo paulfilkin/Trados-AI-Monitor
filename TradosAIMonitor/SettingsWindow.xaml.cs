@@ -10,6 +10,7 @@ using System.Windows.Navigation;
 using TradosAIMonitor.Data;
 using TradosAIMonitor.Resources;
 using TradosAIMonitor.Services;
+using TradosAIMonitor.Updates;
 using WinForms = System.Windows.Forms;
 using System.ComponentModel;
 
@@ -110,6 +111,8 @@ namespace TradosAIMonitor
             // Set proxy bypass list
             ProxyBypassBox.Text = _appSettings.ProxyBypassList ?? DatabaseManager.DefaultProxyBypassList;
 
+            CheckForUpdatesBox.IsChecked = _appSettings.CheckForUpdates;
+
             _isLoading = false;
         }
 
@@ -143,6 +146,7 @@ namespace TradosAIMonitor
             _appSettings.ExplainAccount = new ExplainAccount(ApiKeyBox.Password?.Trim() ?? "", ModelComboBox.SelectedItem?.ToString() ?? "");
             _appSettings.ExplanationPrompt = PromptTemplateBox.Text;
             _appSettings.ProxyBypassList = ProxyBypassBox.Text?.Trim() ?? DatabaseManager.DefaultProxyBypassList;
+            _appSettings.CheckForUpdates = CheckForUpdatesBox.IsChecked == true;
 
             // No part of the key goes in the log: users send their logs when they ask for support
             LogManager.Info($"Saving settings. API key: {(_appSettings.ExplainAccount.ApiKey.Length == 0 ? "not entered" : "entered")}");
@@ -172,6 +176,57 @@ namespace TradosAIMonitor
 
             if (answer == MessageBoxResult.Yes)
                 PromptTemplateBox.Text = ExplainPrompt.Default;
+        }
+
+        /// <summary>
+        /// A newer version that Check now found.
+        /// </summary>
+        public UpdateRelease? NewerRelease { get; private set; }
+
+        /// <summary>
+        /// Its installer, when the user chose to install it. The main window closes the application and starts it.
+        /// </summary>
+        public string? InstallerPath { get; private set; }
+
+        private void CheckForUpdatesBox_Click(object sender, RoutedEventArgs e)
+        {
+            SaveAppSettings();
+        }
+
+        private async void CheckNowButton_Click(object sender, RoutedEventArgs e)
+        {
+            CheckNowButton.IsEnabled = false;
+            UpdateResultText.Text = Strings.Update_Checking;
+            try
+            {
+                var release = await UpdateClient.Default.FindNewerAsync();
+                UpdateResultText.Text = release == null
+                    ? string.Format(Strings.Update_UpToDate, UpdateClient.Default.Current)
+                    : string.Format(Strings.Update_Heading, release.Version);
+
+                // The user can close the window during the check
+                if (release == null || !IsVisible)
+                    return;
+
+                NewerRelease = release;
+                InstallerPath = UpdateWindow.Offer(this, release);
+                if (InstallerPath != null)
+                {
+                    Close();
+                    // A price that is not saved can keep it open
+                    if (IsVisible)
+                        InstallerPath = null;
+                }
+            }
+            catch (UpdateException ex)
+            {
+                LogManager.Warn($"The check for updates failed: {ex.Problem}, {ex.Message}");
+                UpdateResultText.Text = UpdateText.Of(ex);
+            }
+            finally
+            {
+                CheckNowButton.IsEnabled = true;
+            }
         }
 
         private void ApiKeyBox_PasswordChanged(object sender, RoutedEventArgs e)

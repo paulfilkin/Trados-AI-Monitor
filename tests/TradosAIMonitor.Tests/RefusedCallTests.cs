@@ -57,6 +57,32 @@ namespace TradosAIMonitor.Tests
             Assert.Equal(Strings.Main_NoPrice, call.CostText);
         }
 
+        [Theory]
+        [InlineData("""{"status":"failed","error":{"code":"server_error","message":"The model failed"},"usage":null}""")]
+        [InlineData("event: response.created\ndata: {\"type\":\"response.created\",\"response\":{\"status\":\"in_progress\",\"error\":null}}\n\nevent: response.failed\ndata: {\"type\":\"response.failed\",\"response\":{\"status\":\"failed\",\"error\":{\"code\":\"server_error\",\"message\":\"The model failed\"},\"usage\":null}}\n\n")]
+        public void A_response_that_failed_after_it_was_accepted_is_not_a_free_call(string response)
+        {
+            using var file = new TemporaryDatabase();
+            var database = file.Open();
+            var id = ReadAndStore(database, Provider.OpenAI, CallFormat.Responses, response, 200).Id;
+
+            var call = database.GetCallById(id)!;
+            Assert.Equal((true, null, 0), (call.IsRefused, call.StatusCode, call.TotalTokens));
+            Assert.Equal(Strings.Main_Refused, call.CostText);
+            Assert.Equal("The model failed", Refusal.ReasonIn(call.FullResponse));
+        }
+
+        [Fact]
+        public void A_response_that_used_tokens_before_it_failed_keeps_its_usage()
+        {
+            using var file = new TemporaryDatabase();
+
+            var call = ReadAndStore(file.Open(), Provider.OpenAI, CallFormat.Responses,
+                """{"status":"failed","error":{"message":"No"},"usage":{"input_tokens":10,"output_tokens":5,"total_tokens":15}}""", 200);
+
+            Assert.Equal((false, 200, 15), (call.IsRefused, call.StatusCode, call.TotalTokens));
+        }
+
         [Fact]
         public void The_model_of_a_refused_Gemini_call_has_no_prefix()
         {

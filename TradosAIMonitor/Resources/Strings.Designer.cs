@@ -551,6 +551,195 @@ namespace TradosAIMonitor.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Update available: {0}.
+        /// </summary>
+        public static string Update_Notice {
+            get {
+                return ResourceManager.GetString("Update_Notice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Software update.
+        /// </summary>
+        public static string Update_Title {
+            get {
+                return ResourceManager.GetString("Update_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Trados AI Monitor {0} is available.
+        /// </summary>
+        public static string Update_Heading {
+            get {
+                return ResourceManager.GetString("Update_Heading", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to You have version {0}..
+        /// </summary>
+        public static string Update_Current {
+            get {
+                return ResourceManager.GetString("Update_Current", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to What is new.
+        /// </summary>
+        public static string Update_NotesHeader {
+            get {
+                return ResourceManager.GetString("Update_NotesHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Trados AI Monitor downloads the update and checks that it is genuine. It then closes, updates and starts again. If monitoring is on, it stops first, and you start it again afterwards..
+        /// </summary>
+        public static string Update_InstallHint {
+            get {
+                return ResourceManager.GetString("Update_InstallHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Download and install ({0} MB).
+        /// </summary>
+        public static string Update_Install {
+            get {
+                return ResourceManager.GetString("Update_Install", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Later.
+        /// </summary>
+        public static string Update_Later {
+            get {
+                return ResourceManager.GetString("Update_Later", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Downloading: {0}%.
+        /// </summary>
+        public static string Update_Progress {
+            get {
+                return ResourceManager.GetString("Update_Progress", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Checking for updates....
+        /// </summary>
+        public static string Update_Checking {
+            get {
+                return ResourceManager.GetString("Update_Checking", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to You have the latest version ({0})..
+        /// </summary>
+        public static string Update_UpToDate {
+            get {
+                return ResourceManager.GetString("Update_UpToDate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The website could not be reached. Check your internet connection and try again..
+        /// </summary>
+        public static string Update_ErrorConnection {
+            get {
+                return ResourceManager.GetString("Update_ErrorConnection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The website gave an unexpected answer. Try again later..
+        /// </summary>
+        public static string Update_ErrorAnswer {
+            get {
+                return ResourceManager.GetString("Update_ErrorAnswer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The downloaded file is not the one that was published, so it was deleted. Nothing was installed..
+        /// </summary>
+        public static string Update_ErrorNotGenuine {
+            get {
+                return ResourceManager.GetString("Update_ErrorNotGenuine", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The update could not be saved: {0}.
+        /// </summary>
+        public static string Update_ErrorFile {
+            get {
+                return ResourceManager.GetString("Update_ErrorFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The installer could not be started: {0}.
+        /// </summary>
+        public static string Update_ErrorStart {
+            get {
+                return ResourceManager.GetString("Update_ErrorStart", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Another copy of Trados AI Monitor is running. Close it, then try again..
+        /// </summary>
+        public static string Update_OtherCopy {
+            get {
+                return ResourceManager.GetString("Update_OtherCopy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Updates.
+        /// </summary>
+        public static string Settings_UpdatesPage {
+            get {
+                return ResourceManager.GetString("Settings_UpdatesPage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Check for updates when Trados AI Monitor starts.
+        /// </summary>
+        public static string Settings_UpdatesCheck {
+            get {
+                return ResourceManager.GetString("Settings_UpdatesCheck", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The check sends the name and the version of the application to multifarious.filkin.com. It sends nothing about you or your work..
+        /// </summary>
+        public static string Settings_UpdatesHint {
+            get {
+                return ResourceManager.GetString("Settings_UpdatesHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Check now.
+        /// </summary>
+        public static string Settings_UpdatesCheckNow {
+            get {
+                return ResourceManager.GetString("Settings_UpdatesCheckNow", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Do you also want to delete your recorded calls, prices, settings, API keys and logs?.
         /// </summary>
         public static string Uninstall_DeleteDataQuestion {

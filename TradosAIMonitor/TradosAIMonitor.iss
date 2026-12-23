@@ -1,9 +1,9 @@
 [Setup]
 ; Basic Information
 AppName=Trados AI Monitor
-AppVersion=1.4.0
-AppVerName=Trados AI Monitor 1.4.0
-VersionInfoVersion=1.4.0.0
+AppVersion=2.0.0
+AppVerName=Trados AI Monitor 2.0.0
+VersionInfoVersion=2.0.0.0
 AppPublisher=multifarious
 AppPublisherURL=https://multifarious.filkin.com/
 AppId={{E5355187-3764-43F6-ACD8-39E3A00686A1}
@@ -15,7 +15,7 @@ UninstallDisplayIcon={app}\TradosAIMonitor.exe
 Compression=lzma2
 SolidCompression=yes
 OutputDir=..\Releases
-OutputBaseFilename=TradosAIMonitorSetup-1.4.0
+OutputBaseFilename=TradosAIMonitorSetup-2.0.0
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
@@ -45,6 +45,8 @@ Name: "desktopicon"; Description: "Create a &desktop icon"; GroupDescription: "A
 [Run]
 ; Option to launch after install
 Filename: "{app}\TradosAIMonitor.exe"; Description: "Launch Trados AI Monitor"; Flags: nowait postinstall skipifsilent
+; After an update that the application started, start it again. App.xaml.cs has the same switch
+Filename: "{app}\TradosAIMonitor.exe"; Flags: nowait; Check: IsUpdate
 
 [UninstallDelete]
 ; An earlier version wrote its certificate here. The application deletes it, and this covers a clean-up that could not run
@@ -53,6 +55,11 @@ Type: files; Name: "{app}\rootCert.pfx"
 Type: dirifempty; Name: "{app}"
 
 [Code]
+function IsUpdate: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|no}') = 'yes');
+end;
+
 // An update does not run the uninstaller, so it keeps everything and asks nothing
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var

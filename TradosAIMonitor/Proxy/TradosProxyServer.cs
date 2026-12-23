@@ -367,6 +367,8 @@ namespace TradosAIMonitor.Proxy
                 return null;
             }
 
+            bool hasFailed = !isRefused && Refusal.HasFailed(format, call.Usage, responseJson);
+
             // Calculate cost (from all of the usage: cached tokens, cache writes and the tier have prices of their own)
             double? cost = pricingManager.CalculateCost(provider.Id, call.Model, call.Usage);
 
@@ -383,8 +385,9 @@ namespace TradosAIMonitor.Proxy
                 CompletionTokens = call.Usage.CompletionTokens,
                 TotalTokens = call.Usage.TotalTokens,
                 Cost = cost,
-                IsRefused = isRefused,
-                StatusCode = statusCode,
+                IsRefused = isRefused || hasFailed,
+                // The status of one that failed says that it was accepted
+                StatusCode = hasFailed ? null : statusCode,
                 RequestSummary = call.RequestSummary,
                 FullRequest = requestJson,
                 FullResponse = responseJson
@@ -405,7 +408,7 @@ namespace TradosAIMonitor.Proxy
 
                 // The reason for a refusal stays out of the log: it can hold part of the key
                 LogManager.Info(apiCallData.IsRefused
-                    ? $"Logged to database - Refused with status {statusCode}"
+                    ? $"Logged to database - Refused or failed with status {statusCode}"
                     : $"Logged to database - Tokens: {apiCallData.TotalTokens}, Cost: {(apiCallData.Cost.HasValue ? $"${apiCallData.Cost:F4}" : "no price")}");
 
                 // Raise event for UI update

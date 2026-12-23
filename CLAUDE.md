@@ -17,7 +17,9 @@ TradosAIMonitor.sln
 TradosAIMonitor/        the application
   App.xaml.cs           startup, proxy snapshot, watchdog launch, clean-up on exit
   MainWindow            the call list, statistics, export
-  SettingsWindow        the Prices, Explain and Proxy pages
+  SettingsWindow        the Prices, Explain, Proxy and Updates pages
+  UpdateWindow          offers a newer version
+  Updates/              UpdateClient: finds, downloads and verifies a newer version
   Data/                 DatabaseManager: SQLite schema, migrations, default prices
   Proxy/                TradosProxyServer: interception and usage parsing
   Services/             proxy snapshot, heartbeat, pricing, Explain, logging
@@ -38,7 +40,7 @@ dotnet build "TradosAIMonitor.sln" -warnaserror
 dotnet test "TradosAIMonitor.sln"
 ```
 
-- The tests cover the watchdog's decisions, the main window's size and position, recognising a leftover WinHTTP proxy, the address the proxy listens on, the hosts it decrypts, finding the program that made a connection, storing the provider of calls and prices, reading the text and the usage of a call in each of the providers' formats, recording and marking the calls that a provider refused, repairing calls stored with the wrong characters, prices and the calls that have none, the rates of each tier and prompt length, the text Explain sends and the facts it reads from a call, the provider Explain calls and its keys and models, encrypting the keys, removing cleared calls from the file, keeping personal details out of the log, deleting old logs, making, renewing and limiting the certificate, recognising an earlier one, deleting the data on uninstall, recording and marking Explain's own calls, the user's own prices and moving the earlier ones, the models the Prices page lists, reading and comparing a fetched price list, the Excel export, the direction and the completeness of each language, and the text of the About window.  Nothing else has tests yet.
+- The tests cover the watchdog's decisions, the main window's size and position, recognising a leftover WinHTTP proxy, the address the proxy listens on, the hosts it decrypts, finding the program that made a connection, storing the provider of calls and prices, reading the text and the usage of a call in each of the providers' formats, recording and marking the calls that a provider refused, repairing calls stored with the wrong characters, prices and the calls that have none, the rates of each tier and prompt length, the text Explain sends and the facts it reads from a call, the provider Explain calls and its keys and models, encrypting the keys, removing cleared calls from the file, keeping personal details out of the log, deleting old logs, making, renewing and limiting the certificate, recognising an earlier one, deleting the data on uninstall, finding a newer version and verifying its installer, recording and marking Explain's own calls, the user's own prices and moving the earlier ones, the models the Prices page lists, reading and comparing a fetched price list, the Excel export, the direction and the completeness of each language, and the text of the About window.  Nothing else has tests yet.
 - The application's project references `Watchdog` and `ProxyCleanup`, so a build or a publish puts both beside it.
 - A single-file publish needs each helper published into the same folder afterwards.  `.github/workflows/release.yml` has the commands.
 - The version is in `TradosAIMonitor/TradosAIMonitor.csproj` and `TradosAIMonitor/TradosAIMonitor.iss`.
@@ -54,7 +56,8 @@ dotnet test "TradosAIMonitor.sln"
 - The WinHTTP proxy is a separate setting that Trados Studio's calls do not use.  The application never sets it, and clears it at startup only when an earlier version left it at `127.0.0.1:8888`.
 - Windows compares certificate names byte by byte.  A root certificate made with .NET's own `X500DistinguishedName("CN=...")` makes Trados Studio's calls fail, because the proxy library writes the name differently.
 - Adding a provider changes the certificate, so Windows asks every user to trust a new one.
-- `TradosAIMonitor.iss` repeats the mutex name in `App.xaml.cs` and the switches in `UninstallCleanup.cs`.
+- `TradosAIMonitor.iss` repeats the mutex name and the `/RELAUNCH` switch in `App.xaml.cs`, and the switches in `UninstallCleanup.cs`.
+- The form of the signed text in `UpdateRelease.cs` and the product name in `UpdateConfig.cs` belong to the publishing tool. A change here alone makes every update fail.
 - The application's data is in `%APPDATA%\TradosAIMonitor`, shared by a development build and an installed copy.
 - A helper that is not a single file needs its `.dll` and `.runtimeconfig.json` beside its `.exe`.  Without them it fails to start and nothing in the application says so.
 - The watchdog keeps running for a moment after a normal exit, when the snapshot file has gone.  It must change nothing then: the proxy it sees is the user's own.

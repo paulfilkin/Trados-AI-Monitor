@@ -213,9 +213,7 @@
 像平常一样使用 Trados Studio，它对受支持的 AI 提供商的所有调用都会被捕获。其他程序的调用不会被记录。</value>
   </data>
   <data name="Main_StartedTitle" xml:space="preserve">
-    <value>正常使用 Trados Studio - 所有 OpenAI 调用都将被捕获。
-启动 Trados AI Monitor 失败：
-启动监控失败</value>
+    <value>Trados AI Monitor 已启动</value>
   </data>
   <data name="Main_StartError" xml:space="preserve">
     <value>启动监控失败：
@@ -375,6 +373,69 @@
   </data>
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>端口 8888 已被其他程序占用。请关闭该程序，然后重试。</value>
+  </data>
+  <data name="Update_Notice" xml:space="preserve">
+    <value>有可用更新：{0}</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>软件更新</value>
+  </data>
+  <data name="Update_Heading" xml:space="preserve">
+    <value>Trados AI Monitor {0} 现已可用</value>
+  </data>
+  <data name="Update_Current" xml:space="preserve">
+    <value>您当前的版本是 {0}。</value>
+  </data>
+  <data name="Update_NotesHeader" xml:space="preserve">
+    <value>新增内容</value>
+  </data>
+  <data name="Update_InstallHint" xml:space="preserve">
+    <value>Trados AI Monitor 会下载更新并检查其是否为正版文件，然后关闭、更新并重新启动。如果正在监控，会先停止监控，更新后请重新开始。</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>下载并安装 ({0} MB)</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>稍后</value>
+  </data>
+  <data name="Update_Progress" xml:space="preserve">
+    <value>正在下载：{0}%</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>正在检查更新...</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>您使用的是最新版本 ({0})。</value>
+  </data>
+  <data name="Update_ErrorConnection" xml:space="preserve">
+    <value>无法访问网站。请检查您的互联网连接，然后重试。</value>
+  </data>
+  <data name="Update_ErrorAnswer" xml:space="preserve">
+    <value>网站返回了意外的响应。请稍后重试。</value>
+  </data>
+  <data name="Update_ErrorNotGenuine" xml:space="preserve">
+    <value>下载的文件与发布的文件不一致，因此已将其删除。未安装任何内容。</value>
+  </data>
+  <data name="Update_ErrorFile" xml:space="preserve">
+    <value>无法保存更新：{0}</value>
+  </data>
+  <data name="Update_ErrorStart" xml:space="preserve">
+    <value>无法启动安装程序：{0}</value>
+  </data>
+  <data name="Update_OtherCopy" xml:space="preserve">
+    <value>另一个 Trados AI Monitor 正在运行。请将其关闭，然后重试。</value>
+  </data>
+  <data name="Settings_UpdatesPage" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Settings_UpdatesCheck" xml:space="preserve">
+    <value>Trados AI Monitor 启动时检查更新</value>
+  </data>
+  <data name="Settings_UpdatesHint" xml:space="preserve">
+    <value>检查时会将应用程序的名称和版本发送到 multifarious.filkin.com，不会发送有关您或您工作的任何信息。</value>
+  </data>
+  <data name="Settings_UpdatesCheckNow" xml:space="preserve">
+    <value>立即检查</value>
   </data>
   <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
     <value>是否同时删除已记录的调用、价格、设置、API 密钥和日志？

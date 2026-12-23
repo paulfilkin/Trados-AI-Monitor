@@ -213,9 +213,7 @@
 Utilize o Trados Studio normalmente – todas as suas chamadas aos fornecedores de IA suportados serão monitorizadas. As chamadas de outros programas não são registadas.</value>
   </data>
   <data name="Main_StartedTitle" xml:space="preserve">
-    <value>Use o Trados Studio normalmente - todas as chamadas OpenAI serão capturadas.
-Falha ao iniciar o Trados AI Monitor:
-Falha ao iniciar a monitorização</value>
+    <value>Trados AI Monitor iniciado</value>
   </data>
   <data name="Main_StartError" xml:space="preserve">
     <value>Falha ao iniciar a monitorização:
@@ -375,6 +373,69 @@ Falha ao iniciar a monitorização</value>
   </data>
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>A porta 8888 já está a ser utilizada por outro programa. Feche-o e tente novamente.</value>
+  </data>
+  <data name="Update_Notice" xml:space="preserve">
+    <value>Atualização disponível: {0}</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Atualização de software</value>
+  </data>
+  <data name="Update_Heading" xml:space="preserve">
+    <value>O Trados AI Monitor {0} está disponível</value>
+  </data>
+  <data name="Update_Current" xml:space="preserve">
+    <value>Tem a versão {0}.</value>
+  </data>
+  <data name="Update_NotesHeader" xml:space="preserve">
+    <value>Novidades</value>
+  </data>
+  <data name="Update_InstallHint" xml:space="preserve">
+    <value>O Trados AI Monitor transfere a atualização e verifica se é autêntica. Depois fecha, atualiza-se e volta a iniciar. Se a monitorização estiver ativa, para primeiro e o utilizador volta a iniciá-la depois.</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>Transferir e instalar ({0} MB)</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Mais tarde</value>
+  </data>
+  <data name="Update_Progress" xml:space="preserve">
+    <value>A transferir: {0}%</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>A procurar atualizações...</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>Tem a versão mais recente ({0}).</value>
+  </data>
+  <data name="Update_ErrorConnection" xml:space="preserve">
+    <value>Não foi possível aceder ao site. Verifique a ligação à Internet e tente novamente.</value>
+  </data>
+  <data name="Update_ErrorAnswer" xml:space="preserve">
+    <value>O site deu uma resposta inesperada. Tente novamente mais tarde.</value>
+  </data>
+  <data name="Update_ErrorNotGenuine" xml:space="preserve">
+    <value>O ficheiro transferido não é o que foi publicado, por isso foi eliminado. Nada foi instalado.</value>
+  </data>
+  <data name="Update_ErrorFile" xml:space="preserve">
+    <value>Não foi possível guardar a atualização: {0}</value>
+  </data>
+  <data name="Update_ErrorStart" xml:space="preserve">
+    <value>Não foi possível iniciar o instalador: {0}</value>
+  </data>
+  <data name="Update_OtherCopy" xml:space="preserve">
+    <value>Está em execução outra cópia do Trados AI Monitor. Feche-a e tente novamente.</value>
+  </data>
+  <data name="Settings_UpdatesPage" xml:space="preserve">
+    <value>Atualizações</value>
+  </data>
+  <data name="Settings_UpdatesCheck" xml:space="preserve">
+    <value>Procurar atualizações ao iniciar o Trados AI Monitor</value>
+  </data>
+  <data name="Settings_UpdatesHint" xml:space="preserve">
+    <value>A verificação envia o nome e a versão da aplicação para multifarious.filkin.com. Não envia nada sobre si nem sobre o seu trabalho.</value>
+  </data>
+  <data name="Settings_UpdatesCheckNow" xml:space="preserve">
+    <value>Procurar agora</value>
   </data>
   <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
     <value>Pretende eliminar também as chamadas registadas, os preços, as definições, as chaves de API e os registos?

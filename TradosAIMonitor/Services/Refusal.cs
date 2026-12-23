@@ -11,6 +11,15 @@ namespace TradosAIMonitor.Services
         public static bool IsRefusal(int statusCode) => statusCode >= 400;
 
         /// <summary>
+        /// Whether OpenAI accepted a call and then failed to answer it. Its status is 200, and only the response says so.
+        /// </summary>
+        public static bool HasFailed(CallFormat format, TokenUsage? usage, string responseText)
+        {
+            // One that used tokens before it failed is charged for them
+            return format == CallFormat.Responses && usage is { TotalTokens: 0 } && IsError(responseText);
+        }
+
+        /// <summary>
         /// The provider's own words. Null when the response has no error in it, as when it is empty or a web page.
         /// </summary>
         public static string? ReasonIn(string? responseText)
@@ -50,7 +59,19 @@ namespace TradosAIMonitor.Services
             JsonElement root;
             try
             {
-                root = JsonSerializer.Deserialize<JsonElement>(responseText);
+                // The event that ends a streamed response from OpenAI when it failed has the whole response in it
+                if (ChatCompletion.IsStream(responseText))
+                {
+                    root = ChatCompletion.EventsOf(responseText)
+                        .Select(json => JsonSerializer.Deserialize<JsonElement>(json))
+                        .Where(item => TextOf(item, "type") == "response.failed")
+                        .Select(item => item.TryGetProperty("response", out var response) ? response : default)
+                        .LastOrDefault();
+                }
+                else
+                {
+                    root = JsonSerializer.Deserialize<JsonElement>(responseText);
+                }
             }
             catch (JsonException)
             {
