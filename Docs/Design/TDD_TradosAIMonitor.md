@@ -905,7 +905,7 @@ WPF does not take the direction from the language, so the application sets it:
 
 **Output Type:** WinExe (Windows application, no console)
 
-**Self-Contained:** The installer is made from a self-contained publish. The zip on GitHub is not self-contained and needs the .NET 10 Desktop Runtime.
+**Self-Contained:** The installer is made from a self-contained publish, so its users need no .NET runtime.
 
 ### Helper Programs
 
@@ -996,9 +996,11 @@ The key for signing is never on the website, so somebody who takes over the webs
 
 ### Version Management
 
-**Version:** In `TradosAIMonitor.csproj` and `TradosAIMonitor.iss`
+**Version:** On five lines: `<Version>` in `TradosAIMonitor.csproj`, and `AppVersion`, `AppVerName`, `VersionInfoVersion` and `OutputBaseFilename` in `TradosAIMonitor.iss`. multifariousRelease sets them
 
-**Release:** A version tag makes `.github/workflows/release.yml` publish the application and its helpers as single files, and attach them to a GitHub release as a zip.
+**Release:** Releases are made with multifariousRelease. It sets the version, dates the changelog heading, builds and signs the installer, publishes it to multifarious.filkin.com and GitHub, and tags the commit.
+- Changes for the next version go in `Docs/CHANGELOG_TradosAIMonitor.md` under a heading `## <version> - unreleased`. The release notes are made from that section, without its Internal part
+- No workflow runs on a version tag. `releaseWorkflow` is off in `.github/designated-driver.json`, because the workflow and multifariousRelease would both make the GitHub release
 
 **Logged at Startup:**
 ```

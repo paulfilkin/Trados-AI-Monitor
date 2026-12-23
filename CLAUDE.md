@@ -42,8 +42,19 @@ dotnet test "TradosAIMonitor.sln"
 
 - The tests cover the watchdog's decisions, the windows' size and position, recognising a leftover WinHTTP proxy, the address the proxy listens on, the hosts it decrypts, finding the program that made a connection, storing the provider of calls and prices, reading the text and the usage of a call in each of the providers' formats, recording and marking the calls that a provider refused, repairing calls stored with the wrong characters, prices and the calls that have none, the rates of each tier and prompt length, the text Explain sends and the facts it reads from a call, the provider Explain calls and its keys and models, encrypting the keys, removing cleared calls from the file, keeping personal details out of the log, deleting old logs, making, renewing and limiting the certificate, recognising an earlier one, deleting the data on uninstall, finding a newer version and verifying its installer, recording and marking Explain's own calls, the user's own prices and moving the earlier ones, the models the Prices page lists, reading and comparing a fetched price list, the Excel export, the direction and the completeness of each language, and the text of the About window.  Nothing else has tests yet.
 - The application's project references `Watchdog` and `ProxyCleanup`, so a build or a publish puts both beside it.
-- A single-file publish needs each helper published into the same folder afterwards.  `.github/workflows/release.yml` has the commands.
-- The version is in `TradosAIMonitor/TradosAIMonitor.csproj` and `TradosAIMonitor/TradosAIMonitor.iss`.
+- The version is `<Version>` in `TradosAIMonitor/TradosAIMonitor.csproj` and four lines of `TradosAIMonitor/TradosAIMonitor.iss`.
+
+## Releases
+
+- Releases are made with multifariousRelease, start to finish: it writes the version and the changelog heading, makes and merges the release pull request, builds, signs, publishes to WordPress and GitHub, and tags.  Do none of these by hand.
+- New changelog entries go in `Docs/CHANGELOG_TradosAIMonitor.md` under a heading such as `## <next version> - unreleased`.
+- Updates are signed with the key `tam-2026-1`.  The public key is in `TradosAIMonitor/Updates/UpdateConfig.cs`.
+- An installer for trying out only, which goes in `Releases/`:
+
+```
+dotnet publish "TradosAIMonitor/TradosAIMonitor.csproj" -c Release -r win-x64 --self-contained true
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "TradosAIMonitor\TradosAIMonitor.iss"
+```
 
 ## Working rules for this project
 
