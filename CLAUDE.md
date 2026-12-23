@@ -29,9 +29,10 @@ Watchdog/               restores the proxy settings if the application dies; the
 ProxyCleanup/           clears a leftover proxy at the next logon
 tests/                  xUnit tests
 Docs/Design/            the technical design document
+Docs/Help/              the help on multifarious.filkin.com, as the package the site imports
 ```
 
-`Releases/`, `_to_delete/`, `Docs/Research/` and `Docs/Build_Progress/` are local only.
+`Releases/`, `_to_delete/`, `Docs/Research/`, `Docs/Build_Progress/` and `Docs/help_documentation/` are local only.
 
 ## Build
 

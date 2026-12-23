@@ -1,11 +1,124 @@
-<strong>Automatic Interception</strong>
-<ol>
- 	<li>Install Trados AI Monitor and start the built-in proxy</li>
- 	<li>The app captures every OpenAI API call from Trados Studio</li>
- 	<li>Real-time tracking shows tokens used and costs calculated</li>
- 	<li>All data stored in local SQLite database for complete history</li>
- 	<li>Reconcile against your actual OpenAI billing to verify accuracy</li>
-</ol>
-<strong>Built-In Proxy Technology</strong>
+<!-- wp:paragraph -->
+<p>Trados AI Monitor is a proxy: a program that Trados Studio's internet traffic passes through on its way out.  It runs on your own computer and reads the calls to the AI providers as they pass.  It doesn't change them.</p>
+<!-- /wp:paragraph -->
 
-No external tools required. The app runs a lightweight HTTP proxy (Titanium Web Proxy) that sits between Trados and OpenAI, capturing every request and response automatically.
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What happens when you start monitoring</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>The monitor saves your Windows proxy settings.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>It checks that Windows trusts its certificate.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>It sets the Windows proxy to its own address, <code>127.0.0.1:8888</code>.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Stopping the monitor or closing it puts your own settings back.  Only programs on your computer can use the proxy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Which calls are recorded</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A call is recorded when Trados Studio makes it to one of these addresses:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table {"hasFixedLayout":false} -->
+<figure class="wp-block-table"><table><thead><tr><th>Provider</th><th>Address</th></tr></thead><tbody><tr><td>OpenAI</td><td><code>api.openai.com</code></td></tr><tr><td>Anthropic</td><td><code>api.anthropic.com</code></td></tr><tr><td>Google Gemini</td><td><code>generativelanguage.googleapis.com</code></td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Everything else passes through without being decrypted.  That includes calls that other programs make to the same providers.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Some of Trados Studio's calls can't be recorded:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>calls to other services, such as Azure OpenAI or a model on your own computer;</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>calls to Google Gemini that don't use its OpenAI-compatible address;</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>streamed calls whose response doesn't report the tokens.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The certificate</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Traffic to the providers is encrypted.  To read Trados Studio's calls, the monitor needs a certificate that Windows trusts.  It makes one for you, and Windows asks you to accept it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>It belongs to your Windows account and is different on every computer.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>It works only for the three addresses above.  Windows refuses anything that it signs for another site.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Its private key is encrypted for your Windows account.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>It lasts two years.  Windows asks again when a new one is needed.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">If the application stops unexpectedly</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A second small program, <code>Watchdog.exe</code>, runs beside the monitor.  If the monitor crashes or is ended, it puts your proxy settings back within seconds.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A power cut ends both programs.  In that case the proxy is cleared the next time you sign in to Windows, or when you start the monitor.  If you use a company proxy, you have to set it again then.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Addresses that bypass the monitor</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Settings › Proxy</strong> has the <strong>Proxy Bypass List</strong>: the addresses that Windows doesn't send through the monitor.  Separate them with semicolons.  <code>*</code> stands for any text, and <code>&lt;local&gt;</code> for the addresses of your own network.  Add an address if a program can't connect while monitoring is on.  A change applies the next time you start monitoring.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Don't add the address of a provider, or its calls won't be recorded.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Limitations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Calls are recorded only while monitoring is on.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>The monitor connects to the internet directly.  It doesn't use a company proxy while monitoring is on.  Where your network allows connections only through its own proxy, they may fail until you stop monitoring.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>It uses port 8888, which can't be changed.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Only one copy can monitor at a time.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>In Anthropic's OpenAI-compatible format, the provider reports no cached tokens and no service tier, so the cost can differ from the bill.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->

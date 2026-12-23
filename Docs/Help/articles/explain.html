@@ -1,0 +1,82 @@
+<!-- wp:paragraph -->
+<p><strong>Explain</strong> asks an AI why a call used the tokens it did, what each part cost and what would lower the cost.  It uses your own API key, and the provider charges you for each explanation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Setting it up</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>Choose <strong>Settings</strong>, then <strong>Explain</strong>.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Choose the <strong>AI Provider</strong>: OpenAI, Anthropic or Google Gemini.  It doesn't have to be the one that made the call.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Enter your <strong>API Key</strong> for that provider.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Choose the <strong>Explanation Model</strong>, or keep the one that is selected.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Each provider keeps its own key and model, so you can switch between them.  Changes are saved as you make them.  The keys are encrypted for your Windows account.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="images/trados-ai-monitor-explain-01.png" alt="The Explain page, with the AI provider, the API key, the explanation model and the prompt template."/></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Explaining a call</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Select a call in the list and choose <strong>Explain</strong> in the call details.  The answer can take up to two minutes.  It comes in the language of the application.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="images/trados-ai-monitor-explain-02.png" alt="An explanation under four headings: what the call did, where the tokens went, what it cost, and what would lower the cost.  The tokens and the cost of the explanation are at the top."/><figcaption class="wp-element-caption">An invented example.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>An AI writes the explanation, so it can contain mistakes.  The figures in the call details come from the provider.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The explanation is recorded as a call of its own.  Its model has <strong>Explain:</strong> in front of it, and a line below the totals says what all explanations have cost.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A refused call can't be explained, because it used no tokens.  Its details show the reason.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What is sent</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The provider that you chose gets the figures of the call, the length of each part of its request, and the first 500 characters of the request and of the response.  Those characters can include text that you are translating.  Nothing is sent until you choose <strong>Explain</strong>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Changing the prompt</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>You can edit the <strong>Prompt Template</strong>.  These placeholders are replaced with the facts of the call:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table {"hasFixedLayout":false} -->
+<figure class="wp-block-table"><table><thead><tr><th>Placeholder</th><th>What replaces it</th></tr></thead><tbody><tr><td><code>{model}</code>, <code>{provider}</code></td><td>The model and the provider of the call.</td></tr><tr><td><code>{promptTokens}</code>, <code>{cachedTokens}</code>, <code>{completionTokens}</code>, <code>{totalTokens}</code></td><td>The token counts.</td></tr><tr><td><code>{thinkingTokens}</code></td><td>The completion tokens that went on thinking, if the provider reports them.</td></tr><tr><td><code>{inputRate}</code>, <code>{cachedRate}</code>, <code>{outputRate}</code></td><td>The prices per million tokens.</td></tr><tr><td><code>{cost}</code></td><td>The cost of the call.</td></tr><tr><td><code>{requestParts}</code></td><td>The length of each part of the request.</td></tr><tr><td><code>{cachingRule}</code></td><td>How the provider's cache works.</td></tr><tr><td><code>{requestExcerpt}</code>, <code>{responseExcerpt}</code></td><td>The first 500 characters of the request and of the response.</td></tr><tr><td><code>{language}</code></td><td>The language of the application.</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>If you don't want any of your text to be sent, take out <code>{requestExcerpt}</code> and <code>{responseExcerpt}</code>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Restore Default Prompt</strong> replaces your prompt with the original one.</p>
+<!-- /wp:paragraph -->

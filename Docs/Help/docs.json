@@ -12,90 +12,82 @@
         {
             "id": 9624,
             "slug": "overview",
-            "title": "Overview",
-            "excerpt": "",
+            "title": "What Trados AI Monitor is",
+            "excerpt": "What it records, which AI providers it covers, and what it needs.",
             "section": "",
             "order": 1,
             "modified": "2026-12-20 12:57:45",
             "status": "publish"
         },
         {
-            "id": 9625,
-            "slug": "the-problem-it-solves",
-            "title": "The Problem It Solves",
-            "excerpt": "",
+            "slug": "installing",
+            "title": "Installing and updating",
+            "excerpt": "Requirements, installing, moving from version 1.3.2, automatic updates, and uninstalling.",
             "section": "",
-            "order": 2,
-            "modified": "2026-12-20 12:53:46",
-            "status": "publish"
+            "order": 2
         },
         {
-            "id": 9626,
-            "slug": "how-it-works",
-            "title": "How It Works",
-            "excerpt": "",
+            "id": 9631,
+            "slug": "quick-start-guidance",
+            "title": "Monitoring your first calls",
+            "excerpt": "Starting to monitor, the certificate that Windows asks about, and checking that calls are recorded.",
             "section": "",
             "order": 3,
             "modified": "2026-12-20 12:53:47",
             "status": "publish"
         },
         {
-            "id": 9627,
-            "slug": "key-features",
-            "title": "Key Features",
-            "excerpt": "",
+            "slug": "the-window",
+            "title": "A tour of the window",
+            "excerpt": "The totals, the list of calls, the call details, references, and the language.",
             "section": "",
-            "order": 4,
-            "modified": "2026-12-20 12:53:47",
-            "status": "publish"
+            "order": 4
         },
         {
-            "id": 9630,
-            "slug": "technical-details",
-            "title": "Technical Details",
-            "excerpt": "",
+            "slug": "prices",
+            "title": "Prices and costs",
+            "excerpt": "How a cost is worked out, calls with no price, fetching prices, and entering your own.",
             "section": "",
-            "order": 5,
-            "modified": "2026-12-20 12:53:47",
-            "status": "publish"
+            "order": 5
         },
         {
-            "id": 9631,
-            "slug": "quick-start-guidance",
-            "title": "Quick Start Guidance",
-            "excerpt": "",
+            "slug": "explain",
+            "title": "Explaining a call",
+            "excerpt": "Choosing the AI that explains, its key and prompt, what is sent, and what it costs.",
             "section": "",
-            "order": 6,
-            "modified": "2026-12-20 12:53:47",
-            "status": "publish"
+            "order": 6
         },
         {
-            "id": 9633,
-            "slug": "troubleshooting-diagnostics",
-            "title": "Troubleshooting/Diagnostics",
-            "excerpt": "",
+            "slug": "export-and-clear",
+            "title": "Exporting and clearing calls",
+            "excerpt": "The columns of the Excel file, and deleting every recorded call.",
             "section": "",
-            "order": 7,
-            "modified": "2026-12-20 12:53:47",
-            "status": "publish"
+            "order": 7
         },
         {
-            "id": 9634,
-            "slug": "session-id",
-            "title": "Session ID",
-            "excerpt": "",
+            "id": 9626,
+            "slug": "how-it-works",
+            "title": "How it works",
+            "excerpt": "The proxy, the certificate, which calls are recorded, and how your proxy settings are restored.",
             "section": "",
             "order": 8,
             "modified": "2026-12-20 12:53:47",
             "status": "publish"
         },
         {
-            "id": 9635,
-            "slug": "automatic-cleanup",
-            "title": "Automatic Cleanup",
-            "excerpt": "",
+            "slug": "data-locations",
+            "title": "Where your data is kept",
+            "excerpt": "The database, keys, certificate and logs, and what leaves your computer.",
             "section": "",
-            "order": 9,
+            "order": 9
+        },
+        {
+            "id": 9633,
+            "slug": "troubleshooting-diagnostics",
+            "title": "Common problems",
+            "excerpt": "Calls that don't appear, missing prices, refused calls, a port in use, and proxy problems.",
+            "section": "",
+            "order": 10,
             "modified": "2026-12-20 12:53:47",
             "status": "publish"
         }

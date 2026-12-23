@@ -1,0 +1,41 @@
+<!-- wp:paragraph -->
+<p>You can export every recorded call to an Excel file, and delete the calls when you no longer need them.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exporting to Excel</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Choose <strong>Export</strong>, then a folder and a name for the file.  The export has all the recorded calls, not only the 100 in the list.  Its headings are in the language of the application.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table {"hasFixedLayout":false} -->
+<figure class="wp-block-table"><table><thead><tr><th>Column</th><th>What it has</th></tr></thead><tbody><tr><td>Reference 1, Reference 2</td><td>Your notes from <strong>Ref 1</strong> and <strong>Ref 2</strong>.</td></tr><tr><td>Date/Time</td><td>When the call was recorded.</td></tr><tr><td>Model</td><td>The model that the call was charged for.</td></tr><tr><td>Prompt Tokens, Completion Tokens, Total Tokens</td><td>The token counts.</td></tr><tr><td>Cost</td><td>The cost in US dollars, or the words "No price" or "Refused".</td></tr><tr><td>Cached Tokens, Cache Write Tokens</td><td>The prompt tokens that were read from the cache and written to it.</td></tr><tr><td>Service Tier</td><td>How the provider processed the call.</td></tr><tr><td>Explanation</td><td>"Yes" for a call that <strong>Explain</strong> made.</td></tr><tr><td>Reason</td><td>Why the provider refused the call.</td></tr><tr><td>Request, Response</td><td>The full texts.</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Excel leaves the words in the Cost column out when it adds the column up.  To add up the cost of a job, enter its number in <strong>Ref 1</strong> before you export, then filter on that column.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>An Excel cell holds up to 32,767 characters.  A longer request or response is cut, with a note at the end.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>The file contains the text that you translated.  Delete the Request and Response columns before you give it to someone who shouldn't see it.</p>
+<!-- /wp:paragraph --></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Clearing the calls</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Reset</strong> deletes every recorded call, after asking you to confirm.  Your prices, settings and API keys stay.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>You can't undo it, so export first if you may need the calls.  The texts are removed from the file on your disk, not only from the list.</p>
+<!-- /wp:paragraph -->

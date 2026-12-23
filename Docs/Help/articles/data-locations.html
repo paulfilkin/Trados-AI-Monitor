@@ -1,0 +1,55 @@
+<!-- wp:paragraph -->
+<p>Your calls contain your prompts and your translations.  They are kept on your computer, for your Windows account.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The files</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The first four are in <code>%AppData%\TradosAIMonitor</code>.  To open the folder, press <strong>Win+R</strong>, paste that path and press <strong>Enter</strong>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table {"hasFixedLayout":false} -->
+<figure class="wp-block-table"><table><thead><tr><th>File</th><th>What it has</th></tr></thead><tbody><tr><td><code>tradosai.db</code></td><td>The recorded calls with their full texts, your prices, your settings and your API keys.</td></tr><tr><td><code>certificate.dat</code></td><td>The certificate and its private key, encrypted for your Windows account.</td></tr><tr><td><code>language.txt</code></td><td>The language you chose.</td></tr><tr><td><code>logs\TradosAIMonitor-&lt;date&gt;.log</code></td><td>One log for each day.  Logs older than seven days are deleted.</td></tr><tr><td><code>%LocalAppData%\multifarious</code></td><td>The sort order of the list, once you have changed it.</td></tr><tr><td><code>%Temp%\TradosProxy_Snapshot_&lt;id&gt;.json</code></td><td>Your proxy settings, to put them back after a crash.  Deleted when you close the application.</td></tr><tr><td><code>%Temp%\TradosProxy_Heartbeat_&lt;id&gt;.txt</code></td><td>Shows that the application is running.  Deleted when you close it.</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>The API keys for <strong>Explain</strong> are encrypted in the database, and only your Windows account can read them.  The calls aren't encrypted, so anyone who can open your files can read them.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>To back up your calls, close the application and copy <code>tradosai.db</code>.  On another computer or account the calls and prices open, but you have to enter the API keys again.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What the logs leave out</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>You can send a log when you ask for support.  It has no part of your API keys, no text from your calls, no references and no addresses of other sites.  The name of your user folder is replaced.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What leaves your computer</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Trados Studio sends its calls to the provider as it always does.  The monitor itself connects to the internet in three cases:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table {"hasFixedLayout":false} -->
+<figure class="wp-block-table"><table><thead><tr><th>When</th><th>Where to</th><th>What is sent</th></tr></thead><tbody><tr><td>The application starts, or you choose <strong>Check now</strong></td><td><code>multifarious.filkin.com</code></td><td>The name and the version of the application.  You can turn the check at the start off in <strong>Settings › Updates</strong>.</td></tr><tr><td>You choose <strong>Fetch Prices</strong></td><td>GitHub</td><td>Nothing about you or your calls.</td></tr><tr><td>You choose <strong>Explain</strong></td><td>The provider you chose</td><td>The figures of the call and the first 500 characters of its request and its response, with your API key for that provider.</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>As with any website, each of them also sees your IP address.  If you accept an update, it's downloaded from <code>multifarious.filkin.com</code>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Deleting your data</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Reset</strong> deletes the calls.  See <a href="/docs/trados-ai-monitor/export-and-clear/">Exporting and clearing calls</a>.  To delete everything, uninstall the application and choose <strong>Yes</strong> when it asks about your data.  See <a href="/docs/trados-ai-monitor/installing/">Installing and updating</a>.</p>
+<!-- /wp:paragraph -->
