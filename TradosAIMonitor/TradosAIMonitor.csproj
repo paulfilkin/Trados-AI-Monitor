@@ -40,7 +40,7 @@
 		<Resource Include="TradosAIMonitor.png" />
 	</ItemGroup>
 	<ItemGroup>
-		<!-- The installer and the release zip are made from the publish folder -->
+		<!-- The installer is made from the publish folder -->
 		<None Include="..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 	</ItemGroup>
 	<ItemGroup>
