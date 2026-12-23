@@ -3,6 +3,8 @@ using System.Configuration;
 using System.Data;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
+using System.Threading;
 using System.Windows;
 using Microsoft.Win32;
 using TradosAIMonitor.Resources;
@@ -19,6 +21,10 @@ namespace TradosAIMonitor
         private Process? _watchdogProcess;
         private string? _snapshotFilePath;
         private string? _heartbeatFilePath;
+        private bool _isUninstalling;
+
+        // Held while the application runs, so that the installer and the uninstaller know. TradosAIMonitor.iss has the same name
+        private Mutex? _runningMutex;
 
         public App()
         {
@@ -32,6 +38,15 @@ namespace TradosAIMonitor
 
         private void Application_Startup(object sender, StartupEventArgs e)
         {
+            // Before anything that touches the proxy or starts the watchdog
+            if (e.Args.Contains(UninstallCleanup.Switch))
+            {
+                CleanUpForUninstall(e.Args.Contains(UninstallCleanup.SilentSwitch));
+                return;
+            }
+
+            _runningMutex = new Mutex(false, "TradosAIMonitor_Running");
+
             LogManager.Info("=== APPLICATION STARTING ===");
             LogManager.Info($"Version: {System.Reflection.Assembly.GetExecutingAssembly().GetName().Version}");
             LogManager.Info($"OS: {Environment.OSVersion}");
@@ -62,6 +77,21 @@ namespace TradosAIMonitor
             }
 
             StartMainWindow();
+        }
+
+        private void CleanUpForUninstall(bool isSilent)
+        {
+            _isUninstalling = true;
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            LanguageManager.Initialize();
+            try
+            {
+                UninstallCleanup.Run(isSilent);
+            }
+            finally
+            {
+                Shutdown();
+            }
         }
 
         private void InitialiseProxyProtection()
@@ -192,6 +222,10 @@ namespace TradosAIMonitor
 
         private void OnProcessExit(object? sender, EventArgs e)
         {
+            // There is no proxy to restore then, and a log written now would stay behind
+            if (_isUninstalling)
+                return;
+
             LogManager.Info("Process exit event triggered");
             CleanupProxyProtection("Process exit");
         }

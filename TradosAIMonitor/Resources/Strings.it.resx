@@ -367,13 +367,25 @@ Impossibile avviare il monitoraggio</value>
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>La porta 8888 è già utilizzata da un altro programma. Chiudilo e riprova.</value>
   </data>
+  <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
+    <value>Vuoi eliminare anche le chiamate registrate, i prezzi, le impostazioni, le chiavi API e i log?
+
+Scegli No per conservarli per un'installazione successiva.</value>
+  </data>
+  <data name="Uninstall_CertificateMessage" xml:space="preserve">
+    <value>Dopo aver fatto clic su OK, Windows chiederà se eliminare il certificato di Trados AI Monitor. Non è più necessario: in quella finestra scegli Sì.</value>
+  </data>
+  <data name="Uninstall_DeleteError" xml:space="preserve">
+    <value>Non è stato possibile eliminare alcuni file. Si trovano in questa cartella:
+{0}</value>
+  </data>
   <data name="Certificate_TrustMessage" xml:space="preserve">
     <value>Per leggere le chiamate IA di Trados Studio, Trados AI Monitor ha bisogno di un certificato su questo computer. È solo per il tuo account Windows e funziona solo per i fornitori di IA.
 
-Windows ora chiederà se installarlo. Scegli Sì.</value>
+Dopo aver fatto clic su OK, Windows chiederà se installarlo. In quella finestra scegli Sì.</value>
   </data>
   <data name="Certificate_RemoveMessage" xml:space="preserve">
-    <value>Windows chiederà se eliminare un certificato che non serve più a Trados AI Monitor. Scegli Sì.</value>
+    <value>Dopo aver fatto clic su OK, Windows chiederà se eliminare un certificato che non serve più a Trados AI Monitor. In quella finestra scegli Sì.</value>
   </data>
   <data name="Certificate_NotTrustedError" xml:space="preserve">
     <value>Windows non considera attendibile il certificato di Trados AI Monitor, quindi le chiamate IA di Trados Studio non riuscirebbero. Non è stato modificato nulla.

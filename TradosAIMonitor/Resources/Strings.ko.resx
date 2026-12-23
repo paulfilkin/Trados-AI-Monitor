@@ -367,13 +367,25 @@ Trados AI Monitor 시작 실패:
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>다른 프로그램에서 이미 포트 8888을 사용하고 있습니다. 해당 프로그램을 닫고 다시 시도하세요.</value>
   </data>
+  <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
+    <value>기록된 호출, 가격, 설정, API 키 및 로그도 삭제하시겠습니까?
+
+나중에 다시 설치할 때 사용하도록 보관하려면 '아니요'를 선택하세요.</value>
+  </data>
+  <data name="Uninstall_CertificateMessage" xml:space="preserve">
+    <value>'확인'을 클릭하면 Windows에서 Trados AI Monitor의 인증서를 삭제할지 묻습니다. 이 인증서는 더 이상 필요하지 않으므로 그 창에서 '예'를 선택하세요.</value>
+  </data>
+  <data name="Uninstall_DeleteError" xml:space="preserve">
+    <value>일부 파일을 삭제하지 못했습니다. 파일은 다음 폴더에 있습니다:
+{0}</value>
+  </data>
   <data name="Certificate_TrustMessage" xml:space="preserve">
     <value>Trados Studio의 AI 호출을 읽으려면 이 컴퓨터에 Trados AI Monitor의 인증서가 필요합니다. 이 인증서는 사용자의 Windows 계정 전용이며 AI 제공업체에 대해서만 작동합니다.
 
-이제 Windows에서 인증서를 설치할지 묻습니다. '예'를 선택하세요.</value>
+'확인'을 클릭하면 Windows에서 인증서를 설치할지 묻습니다. 그 창에서 '예'를 선택하세요.</value>
   </data>
   <data name="Certificate_RemoveMessage" xml:space="preserve">
-    <value>Trados AI Monitor에 더 이상 필요하지 않은 인증서를 삭제할지 Windows에서 묻습니다. '예'를 선택하세요.</value>
+    <value>'확인'을 클릭하면 Trados AI Monitor에 더 이상 필요하지 않은 인증서를 삭제할지 Windows에서 묻습니다. 그 창에서 '예'를 선택하세요.</value>
   </data>
   <data name="Certificate_NotTrustedError" xml:space="preserve">
     <value>Windows가 Trados AI Monitor의 인증서를 신뢰하지 않으므로 Trados Studio의 AI 호출이 실패하게 됩니다. 변경된 내용은 없습니다.

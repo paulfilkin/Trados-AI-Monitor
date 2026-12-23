@@ -168,6 +168,7 @@ TradosAIMonitor/
 │   ├── ProxySnapshot.cs            # Proxy state capture/restore
 │   ├── Refusal.cs                  # Reads why a provider refused a call
 │   ├── TrustedCertificates.cs      # Asks Windows to trust it, and removes earlier ones
+│   ├── UninstallCleanup.cs         # What the application does when it is uninstalled
 │   ├── WindowPlacement.cs          # Main window size and position at startup
 │   └── WinHttpCleanup.cs           # Clears a WinHTTP proxy left by an earlier version
 │
@@ -233,6 +234,7 @@ ProxyCleanup/
 - Language manager initialisation
 - Deleting the licence key saved by versions up to 1.3.2
 - Comprehensive shutdown handling
+- Cleaning up when the uninstaller starts it with `--uninstall`
 
 **Key Methods:**
 - `Application_Startup()` - Entry point, initialises protection before UI
@@ -246,6 +248,8 @@ ProxyCleanup/
 - `OnUnhandledException` - Unhandled exceptions (logs and tells the user, watchdog handles recovery)
 - `OnDispatcherUnhandledException` - UI thread exceptions (logs, tells the user and carries on)
 - `OnProcessExit` - Process termination (Task Manager, shutdown)
+
+**Uninstalling:** With `--uninstall` it runs `UninstallCleanup` and ends. That comes before everything below, so it takes no proxy snapshot and starts no watchdog. See Uninstalling.
 
 **Critical Sequence:**
 1. Clear orphaned proxy FIRST (from previous crash)
@@ -933,6 +937,24 @@ dotnet publish -c Release -r win-x64 --self-contained true
 **Registry:**
 - Uninstall entry in user registry
 - No system-wide changes
+
+**While it runs:** The application holds the mutex `TradosAIMonitor_Running` (`AppMutex` in the script). Setup and Uninstall then ask the user to close it.
+
+**Updating:** Setup installs over the earlier version. It doesn't run the uninstaller, so everything is kept and nothing is asked.
+
+### Uninstalling
+
+Before it deletes the program's files, the uninstaller runs:
+1. `ProxyCleanup.exe`, which clears a Windows proxy that still points at the monitor, and the entry that would run it at the next logon
+2. `TradosAIMonitor.exe --uninstall`, which runs `UninstallCleanup`. The application asks the questions, because it has every language and the installer is only in English
+
+`UninstallCleanup`:
+- Asks whether to delete the recorded calls, prices, settings, keys and logs. No is the default
+- Removes the certificate and its key, whatever the answer. Windows asks the user before it deletes a trusted certificate, and a message explains that first
+- Deletes only the files that the application and its earlier versions wrote (`DeleteData`), and a folder only when it is empty. It says so when a file could not be deleted
+- Shuts the log down before it deletes the logs, because a later line would write a new one
+
+**Silent uninstall:** The uninstaller adds `--silent`. Nothing is asked and the data is kept. The certificate's key is deleted, but the certificate stays in Windows' list, because Windows would ask the user before deleting it.
 
 ### Version Management
 

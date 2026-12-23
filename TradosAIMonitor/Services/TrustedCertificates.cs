@@ -56,25 +56,52 @@ namespace TradosAIMonitor.Services
         /// </summary>
         public static void RemoveEarlier(X509Certificate2 current)
         {
+            Remove(IsEarlier(current), alsoTrusted: true);
+        }
+
+        /// <summary>
+        /// Whether Windows trusts any certificate of this application.
+        /// </summary>
+        public static bool HasAny()
+        {
+            return Find(StoreName.Root, IsAnyOfOurs()).Count > 0;
+        }
+
+        /// <summary>
+        /// Removes every certificate of this application, with their keys.
+        /// </summary>
+        public static void RemoveAll()
+        {
+            Remove(IsAnyOfOurs(), alsoTrusted: true);
+        }
+
+        /// <summary>
+        /// Removes the keys only, for when the user can't be asked. The certificates stay trusted, but nobody can use them.
+        /// </summary>
+        public static void RemoveKeys()
+        {
+            Remove(IsAnyOfOurs(), alsoTrusted: false);
+        }
+
+        private static void Remove(Predicate<X509Certificate2> isMatch, bool alsoTrusted)
+        {
             try
             {
-                var isEarlier = IsEarlier(current);
-
                 // The key goes first, so that nobody can use the certificate even if the user refuses to delete it
-                foreach (var certificate in Find(StoreName.My, isEarlier))
+                foreach (var certificate in Find(StoreName.My, isMatch))
                 {
                     DeleteKey(certificate);
                     Remove(StoreName.My, certificate);
                 }
 
-                var trusted = Find(StoreName.Root, isEarlier);
+                var trusted = alsoTrusted ? Find(StoreName.Root, isMatch) : new List<X509Certificate2>();
                 File.Delete(EarlierFilePath);
                 foreach (var certificate in trusted)
                     Remove(StoreName.Root, certificate);
             }
             catch (Exception ex)
             {
-                LogManager.Error(ex, "Error removing an earlier certificate");
+                LogManager.Error(ex, "Error removing a certificate");
             }
         }
 
@@ -82,6 +109,12 @@ namespace TradosAIMonitor.Services
         {
             var thumbprint = ReadEarlierThumbprint(EarlierFilePath);
             return certificate => certificate.Thumbprint == thumbprint || MonitorCertificate.IsReplacedBy(certificate, current);
+        }
+
+        private static Predicate<X509Certificate2> IsAnyOfOurs()
+        {
+            var thumbprint = ReadEarlierThumbprint(EarlierFilePath);
+            return certificate => certificate.Thumbprint == thumbprint || MonitorCertificate.IsOurs(certificate);
         }
 
         /// <summary>
@@ -118,11 +151,11 @@ namespace TradosAIMonitor.Services
                 using var store = new X509Store(storeName, StoreLocation.CurrentUser);
                 store.Open(OpenFlags.ReadWrite);
                 store.Remove(certificate);
-                LogManager.Info($"An earlier certificate was removed from {storeName}");
+                LogManager.Info($"A certificate was removed from {storeName}");
             }
             catch (CryptographicException ex)
             {
-                LogManager.Warn($"An earlier certificate was not removed from {storeName}: {ex.Message}");
+                LogManager.Warn($"A certificate was not removed from {storeName}: {ex.Message}");
             }
         }
 
@@ -147,7 +180,7 @@ namespace TradosAIMonitor.Services
             catch (CryptographicException)
             {
                 // The certificate can name a key that Windows no longer has
-                LogManager.Info("An earlier certificate had no key to delete");
+                LogManager.Info("A certificate had no key to delete");
             }
         }
     }

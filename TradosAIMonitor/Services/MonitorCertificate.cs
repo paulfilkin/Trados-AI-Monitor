@@ -131,9 +131,31 @@ namespace TradosAIMonitor.Services
         /// </summary>
         public static bool IsReplacedBy(X509Certificate2 certificate, X509Certificate2 current)
         {
-            return certificate.SubjectName.RawData.AsSpan().SequenceEqual(current.SubjectName.RawData)
-                && certificate.Extensions[NameConstraints] != null
-                && certificate.Thumbprint != current.Thumbprint;
+            return IsOurs(certificate) && certificate.Thumbprint != current.Thumbprint;
+        }
+
+        /// <summary>
+        /// Whether this application made a certificate, now or earlier.
+        /// </summary>
+        public static bool IsOurs(X509Certificate2 certificate)
+        {
+            return certificate.SubjectName.RawData.AsSpan().SequenceEqual(CreateName().RawData)
+                && certificate.Extensions[NameConstraints] != null;
+        }
+
+        /// <summary>
+        /// Deletes the file with the private key.
+        /// </summary>
+        public static void Delete()
+        {
+            try
+            {
+                File.Delete(FilePath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                LogManager.Error(ex, "Error deleting the certificate's file");
+            }
         }
     }
 }

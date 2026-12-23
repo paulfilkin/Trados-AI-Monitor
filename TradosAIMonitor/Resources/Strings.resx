@@ -364,13 +364,25 @@ Just use Trados Studio normally - all its calls to the supported AI providers wi
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>Port 8888 is already in use by another program. Close it and try again.</value>
   </data>
+  <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
+    <value>Do you also want to delete your recorded calls, prices, settings, API keys and logs?
+
+Choose No to keep them for a later installation.</value>
+  </data>
+  <data name="Uninstall_CertificateMessage" xml:space="preserve">
+    <value>After you click OK, Windows asks whether to delete the certificate of Trados AI Monitor. It is no longer needed, so choose Yes there.</value>
+  </data>
+  <data name="Uninstall_DeleteError" xml:space="preserve">
+    <value>Some files could not be deleted. They are in this folder:
+{0}</value>
+  </data>
   <data name="Certificate_TrustMessage" xml:space="preserve">
     <value>To read Trados Studio's AI calls, Trados AI Monitor needs a certificate on this computer. It is only for your Windows account, and it works only for the AI providers.
 
-Windows will now ask whether to install it. Choose Yes.</value>
+After you click OK, Windows asks whether to install it. Choose Yes there.</value>
   </data>
   <data name="Certificate_RemoveMessage" xml:space="preserve">
-    <value>Windows will ask whether to delete a certificate that Trados AI Monitor no longer needs. Choose Yes.</value>
+    <value>After you click OK, Windows asks whether to delete a certificate that Trados AI Monitor no longer needs. Choose Yes there.</value>
   </data>
   <data name="Certificate_NotTrustedError" xml:space="preserve">
     <value>Windows does not trust the certificate of Trados AI Monitor, so Trados Studio's AI calls would fail. Nothing was changed.

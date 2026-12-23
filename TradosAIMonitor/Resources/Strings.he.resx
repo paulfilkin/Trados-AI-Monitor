@@ -367,13 +367,25 @@
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>פורט 8888 כבר נמצא בשימוש על ידי תוכנה אחרת. יש לסגור אותה ולנסות שוב.</value>
   </data>
+  <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
+    <value>האם למחוק גם את הקריאות שתועדו, המחירים, ההגדרות, מפתחות ה-API והיומנים?
+
+יש לבחור 'לא' כדי לשמור אותם להתקנה מאוחרת יותר.</value>
+  </data>
+  <data name="Uninstall_CertificateMessage" xml:space="preserve">
+    <value>לאחר לחיצה על 'אישור', Windows ישאל אם למחוק את האישור של Trados AI Monitor. אין בו עוד צורך, ולכן בחלון ההוא יש לבחור 'כן'.</value>
+  </data>
+  <data name="Uninstall_DeleteError" xml:space="preserve">
+    <value>לא ניתן היה למחוק חלק מהקבצים. הם נמצאים בתיקייה זו:
+{0}</value>
+  </data>
   <data name="Certificate_TrustMessage" xml:space="preserve">
     <value>כדי לקרוא את קריאות ה-AI של Trados Studio, ‏Trados AI Monitor זקוק לאישור במחשב זה. האישור מיועד רק לחשבון Windows שלך, ופועל רק עבור ספקי ה-AI.
 
-כעת Windows ישאל אם להתקין אותו. יש לבחור 'כן'.</value>
+לאחר לחיצה על 'אישור', Windows ישאל אם להתקין אותו. בחלון ההוא יש לבחור 'כן'.</value>
   </data>
   <data name="Certificate_RemoveMessage" xml:space="preserve">
-    <value>Windows ישאל אם למחוק אישור ש-Trados AI Monitor אינו זקוק לו עוד. יש לבחור 'כן'.</value>
+    <value>לאחר לחיצה על 'אישור', Windows ישאל אם למחוק אישור ש-Trados AI Monitor אינו זקוק לו עוד. בחלון ההוא יש לבחור 'כן'.</value>
   </data>
   <data name="Certificate_NotTrustedError" xml:space="preserve">
     <value>Windows אינו נותן אמון באישור של Trados AI Monitor, ולכן קריאות ה-AI של Trados Studio ייכשלו. לא בוצע שום שינוי.

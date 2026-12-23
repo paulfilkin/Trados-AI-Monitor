@@ -367,13 +367,25 @@
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>Порт 8888 уже використовується іншою програмою. Закрийте її та спробуйте ще раз.</value>
   </data>
+  <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
+    <value>Видалити також записані виклики, ціни, налаштування, ключі API та журнали?
+
+Виберіть «Ні», щоб зберегти їх для подальшого встановлення.</value>
+  </data>
+  <data name="Uninstall_CertificateMessage" xml:space="preserve">
+    <value>Після натискання кнопки OK Windows запитає, чи видалити сертифікат Trados AI Monitor. Він більше не потрібен, тому виберіть там «Так».</value>
+  </data>
+  <data name="Uninstall_DeleteError" xml:space="preserve">
+    <value>Деякі файли не вдалося видалити. Вони в цій папці:
+{0}</value>
+  </data>
   <data name="Certificate_TrustMessage" xml:space="preserve">
     <value>Щоб читати виклики ШІ з Trados Studio, програмі Trados AI Monitor потрібен сертифікат на цьому комп'ютері. Він призначений лише для вашого облікового запису Windows і діє лише для постачальників ШІ.
 
-Зараз Windows запитає, чи встановити його. Виберіть «Так».</value>
+Після натискання кнопки OK Windows запитає, чи встановити його. Виберіть там «Так».</value>
   </data>
   <data name="Certificate_RemoveMessage" xml:space="preserve">
-    <value>Windows запитає, чи видалити сертифікат, який більше не потрібен Trados AI Monitor. Виберіть «Так».</value>
+    <value>Після натискання кнопки OK Windows запитає, чи видалити сертифікат, який більше не потрібен Trados AI Monitor. Виберіть там «Так».</value>
   </data>
   <data name="Certificate_NotTrustedError" xml:space="preserve">
     <value>Windows не довіряє сертифікату Trados AI Monitor, тому виклики ШІ з Trados Studio не вдалися б. Нічого не змінено.

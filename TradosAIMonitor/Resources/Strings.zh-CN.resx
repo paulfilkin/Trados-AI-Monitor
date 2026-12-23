@@ -367,13 +367,25 @@
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>端口 8888 已被其他程序占用。请关闭该程序，然后重试。</value>
   </data>
+  <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
+    <value>是否同时删除已记录的调用、价格、设置、API 密钥和日志？
+
+若要保留它们以供日后安装使用，请选择“否”。</value>
+  </data>
+  <data name="Uninstall_CertificateMessage" xml:space="preserve">
+    <value>单击“确定”后，Windows 会询问是否删除 Trados AI Monitor 的证书。该证书已不再需要，请在该窗口中选择“是”。</value>
+  </data>
+  <data name="Uninstall_DeleteError" xml:space="preserve">
+    <value>部分文件无法删除。它们位于以下文件夹中：
+{0}</value>
+  </data>
   <data name="Certificate_TrustMessage" xml:space="preserve">
     <value>要读取 Trados Studio 的 AI 调用，Trados AI Monitor 需要在此计算机上安装一个证书。该证书仅供您的 Windows 帐户使用，并且仅对 AI 提供商有效。
 
-Windows 现在会询问是否安装该证书。请选择“是”。</value>
+单击“确定”后，Windows 会询问是否安装该证书。请在该窗口中选择“是”。</value>
   </data>
   <data name="Certificate_RemoveMessage" xml:space="preserve">
-    <value>Windows 会询问是否删除 Trados AI Monitor 不再需要的证书。请选择“是”。</value>
+    <value>单击“确定”后，Windows 会询问是否删除 Trados AI Monitor 不再需要的证书。请在该窗口中选择“是”。</value>
   </data>
   <data name="Certificate_NotTrustedError" xml:space="preserve">
     <value>Windows 不信任 Trados AI Monitor 的证书，因此 Trados Studio 的 AI 调用将会失败。未更改任何设置。

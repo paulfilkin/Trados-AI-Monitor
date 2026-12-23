@@ -524,6 +524,33 @@ namespace TradosAIMonitor.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Do you also want to delete your recorded calls, prices, settings, API keys and logs?.
+        /// </summary>
+        public static string Uninstall_DeleteDataQuestion {
+            get {
+                return ResourceManager.GetString("Uninstall_DeleteDataQuestion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to After you click OK, Windows asks whether to delete the certificate of Trados AI Monitor. It is no longer needed, so choose Yes there..
+        /// </summary>
+        public static string Uninstall_CertificateMessage {
+            get {
+                return ResourceManager.GetString("Uninstall_CertificateMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Some files could not be deleted. They are in this folder:.
+        /// </summary>
+        public static string Uninstall_DeleteError {
+            get {
+                return ResourceManager.GetString("Uninstall_DeleteError", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to To read Trados Studio's AI calls, Trados AI Monitor needs a certificate on this computer. It is only for your Windows account, and it works only for the AI providers..
         /// </summary>
         public static string Certificate_TrustMessage {
@@ -533,7 +560,7 @@ namespace TradosAIMonitor.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Windows will ask whether to delete a certificate that Trados AI Monitor no longer needs. Choose Yes..
+        ///   Looks up a localized string similar to After you click OK, Windows asks whether to delete a certificate that Trados AI Monitor no longer needs. Choose Yes there..
         /// </summary>
         public static string Certificate_RemoveMessage {
             get {

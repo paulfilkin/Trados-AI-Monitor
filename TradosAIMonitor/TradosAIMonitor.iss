@@ -1,19 +1,21 @@
 [Setup]
 ; Basic Information
 AppName=Trados AI Monitor
-AppVersion=1.3.2
-AppVerName=Trados AI Monitor 1.3.2
-VersionInfoVersion=1.3.2.0
+AppVersion=1.4.0
+AppVerName=Trados AI Monitor 1.4.0
+VersionInfoVersion=1.4.0.0
 AppPublisher=multifarious
 AppPublisherURL=https://multifarious.filkin.com/
 AppId={{E5355187-3764-43F6-ACD8-39E3A00686A1}
+; The application holds this while it runs, and App.xaml.cs has the same name. Setup and Uninstall ask the user to close it
+AppMutex=TradosAIMonitor_Running
 DefaultDirName={autopf}\TradosAIMonitor
 DefaultGroupName=Trados AI Monitor
 UninstallDisplayIcon={app}\TradosAIMonitor.exe
 Compression=lzma2
 SolidCompression=yes
 OutputDir=..\Releases
-OutputBaseFilename=TradosAIMonitorSetup-1.3.2
+OutputBaseFilename=TradosAIMonitorSetup-1.4.0
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
@@ -43,3 +45,29 @@ Name: "desktopicon"; Description: "Create a &desktop icon"; GroupDescription: "A
 [Run]
 ; Option to launch after install
 Filename: "{app}\TradosAIMonitor.exe"; Description: "Launch Trados AI Monitor"; Flags: nowait postinstall skipifsilent
+
+[UninstallDelete]
+; An earlier version wrote its certificate here. The application deletes it, and this covers a clean-up that could not run
+Type: files; Name: "{app}\rootCert.pfx"
+; Setup only removes a folder that it made itself, so an earlier one would stay behind empty
+Type: dirifempty; Name: "{app}"
+
+[Code]
+// An update does not run the uninstaller, so it keeps everything and asks nothing
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Parameters: String;
+  ResultCode: Integer;
+begin
+  if CurUninstallStep = usUninstall then
+  begin
+    // Clears a Windows proxy that the application left behind, which would cut the user off from the internet
+    Exec(ExpandConstant('{app}\ProxyCleanup.exe'), '', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+
+    // Removes the certificate and asks about the data. UninstallCleanup.cs has the same switches
+    Parameters := '--uninstall';
+    if UninstallSilent then
+      Parameters := Parameters + ' --silent';
+    Exec(ExpandConstant('{app}\TradosAIMonitor.exe'), Parameters, '', SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode);
+  end;
+end;
