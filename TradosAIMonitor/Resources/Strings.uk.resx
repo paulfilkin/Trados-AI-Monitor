@@ -268,13 +268,22 @@
     <value>Про програму</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>Trados AI Monitor забезпечує перегляд у реальному часі використання OpenAI API у Trados Studio. Відстежуйте споживання токенів, контролюйте витрати та оптимізуйте свій процес перекладу за допомогою ШІ.</value>
+    <value>Trados AI Monitor показує, скільки токенів використовують виклики ШІ з Trados Studio та скільки вони коштують.</value>
+  </data>
+  <data name="About_HelpHeader" xml:space="preserve">
+    <value>Довідка</value>
+  </data>
+  <data name="About_HelpText" xml:space="preserve">
+    <value>Як установити й використовувати Trados AI Monitor:</value>
+  </data>
+  <data name="About_HelpUrl" xml:space="preserve">
+    <value>multifarious.filkin.com/docs/trados-ai-monitor/overview</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>Підтримка</value>
   </data>
   <data name="About_SupportText" xml:space="preserve">
-    <value>Потрібна допомога? Відвідайте наш сайт підтримки:</value>
+    <value>Щоб повідомити про проблему або поставити запитання:</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
     <value>github.com/paulfilkin/multifarious-support</value>

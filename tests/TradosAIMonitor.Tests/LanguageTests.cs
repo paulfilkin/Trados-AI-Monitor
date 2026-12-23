@@ -77,6 +77,27 @@ namespace TradosAIMonitor.Tests
             Assert.Equal(-1, translation["Export_SheetName"].IndexOfAny(@":\/?*[]".ToCharArray()));
         }
 
+        [Theory]
+        [InlineData("")]
+        [InlineData("ar")]
+        [InlineData("de")]
+        [InlineData("es")]
+        [InlineData("fr")]
+        [InlineData("he")]
+        [InlineData("it")]
+        [InlineData("ja")]
+        [InlineData("ko")]
+        [InlineData("pt")]
+        [InlineData("uk")]
+        [InlineData("zh-CN")]
+        public void The_About_window_names_no_single_provider_and_has_the_help_address(string language)
+        {
+            var texts = TextsOf(new CultureInfo(language));
+
+            Assert.DoesNotContain("OpenAI", texts["About_Description"]);
+            Assert.Equal("multifarious.filkin.com/docs/trados-ai-monitor/overview", texts["About_HelpUrl"]);
+        }
+
         private static Dictionary<string, string> TextsOf(CultureInfo culture)
         {
             return Strings.ResourceManager.GetResourceSet(culture, true, false)!

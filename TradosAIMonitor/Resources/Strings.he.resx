@@ -268,13 +268,22 @@
     <value>אודות</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>Trados AI Monitor מספק נראות בזמן אמת לשימוש ב-OpenAI API בתוך Trados Studio. עקוב אחר צריכת טוקנים, נטר עלויות וייעל את תהליך התרגום שלך בעזרת בינה מלאכותית.</value>
+    <value>Trados AI Monitor מציג בכמה טוקנים משתמשות קריאות ה-AI של Trados Studio וכמה הן עולות.</value>
+  </data>
+  <data name="About_HelpHeader" xml:space="preserve">
+    <value>עזרה</value>
+  </data>
+  <data name="About_HelpText" xml:space="preserve">
+    <value>כיצד להתקין את Trados AI Monitor ולהשתמש בו:</value>
+  </data>
+  <data name="About_HelpUrl" xml:space="preserve">
+    <value>multifarious.filkin.com/docs/trados-ai-monitor/overview</value>
   </data>
   <data name="About_SupportHeader" xml:space="preserve">
     <value>תמיכה</value>
   </data>
   <data name="About_SupportText" xml:space="preserve">
-    <value>צריך עזרה? בקר באתר התמיכה שלנו:</value>
+    <value>לדיווח על בעיה או לשאלה:</value>
   </data>
   <data name="About_SupportUrl" xml:space="preserve">
     <value>github.com/paulfilkin/multifarious-support</value>

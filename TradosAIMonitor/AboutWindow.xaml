@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="clr-namespace:TradosAIMonitor.Resources"
         Title="{x:Static res:Strings.About_Title}" 
-        Height="550" 
+        SizeToContent="Height"
         Width="650"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
@@ -90,6 +90,22 @@
 
                 <TextBlock Text="{x:Static res:Strings.About_Description}"
                          Style="{StaticResource AboutText}"/>
+
+                <!-- Help Section -->
+                <TextBlock Text="{x:Static res:Strings.About_HelpHeader}" 
+                         Style="{StaticResource AboutSectionHeader}"/>
+
+                <TextBlock Text="{x:Static res:Strings.About_HelpText}"
+                         Style="{StaticResource AboutText}" 
+                         Margin="0,0,0,6"/>
+
+                <TextBlock Margin="0,0,0,6" TextWrapping="Wrap">
+                    <Hyperlink NavigateUri="https://multifarious.filkin.com/docs/trados-ai-monitor/overview/"
+                             RequestNavigate="Hyperlink_RequestNavigate"
+                             Foreground="{StaticResource PrimaryBrush}">
+                        <Run Text="{x:Static res:Strings.About_HelpUrl}"/>
+                    </Hyperlink>
+                </TextBlock>
 
                 <!-- Support Section -->
                 <TextBlock Text="{x:Static res:Strings.About_SupportHeader}" 
