@@ -1,6 +1,6 @@
 # Trados AI Monitor changelog
 
-## 2.0.0 - unreleased
+## 2.0.0 - 23 December 2026
 
 ### Before you update from 1.3.2
 
