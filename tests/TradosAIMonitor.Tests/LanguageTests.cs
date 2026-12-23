@@ -90,11 +90,13 @@ namespace TradosAIMonitor.Tests
         [InlineData("pt")]
         [InlineData("uk")]
         [InlineData("zh-CN")]
-        public void The_About_window_names_no_single_provider_and_has_the_help_address(string language)
+        public void The_texts_name_no_single_provider_and_the_help_has_its_address(string language)
         {
             var texts = TextsOf(new CultureInfo(language));
 
             Assert.DoesNotContain("OpenAI", texts["About_Description"]);
+            Assert.DoesNotContain("OpenAI", texts["Main_StartedTitle"]);
+            Assert.DoesNotContain("\n", texts["Main_StartedTitle"]);
             Assert.Equal("multifarious.filkin.com/docs/trados-ai-monitor/overview", texts["About_HelpUrl"]);
         }
 

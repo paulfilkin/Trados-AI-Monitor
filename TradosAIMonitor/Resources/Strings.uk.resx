@@ -213,9 +213,7 @@
 Користуйтеся Trados Studio як звичайно – усі його виклики до підтримуваних постачальників ШІ будуть відстежені. Виклики з інших програм не записуються.</value>
   </data>
   <data name="Main_StartedTitle" xml:space="preserve">
-    <value>Використовуйте Trados Studio як зазвичай - всі виклики OpenAI будуть захоплені.
-Не вдалося запустити Trados AI Monitor:
-Не вдалося розпочати моніторинг</value>
+    <value>Trados AI Monitor запущено</value>
   </data>
   <data name="Main_StartError" xml:space="preserve">
     <value>Не вдалося запустити моніторинг:
@@ -375,6 +373,69 @@
   </data>
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>Порт 8888 уже використовується іншою програмою. Закрийте її та спробуйте ще раз.</value>
+  </data>
+  <data name="Update_Notice" xml:space="preserve">
+    <value>Доступне оновлення: {0}</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Оновлення програми</value>
+  </data>
+  <data name="Update_Heading" xml:space="preserve">
+    <value>Доступна версія Trados AI Monitor {0}</value>
+  </data>
+  <data name="Update_Current" xml:space="preserve">
+    <value>У вас версія {0}.</value>
+  </data>
+  <data name="Update_NotesHeader" xml:space="preserve">
+    <value>Що нового</value>
+  </data>
+  <data name="Update_InstallHint" xml:space="preserve">
+    <value>Trados AI Monitor завантажує оновлення й перевіряє його справжність. Потім програма закривається, оновлюється й запускається знову. Якщо моніторинг увімкнено, він спершу зупиняється, а потім ви запускаєте його знову.</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>Завантажити й установити ({0} МБ)</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Пізніше</value>
+  </data>
+  <data name="Update_Progress" xml:space="preserve">
+    <value>Завантаження: {0}%</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>Пошук оновлень...</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>У вас найновіша версія ({0}).</value>
+  </data>
+  <data name="Update_ErrorConnection" xml:space="preserve">
+    <value>Не вдалося зв'язатися з вебсайтом. Перевірте підключення до Інтернету й спробуйте ще раз.</value>
+  </data>
+  <data name="Update_ErrorAnswer" xml:space="preserve">
+    <value>Вебсайт дав неочікувану відповідь. Спробуйте пізніше.</value>
+  </data>
+  <data name="Update_ErrorNotGenuine" xml:space="preserve">
+    <value>Завантажений файл не є тим, що був опублікований, тому його видалено. Нічого не встановлено.</value>
+  </data>
+  <data name="Update_ErrorFile" xml:space="preserve">
+    <value>Не вдалося зберегти оновлення: {0}</value>
+  </data>
+  <data name="Update_ErrorStart" xml:space="preserve">
+    <value>Не вдалося запустити інсталятор: {0}</value>
+  </data>
+  <data name="Update_OtherCopy" xml:space="preserve">
+    <value>Запущено ще одну копію Trados AI Monitor. Закрийте її та спробуйте ще раз.</value>
+  </data>
+  <data name="Settings_UpdatesPage" xml:space="preserve">
+    <value>Оновлення</value>
+  </data>
+  <data name="Settings_UpdatesCheck" xml:space="preserve">
+    <value>Шукати оновлення під час запуску Trados AI Monitor</value>
+  </data>
+  <data name="Settings_UpdatesHint" xml:space="preserve">
+    <value>Під час перевірки на multifarious.filkin.com надсилаються назва й версія програми. Про вас або вашу роботу нічого не надсилається.</value>
+  </data>
+  <data name="Settings_UpdatesCheckNow" xml:space="preserve">
+    <value>Перевірити зараз</value>
   </data>
   <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
     <value>Видалити також записані виклики, ціни, налаштування, ключі API та журнали?

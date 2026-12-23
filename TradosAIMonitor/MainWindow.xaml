@@ -177,6 +177,42 @@
     </Window.Resources>
 
     <DockPanel>
+        <!-- Shown when there is a newer version, across the whole window so that it is not missed -->
+        <Button x:Name="UpdateNotice"
+                DockPanel.Dock="Top"
+                Visibility="Collapsed"
+                Cursor="Hand"
+                Click="UpdateNotice_Click">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bar" Background="{StaticResource WarningBrush}" Padding="16,8">
+                        <ContentPresenter HorizontalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bar" Property="Background" Value="#FBBF24"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="UpdateNoticeText"
+                           FontSize="15"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource TextPrimaryBrush}"
+                           VerticalAlignment="Center"/>
+                <Border Background="{StaticResource TextPrimaryBrush}"
+                        CornerRadius="4"
+                        Padding="12,4"
+                        Margin="16,0,0,0">
+                    <TextBlock Text="{x:Static res:Strings.Update_NotesHeader}"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="White"/>
+                </Border>
+            </StackPanel>
+        </Button>
+
         <!-- Menu Bar -->
         <Menu DockPanel.Dock="Top" Background="{StaticResource SurfaceBrush}" Padding="4,2">
             <Menu.ItemsPanel>

@@ -213,9 +213,7 @@
 Utilisez Trados Studio normalement – tous ses appels aux fournisseurs d'IA pris en charge seront enregistrés. Les appels des autres programmes ne sont pas enregistrés.</value>
   </data>
   <data name="Main_StartedTitle" xml:space="preserve">
-    <value>Utilisez Trados Studio normalement - tous les appels OpenAI seront capturés.
-Échec du démarrage de Trados AI Monitor :
-Échec du démarrage de la surveillance</value>
+    <value>Trados AI Monitor démarré</value>
   </data>
   <data name="Main_StartError" xml:space="preserve">
     <value>Échec du démarrage de la surveillance :
@@ -375,6 +373,69 @@ Utilisez Trados Studio normalement – tous ses appels aux fournisseurs d'IA pri
   </data>
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>Le port 8888 est déjà utilisé par un autre programme. Fermez ce programme et réessayez.</value>
+  </data>
+  <data name="Update_Notice" xml:space="preserve">
+    <value>Mise à jour disponible : {0}</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Mise à jour du logiciel</value>
+  </data>
+  <data name="Update_Heading" xml:space="preserve">
+    <value>Trados AI Monitor {0} est disponible</value>
+  </data>
+  <data name="Update_Current" xml:space="preserve">
+    <value>Vous avez la version {0}.</value>
+  </data>
+  <data name="Update_NotesHeader" xml:space="preserve">
+    <value>Nouveautés</value>
+  </data>
+  <data name="Update_InstallHint" xml:space="preserve">
+    <value>Trados AI Monitor télécharge la mise à jour et vérifie qu'elle est authentique. L'application se ferme ensuite, se met à jour et redémarre. Si la surveillance est active, elle s'arrête d'abord et vous la relancez ensuite.</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>Télécharger et installer ({0} Mo)</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Plus tard</value>
+  </data>
+  <data name="Update_Progress" xml:space="preserve">
+    <value>Téléchargement : {0} %</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>Recherche de mises à jour...</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>Vous avez la dernière version ({0}).</value>
+  </data>
+  <data name="Update_ErrorConnection" xml:space="preserve">
+    <value>Le site web est inaccessible. Vérifiez votre connexion Internet et réessayez.</value>
+  </data>
+  <data name="Update_ErrorAnswer" xml:space="preserve">
+    <value>Le site web a donné une réponse inattendue. Réessayez plus tard.</value>
+  </data>
+  <data name="Update_ErrorNotGenuine" xml:space="preserve">
+    <value>Le fichier téléchargé n'est pas celui qui a été publié ; il a donc été supprimé. Rien n'a été installé.</value>
+  </data>
+  <data name="Update_ErrorFile" xml:space="preserve">
+    <value>La mise à jour n'a pas pu être enregistrée : {0}</value>
+  </data>
+  <data name="Update_ErrorStart" xml:space="preserve">
+    <value>Le programme d'installation n'a pas pu être démarré : {0}</value>
+  </data>
+  <data name="Update_OtherCopy" xml:space="preserve">
+    <value>Une autre instance de Trados AI Monitor est ouverte. Fermez-la, puis réessayez.</value>
+  </data>
+  <data name="Settings_UpdatesPage" xml:space="preserve">
+    <value>Mises à jour</value>
+  </data>
+  <data name="Settings_UpdatesCheck" xml:space="preserve">
+    <value>Rechercher les mises à jour au démarrage de Trados AI Monitor</value>
+  </data>
+  <data name="Settings_UpdatesHint" xml:space="preserve">
+    <value>La recherche envoie le nom et la version de l'application à multifarious.filkin.com. Elle n'envoie rien sur vous ni sur votre travail.</value>
+  </data>
+  <data name="Settings_UpdatesCheckNow" xml:space="preserve">
+    <value>Rechercher maintenant</value>
   </data>
   <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
     <value>Voulez-vous aussi supprimer vos appels enregistrés, vos prix, vos paramètres, vos clés API et les journaux ?

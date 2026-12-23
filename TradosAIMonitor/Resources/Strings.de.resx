@@ -374,6 +374,69 @@ Verwenden Sie Trados Studio wie gewohnt – alle seine Aufrufe an die unterstüt
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>Port 8888 wird bereits von einem anderen Programm verwendet. Schließen Sie es und versuchen Sie es erneut.</value>
   </data>
+  <data name="Update_Notice" xml:space="preserve">
+    <value>Update verfügbar: {0}</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Softwareupdate</value>
+  </data>
+  <data name="Update_Heading" xml:space="preserve">
+    <value>Trados AI Monitor {0} ist verfügbar</value>
+  </data>
+  <data name="Update_Current" xml:space="preserve">
+    <value>Sie haben Version {0}.</value>
+  </data>
+  <data name="Update_NotesHeader" xml:space="preserve">
+    <value>Neuerungen</value>
+  </data>
+  <data name="Update_InstallHint" xml:space="preserve">
+    <value>Trados AI Monitor lädt das Update herunter und prüft, ob es echt ist. Danach wird die Anwendung geschlossen, aktualisiert und neu gestartet. Eine laufende Überwachung wird vorher beendet, und Sie starten sie danach wieder.</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>Herunterladen und installieren ({0} MB)</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Später</value>
+  </data>
+  <data name="Update_Progress" xml:space="preserve">
+    <value>Wird heruntergeladen: {0} %</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>Es wird nach Updates gesucht...</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>Sie haben die neueste Version ({0}).</value>
+  </data>
+  <data name="Update_ErrorConnection" xml:space="preserve">
+    <value>Die Website ist nicht erreichbar. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.</value>
+  </data>
+  <data name="Update_ErrorAnswer" xml:space="preserve">
+    <value>Die Website hat unerwartet geantwortet. Versuchen Sie es später erneut.</value>
+  </data>
+  <data name="Update_ErrorNotGenuine" xml:space="preserve">
+    <value>Die heruntergeladene Datei ist nicht die veröffentlichte und wurde deshalb gelöscht. Es wurde nichts installiert.</value>
+  </data>
+  <data name="Update_ErrorFile" xml:space="preserve">
+    <value>Das Update konnte nicht gespeichert werden: {0}</value>
+  </data>
+  <data name="Update_ErrorStart" xml:space="preserve">
+    <value>Das Installationsprogramm konnte nicht gestartet werden: {0}</value>
+  </data>
+  <data name="Update_OtherCopy" xml:space="preserve">
+    <value>Trados AI Monitor wird ein zweites Mal ausgeführt. Schließen Sie die andere Instanz und versuchen Sie es erneut.</value>
+  </data>
+  <data name="Settings_UpdatesPage" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Settings_UpdatesCheck" xml:space="preserve">
+    <value>Beim Start von Trados AI Monitor nach Updates suchen</value>
+  </data>
+  <data name="Settings_UpdatesHint" xml:space="preserve">
+    <value>Dabei werden der Name und die Version der Anwendung an multifarious.filkin.com gesendet, aber nichts über Sie oder Ihre Arbeit.</value>
+  </data>
+  <data name="Settings_UpdatesCheckNow" xml:space="preserve">
+    <value>Jetzt suchen</value>
+  </data>
   <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
     <value>Möchten Sie auch Ihre aufgezeichneten Aufrufe, Preise, Einstellungen, API-Schlüssel und Protokolle löschen?
 

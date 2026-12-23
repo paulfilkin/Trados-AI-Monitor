@@ -7,6 +7,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
@@ -14,6 +15,7 @@ using TradosAIMonitor.Data;
 using TradosAIMonitor.Proxy;
 using TradosAIMonitor.Resources;
 using TradosAIMonitor.Services;
+using TradosAIMonitor.Updates;
 
 [assembly: System.Runtime.Versioning.SupportedOSPlatform("windows")]
 
@@ -27,6 +29,7 @@ namespace TradosAIMonitor
         private bool _isInitializing = true;
         private bool _isSortChanging = false;
         private bool _isFullScreen = false;
+        private UpdateRelease? _newerRelease;
 
         public MainWindow() : this(new DatabaseManager())
         {
@@ -379,9 +382,13 @@ namespace TradosAIMonitor
                 TrustedCertificates.Add(certificate);
         }
 
-        private void StopProxy()
+        /// <summary>
+        /// Returns false if the user's own proxy settings could not be restored.
+        /// </summary>
+        private bool StopProxy()
         {
             LogManager.Info("StopProxy() called");
+            var isRestored = true;
 
             if (_proxyServer != null)
             {
@@ -391,6 +398,7 @@ namespace TradosAIMonitor
                 LogManager.Info("StopProxy: Calling _proxyServer.Stop()");
                 var restored = _proxyServer.Stop();
                 _proxyServer = null;
+                isRestored = restored;
 
                 LogManager.Info("StopProxy: Updating UI");
                 // Update UI
@@ -414,6 +422,8 @@ namespace TradosAIMonitor
             {
                 LogManager.Info("StopProxy: _proxyServer is null, nothing to stop");
             }
+
+            return isRestored;
         }
 
         private void OnApiCallLogged(object? sender, ApiCallLoggedEventArgs e)
@@ -696,6 +706,67 @@ namespace TradosAIMonitor
             aboutWindow.ShowDialog();
         }
 
+        /// <summary>
+        /// Looks for a newer version at startup. A failure is only logged, because the user did not ask.
+        /// </summary>
+        public async Task CheckForUpdatesAsync()
+        {
+            try
+            {
+                UpdateClient.DeleteDownloads(UpdateConfig.DownloadFolder);
+                if (!_dbManager.GetAppSettings().CheckForUpdates)
+                    return;
+
+                var release = await UpdateClient.Default.FindNewerAsync();
+                LogManager.Info(release == null ? "No newer version" : $"Version {release.Version} is available");
+                if (release != null)
+                    ShowUpdateNotice(release);
+            }
+            catch (UpdateException ex)
+            {
+                LogManager.Warn($"The check for updates failed: {ex.Problem}, {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                LogManager.Error(ex, "Error checking for updates");
+            }
+        }
+
+        private void ShowUpdateNotice(UpdateRelease release)
+        {
+            _newerRelease = release;
+            UpdateNoticeText.Text = string.Format(Strings.Update_Notice, release.Version);
+            AutomationProperties.SetName(UpdateNotice, UpdateNoticeText.Text);
+            UpdateNotice.Visibility = Visibility.Visible;
+        }
+
+        private void UpdateNotice_Click(object sender, RoutedEventArgs e)
+        {
+            if (_newerRelease != null && UpdateWindow.Offer(this, _newerRelease) is { } installerPath)
+                Install(installerPath);
+        }
+
+        /// <summary>
+        /// Closes the application, which then starts the installer. Returns false when it stays open.
+        /// </summary>
+        private bool Install(string installerPath)
+        {
+            var app = (App)Application.Current;
+            if (app.IsAnotherCopyRunning())
+            {
+                LocalMessageBox.Show(Strings.Update_OtherCopy, Strings.Update_Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+
+            // It has told the user when the proxy could not be restored
+            if (!StopProxy())
+                return false;
+
+            app.InstallerPath = installerPath;
+            Close();
+            return true;
+        }
+
         private void SettingsMenuItem_Click(object sender, RoutedEventArgs e)
         {
             var settingsWindow = new SettingsWindow(_dbManager)
@@ -703,6 +774,11 @@ namespace TradosAIMonitor
                 Owner = this
             };
             settingsWindow.ShowDialog();
+
+            if (settingsWindow.NewerRelease != null)
+                ShowUpdateNotice(settingsWindow.NewerRelease);
+            if (settingsWindow.InstallerPath != null && Install(settingsWindow.InstallerPath))
+                return;
 
             // Refresh data after settings change in case costs need recalculating
             LoadRecentCalls();

@@ -25,6 +25,12 @@ namespace TradosAIMonitor
 
         // Held while the application runs, so that the installer and the uninstaller know. TradosAIMonitor.iss has the same name
         private Mutex? _runningMutex;
+        private const string RunningMutexName = "TradosAIMonitor_Running";
+
+        /// <summary>
+        /// The installer of an update, to start when the application has closed.
+        /// </summary>
+        public string? InstallerPath { get; set; }
 
         public App()
         {
@@ -45,7 +51,7 @@ namespace TradosAIMonitor
                 return;
             }
 
-            _runningMutex = new Mutex(false, "TradosAIMonitor_Running");
+            _runningMutex = new Mutex(false, RunningMutexName);
 
             LogManager.Info("=== APPLICATION STARTING ===");
             LogManager.Info($"Version: {System.Reflection.Assembly.GetExecutingAssembly().GetName().Version}");
@@ -171,8 +177,17 @@ namespace TradosAIMonitor
 
         private void Application_Exit(object sender, ExitEventArgs e)
         {
+            // There is no proxy to restore then, and a log written now would stay behind
+            if (_isUninstalling)
+                return;
+
             LogManager.Info($"Application exiting with code: {e.ApplicationExitCode}");
-            if (!CleanupProxyProtection("Application_Exit"))
+            if (CleanupProxyProtection("Application_Exit"))
+            {
+                if (InstallerPath != null)
+                    StartInstaller(InstallerPath);
+            }
+            else
             {
                 LocalMessageBox.Show(
                     Strings.Main_ProxyRestoreError,
@@ -181,6 +196,54 @@ namespace TradosAIMonitor
                     MessageBoxImage.Error);
             }
             LogManager.Shutdown();
+        }
+
+        /// <summary>
+        /// Whether the application runs a second time. The installer would then stop without a word.
+        /// </summary>
+        public bool IsAnotherCopyRunning()
+        {
+            // The name exists for as long as any copy holds it, so this one lets go of it first
+            _runningMutex?.Dispose();
+            var isRunning = Mutex.TryOpenExisting(RunningMutexName, out var other);
+            other?.Dispose();
+            _runningMutex = new Mutex(false, RunningMutexName);
+            return isRunning;
+        }
+
+        private void StartInstaller(string path)
+        {
+            try
+            {
+                // The user's own proxy is back, so the watchdog has nothing left to do. It would end by itself,
+                // but only after a few seconds, and the installer can't replace it while it runs
+                if (_watchdogProcess is { HasExited: false })
+                {
+                    _watchdogProcess.Kill();
+                    _watchdogProcess.WaitForExit(5000);
+                }
+
+                // The installer refuses to run while the application holds this
+                _runningMutex?.Dispose();
+
+                LogManager.Info("Starting the installer of the update");
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = path,
+                    // The last one is the application's own, see TradosAIMonitor.iss
+                    Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RELAUNCH=yes",
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                LogManager.Error(ex, "Error starting the installer");
+                LocalMessageBox.Show(
+                    string.Format(Strings.Update_ErrorStart, ex.Message),
+                    Strings.Update_Title,
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
         }
 
         private void OnUnhandledException(object sender, UnhandledExceptionEventArgs e)
@@ -395,6 +458,7 @@ namespace TradosAIMonitor
                 mainWindow.Show();
 
                 LogManager.Info("Main window started successfully");
+                _ = mainWindow.CheckForUpdatesAsync();
             }
             catch (Exception ex)
             {

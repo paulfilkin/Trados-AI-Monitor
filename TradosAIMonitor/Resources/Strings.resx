@@ -373,6 +373,69 @@ Just use Trados Studio normally - all its calls to the supported AI providers wi
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>Port 8888 is already in use by another program. Close it and try again.</value>
   </data>
+  <data name="Update_Notice" xml:space="preserve">
+    <value>Update available: {0}</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Software update</value>
+  </data>
+  <data name="Update_Heading" xml:space="preserve">
+    <value>Trados AI Monitor {0} is available</value>
+  </data>
+  <data name="Update_Current" xml:space="preserve">
+    <value>You have version {0}.</value>
+  </data>
+  <data name="Update_NotesHeader" xml:space="preserve">
+    <value>What is new</value>
+  </data>
+  <data name="Update_InstallHint" xml:space="preserve">
+    <value>Trados AI Monitor downloads the update and checks that it is genuine. It then closes, updates and starts again. If monitoring is on, it stops first, and you start it again afterwards.</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>Download and install ({0} MB)</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="Update_Progress" xml:space="preserve">
+    <value>Downloading: {0}%</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>Checking for updates...</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>You have the latest version ({0}).</value>
+  </data>
+  <data name="Update_ErrorConnection" xml:space="preserve">
+    <value>The website could not be reached. Check your internet connection and try again.</value>
+  </data>
+  <data name="Update_ErrorAnswer" xml:space="preserve">
+    <value>The website gave an unexpected answer. Try again later.</value>
+  </data>
+  <data name="Update_ErrorNotGenuine" xml:space="preserve">
+    <value>The downloaded file is not the one that was published, so it was deleted. Nothing was installed.</value>
+  </data>
+  <data name="Update_ErrorFile" xml:space="preserve">
+    <value>The update could not be saved: {0}</value>
+  </data>
+  <data name="Update_ErrorStart" xml:space="preserve">
+    <value>The installer could not be started: {0}</value>
+  </data>
+  <data name="Update_OtherCopy" xml:space="preserve">
+    <value>Another copy of Trados AI Monitor is running. Close it, then try again.</value>
+  </data>
+  <data name="Settings_UpdatesPage" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Settings_UpdatesCheck" xml:space="preserve">
+    <value>Check for updates when Trados AI Monitor starts</value>
+  </data>
+  <data name="Settings_UpdatesHint" xml:space="preserve">
+    <value>The check sends the name and the version of the application to multifarious.filkin.com. It sends nothing about you or your work.</value>
+  </data>
+  <data name="Settings_UpdatesCheckNow" xml:space="preserve">
+    <value>Check now</value>
+  </data>
   <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
     <value>Do you also want to delete your recorded calls, prices, settings, API keys and logs?
 

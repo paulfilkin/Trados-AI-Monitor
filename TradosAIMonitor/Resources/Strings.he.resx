@@ -213,9 +213,7 @@
 השתמש ב-Trados Studio כרגיל – כל הקריאות שלו לספקי ה-AI הנתמכים ינוטרו. קריאות מתוכניות אחרות אינן נרשמות.</value>
   </data>
   <data name="Main_StartedTitle" xml:space="preserve">
-    <value>השתמש ב-Trados Studio כרגיל - כל הקריאות ל-OpenAI ילכדו.
-כשל בהפעלת Trados AI Monitor:
-כשל בהתחלת הניטור</value>
+    <value>Trados AI Monitor הופעל</value>
   </data>
   <data name="Main_StartError" xml:space="preserve">
     <value>נכשל בהתחלת הניטור:
@@ -375,6 +373,69 @@
   </data>
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>פורט 8888 כבר נמצא בשימוש על ידי תוכנה אחרת. יש לסגור אותה ולנסות שוב.</value>
+  </data>
+  <data name="Update_Notice" xml:space="preserve">
+    <value>עדכון זמין: {0}</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>עדכון תוכנה</value>
+  </data>
+  <data name="Update_Heading" xml:space="preserve">
+    <value>Trados AI Monitor {0} זמין</value>
+  </data>
+  <data name="Update_Current" xml:space="preserve">
+    <value>הגרסה שלך היא {0}.</value>
+  </data>
+  <data name="Update_NotesHeader" xml:space="preserve">
+    <value>מה חדש</value>
+  </data>
+  <data name="Update_InstallHint" xml:space="preserve">
+    <value>Trados AI Monitor מוריד את העדכון ובודק שהוא מקורי. לאחר מכן הוא נסגר, מתעדכן ומופעל מחדש. אם הניטור פועל, הוא נעצר קודם, ויש להפעיל אותו שוב לאחר מכן.</value>
+  </data>
+  <data name="Update_Install" xml:space="preserve">
+    <value>הורדה והתקנה ({0} MB)</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>מאוחר יותר</value>
+  </data>
+  <data name="Update_Progress" xml:space="preserve">
+    <value>מוריד: {0}%</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>מחפש עדכונים...</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>הגרסה שלך היא העדכנית ביותר ({0}).</value>
+  </data>
+  <data name="Update_ErrorConnection" xml:space="preserve">
+    <value>לא ניתן היה להגיע לאתר. יש לבדוק את החיבור לאינטרנט ולנסות שוב.</value>
+  </data>
+  <data name="Update_ErrorAnswer" xml:space="preserve">
+    <value>האתר החזיר תשובה לא צפויה. יש לנסות שוב מאוחר יותר.</value>
+  </data>
+  <data name="Update_ErrorNotGenuine" xml:space="preserve">
+    <value>הקובץ שהורד אינו הקובץ שפורסם, ולכן הוא נמחק. דבר לא הותקן.</value>
+  </data>
+  <data name="Update_ErrorFile" xml:space="preserve">
+    <value>לא ניתן היה לשמור את העדכון: {0}</value>
+  </data>
+  <data name="Update_ErrorStart" xml:space="preserve">
+    <value>לא ניתן היה להפעיל את תוכנית ההתקנה: {0}</value>
+  </data>
+  <data name="Update_OtherCopy" xml:space="preserve">
+    <value>עותק נוסף של Trados AI Monitor פועל. יש לסגור אותו ולנסות שוב.</value>
+  </data>
+  <data name="Settings_UpdatesPage" xml:space="preserve">
+    <value>עדכונים</value>
+  </data>
+  <data name="Settings_UpdatesCheck" xml:space="preserve">
+    <value>חיפוש עדכונים בעת הפעלת Trados AI Monitor</value>
+  </data>
+  <data name="Settings_UpdatesHint" xml:space="preserve">
+    <value>החיפוש שולח את שם היישום ואת הגרסה שלו אל multifarious.filkin.com. לא נשלח דבר עליך או על העבודה שלך.</value>
+  </data>
+  <data name="Settings_UpdatesCheckNow" xml:space="preserve">
+    <value>חיפוש כעת</value>
   </data>
   <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
     <value>האם למחוק גם את הקריאות שתועדו, המחירים, ההגדרות, מפתחות ה-API והיומנים?

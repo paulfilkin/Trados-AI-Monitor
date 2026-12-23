@@ -500,6 +500,37 @@
                     </StackPanel>
                 </Border>
             </TabItem>
+
+            <!-- Updates -->
+            <TabItem Header="{x:Static res:Strings.Settings_UpdatesPage}">
+                <Border BorderBrush="#E0E0E0"
+                        BorderThickness="1"
+                        Background="White"
+                        CornerRadius="4"
+                        Padding="16"
+                        VerticalAlignment="Top"
+                        Margin="0,16,0,0">
+                    <StackPanel>
+                        <CheckBox x:Name="CheckForUpdatesBox"
+                                  Content="{x:Static res:Strings.Settings_UpdatesCheck}"
+                                  Click="CheckForUpdatesBox_Click"/>
+                        <!-- In line with the text of the option -->
+                        <TextBlock Text="{x:Static res:Strings.Settings_UpdatesHint}"
+                                   Foreground="#555555"
+                                   TextWrapping="Wrap"
+                                   Margin="20,4,0,16"/>
+                        <Button x:Name="CheckNowButton"
+                                Content="{x:Static res:Strings.Settings_UpdatesCheckNow}"
+                                HorizontalAlignment="Left"
+                                Click="CheckNowButton_Click"/>
+                        <TextBlock x:Name="UpdateResultText"
+                                   Foreground="#555555"
+                                   TextWrapping="Wrap"
+                                   Margin="0,8,0,0"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                    </StackPanel>
+                </Border>
+            </TabItem>
         </TabControl>
 
         <Button Grid.Row="1"

@@ -126,7 +126,9 @@ TradosAIMonitor/
 ├── App.xaml[.cs]                   # Application entry point, startup logic
 ├── MainWindow.xaml[.cs]            # Primary UI, statistics dashboard
 ├── AboutWindow.xaml[.cs]           # About dialog
-├── SettingsWindow.xaml[.cs]        # Settings: the Prices, Explain and Proxy pages
+├── SettingsWindow.xaml[.cs]        # Settings: the Prices, Explain, Proxy and Updates pages
+├── UpdateWindow.xaml[.cs]          # Offers a newer version and downloads it
+├── Updates/                        # Finding, downloading and verifying a newer version
 ├── PriceChangesWindow.xaml[.cs]    # Prices that a fetched list would change, to accept or cancel
 ├── Explanationwindow.xaml[.cs]     # AI explanation display
 ├── LanguageManager.cs              # Localisation management
@@ -365,7 +367,8 @@ OnBeforeTunnelConnect():
 - Refused calls count in the number of calls. The average leaves them out, and a line under the totals says how many there were
 - They do not count on the Prices page, so a model whose calls were all refused is not listed as needing a price
 - Explain does not send them to the AI. It says that there is nothing to explain
-- An error that comes partway through a streamed response has the status 200. It is not treated as a refusal
+- An error that comes partway through a streamed response has the status 200. It is not treated as a refusal, except for the Responses API
+- A call to the Responses API can fail after it was accepted. Its status is 200, and the response has an error and no usage (`Refusal.HasFailed`). It is shown as refused, without the status. One that used tokens before it failed keeps them and their cost
 
 **Proxy Lifecycle:**
 - `Start()` - Takes snapshot → Checks that Windows accepts the certificate → Configures proxy → Sets Windows proxy → Waits 2s for propagation
@@ -448,7 +451,8 @@ CREATE TABLE AppSettings (
     ExplainProvider TEXT,               -- The provider whose AI explains
     ExplanationPrompt TEXT,
     DefaultPricingVersion TEXT,         -- The version of the installed prices last added to the price list
-    ProxyBypassList TEXT
+    ProxyBypassList TEXT,
+    CheckForUpdates INTEGER NOT NULL DEFAULT 1 -- 1 when the application looks for a newer version at each start
 );
 
 CREATE TABLE ExplainAccounts (
@@ -964,6 +968,34 @@ Before it deletes the program's files, the uninstaller runs:
 
 **Silent uninstall:** The uninstaller adds `--silent`. Nothing is asked and the data is kept. The certificate's key is deleted, but the certificate stays in Windows' list, because Windows would ask the user before deleting it.
 
+### Automatic Updates
+
+**Where they come from:** `UpdateConfig` has the address on multifarious.filkin.com, the name of the product and the public keys. Releases are published there with multifariousRelease.
+
+**The check:** `UpdateClient.FindNewerAsync` asks for the newest stable release. It runs at each start, unless the user turned it off, and when the user clicks Check now on the Updates page. A failed check at startup is only logged.
+
+**Privacy:** The request has the name and the version of the application. It has nothing about the user or their work. As with any request, the website also sees the IP address.
+
+**The offer:** A newer version is shown in an amber bar across the top of the main window. Clicking it opens `UpdateWindow` with the release notes, which are in English, and Download and install.
+
+**Verifying:** The installer is downloaded to `%TEMP%\TradosAIMonitor\Updates`. It is kept only when all of these are right:
+1. The size
+2. The SHA-256 checksum
+3. The ECDSA P-256 signature of a text with the product, the version, the channel, the checksum and the size, made with a key that the application knows
+
+The key for signing is never on the website, so somebody who takes over the website still can't give users another installer. The download must be on the same website as the answer. The folder is emptied at the next start.
+
+**Installing:** The order protects the user's proxy settings:
+1. Another running copy has to be closed first. The installer would otherwise stop without a word, because of the mutex
+2. Monitoring stops. When the user's own proxy can't be restored, nothing is installed
+3. The main window closes, and the usual clean-up runs
+4. The watchdog is ended, because it has nothing left to do and its file has to be replaced
+5. The installer starts without questions and with `/RELAUNCH=yes`, which makes it start the application again. Another silent installation doesn't start it
+
+**A new key:** It has to be in the application, and with the users, before a release is signed with it.
+
+**Not updated this way:** Version 1.3.2 and earlier have no updates, so their users install the next version by hand.
+
 ### Version Management
 
 **Version:** In `TradosAIMonitor.csproj` and `TradosAIMonitor.iss`
@@ -1037,6 +1069,7 @@ bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBu
 - `ExplanationPrompt` - Customisable prompt template
 - `DefaultPricingVersion` - The version of the installed prices last added to the price list
 - `ProxyBypassList` - Hosts that do not go through the proxy
+- `CheckForUpdates` - Whether the application looks for a newer version at each start
 
 ### User Preferences
 
