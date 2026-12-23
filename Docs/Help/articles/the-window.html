@@ -1,0 +1,77 @@
+<!-- wp:paragraph -->
+<p>The main window has the monitoring controls at the top, the totals below them, and then the list of calls beside the details of the selected call.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="images/trados-ai-monitor-the-window-01.png" alt="The totals, with lines below them for the calls that Explain made, calls with no price and refused calls.  In the list below, a refused call is selected, and its details show the reason."/><figcaption class="wp-element-caption">The totals, the list and the details of a refused call.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Monitoring</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Status</strong> says whether the monitor is <strong>Running</strong> or <strong>Stopped</strong>.  The button beside it starts and stops monitoring.  <strong>Address</strong> is where the monitor listens on your computer.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The totals</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table {"hasFixedLayout":false} -->
+<figure class="wp-block-table"><table><thead><tr><th>Total</th><th>What it covers</th></tr></thead><tbody><tr><td><strong>Total Calls</strong></td><td>Every recorded call, including refused calls and explanations.</td></tr><tr><td><strong>Total Tokens</strong></td><td>The tokens of all of them.</td></tr><tr><td><strong>Total Cost</strong></td><td>The cost of the calls that have a price, in US dollars.</td></tr><tr><td><strong>Avg/Call</strong></td><td>The average cost of a call.  Refused calls and calls with no price are left out.</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>Up to three lines appear below the totals when they apply: what explaining calls has cost, how many calls have no price, and how many calls were refused.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The list of calls</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Recent API Calls</strong> shows the latest 100 calls, the newest first.  Older calls are still in the totals and in the <a href="/docs/trados-ai-monitor/export-and-clear/">Excel file</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Click a column heading to sort by it.  The order is remembered.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Ref 1</strong> and <strong>Ref 2</strong> are for your own notes, such as a job number.  Double-click a cell, type, and press <strong>Enter</strong>.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Explain:</strong> before the name of a model marks a call that <a href="/docs/trados-ai-monitor/explain/">Explain</a> made.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Refused</strong> in the <strong>Cost</strong> column means that the provider turned the call down or failed to answer it.  The number is the HTTP status.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>The button beside the heading hides the controls and the totals, to make room for the list.  Click it again to bring them back.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Drag the bar between the list and the details to change their widths.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The call details</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table {"hasFixedLayout":false} -->
+<figure class="wp-block-table"><table><thead><tr><th>Detail</th><th>What it is</th></tr></thead><tbody><tr><td><strong>Prompt</strong></td><td>The tokens that were sent, including the cached ones.</td></tr><tr><td><strong>Cached</strong></td><td>The prompt tokens that the provider read from its cache, usually at a lower price.</td></tr><tr><td><strong>Cache write</strong></td><td>The prompt tokens that the provider saved in its cache.</td></tr><tr><td><strong>Completion</strong></td><td>The tokens that the model produced.  They include its thinking, which the response doesn't show.</td></tr><tr><td><strong>Total</strong></td><td>The prompt and completion tokens together.</td></tr><tr><td><strong>Service tier</strong></td><td>How the provider processed the call, for example <strong>Standard</strong>, <strong>Priority</strong> or <strong>Flex</strong>.  It can change the price.</td></tr><tr><td><strong>Cost</strong></td><td>The cost in US dollars, <strong>No price</strong> or <strong>Refused</strong>.</td></tr><tr><td><strong>Reason</strong></td><td>Why the provider refused the call.  It's shown only for refused calls.</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p><strong>Request</strong> and <strong>Response</strong> show exactly what was sent and what came back.  <strong>Copy</strong> puts the text on the clipboard.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Language</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Choose the language at the top of the window.  The application offers to restart, because the change needs it.  If monitoring was on, start it again afterwards.</p>
+<!-- /wp:paragraph -->

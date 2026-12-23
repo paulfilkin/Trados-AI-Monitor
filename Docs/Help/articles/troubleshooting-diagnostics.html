@@ -1,0 +1,154 @@
+<!-- wp:paragraph -->
+<p>Each heading is a problem as you would see it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Monitoring</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">No calls appear</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Check these in order:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Status</strong> is <strong>Running</strong>.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Trados Studio uses OpenAI, Anthropic or Google Gemini.  Calls to other services aren't recorded.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>The address of the provider isn't in the <strong>Proxy Bypass List</strong> in <strong>Settings › Proxy</strong>.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Trados Studio has been restarted since monitoring started.  It may still be using the earlier proxy settings.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>If the translation comes from your translation memory, or the AI plugin reuses one that it already has, no call is made.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Windows does not trust the certificate</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Monitoring doesn't start, and nothing is changed.  Choose <strong>Start Monitoring</strong> again, and <strong>Yes</strong> when Windows asks about the certificate.  If Windows doesn't ask, your organisation may not allow it: ask your IT department.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Port 8888 is already in use</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Another program uses the port, or a second copy of Trados AI Monitor is monitoring.  Close it and try again.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">The internet doesn't work after a crash</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Start Trados AI Monitor and close it again.  It clears a proxy setting that it left behind.  If that doesn't help, open Windows Settings, go to <strong>Network &amp; internet › Proxy</strong> and turn off the proxy with the address <code>127.0.0.1:8888</code>.  If you use a company proxy, enter it there again.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">A message about the WinHTTP proxy</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An earlier version changed a second proxy setting, and it couldn't be cleared.  Open a command prompt as an administrator and run this command:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>netsh winhttp reset proxy</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Calls and costs</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">A call shows No price</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The price of the model, or of the way the call was processed, isn't known.  See <a href="/docs/trados-ai-monitor/prices/">Prices and costs</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">A call shows Refused</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The provider turned the call down or failed to answer it.  It cost nothing.  Select the call and read the <strong>Reason</strong>.  The number is the HTTP status:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table {"hasFixedLayout":false} -->
+<figure class="wp-block-table"><table><thead><tr><th>Status</th><th>Usual meaning</th></tr></thead><tbody><tr><td>401</td><td>The API key in Trados Studio is wrong.</td></tr><tr><td>404</td><td>The provider has no model with that name.</td></tr><tr><td>429</td><td>You reached a limit of your account.</td></tr><tr><td>500 and above</td><td>The provider had a problem.  Try again later.</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">There are more calls than segments</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Trados Studio works ahead.  When you open a segment, it can also ask for the next ones, and you pay for them even if you never use them.  The option is <strong>Enable LookAhead</strong>, in the automation options of the Editor.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">A short segment uses hundreds of tokens</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The segment is a small part of what is sent.  Each call also has the instructions to the model, such as how to treat tags and terms.  Select the call to see the whole <strong>Request</strong>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">The same segment costs a different amount each time</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The model doesn't always give the same answer.  Many models also think before they answer, which is charged as output although you don't see it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">The total isn't the same as the bill</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The bill also has calls that weren't recorded: those made while monitoring was off, and those of other programs with the same key.  Calls with <strong>No price</strong> aren't in the total cost.  Prices can also have changed, so choose <strong>Fetch Prices</strong> from time to time.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Explain</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Explain asks for an API key</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Explain doesn't use the key in Trados Studio.  Enter one in <strong>Settings › Explain</strong>.  See <a href="/docs/trados-ai-monitor/explain/">Explaining a call</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">The explanation shows an error</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The message from the provider is in the window.  The usual causes are a wrong key, a model that your account can't use, or no credit.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Getting help</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>About</strong> has a link to support.  Give the version number, which is in the same window, and say what you did and what happened.  If you can, add the newest log from <code>%AppData%\TradosAIMonitor\logs</code>.  <a href="/docs/trados-ai-monitor/data-locations/">Where your data is kept</a> says what the logs leave out.</p>
+<!-- /wp:paragraph -->

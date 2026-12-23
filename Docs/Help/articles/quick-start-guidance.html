@@ -1,0 +1,80 @@
+<!-- wp:paragraph -->
+<p>This article takes you from starting the application to seeing the first call.  It assumes that Trados Studio is already set up to translate with OpenAI, Anthropic or Google Gemini.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Start monitoring</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>Start Trados AI Monitor and choose <strong>Start Monitoring</strong>.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>The first time, a message explains that a certificate is needed.  Choose <strong>OK</strong>.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Windows asks whether to install a certificate named "Trados AI Monitor".  Choose <strong>Yes</strong>.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>A message says that monitoring has started.  The <strong>Status</strong> is now <strong>Running</strong>.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>The certificate lets the monitor read Trados Studio's calls.  It belongs to your Windows account only, and it works only for the addresses of the three providers.  <a href="/docs/trados-ai-monitor/how-it-works/">How it works</a> says more.  If you choose <strong>No</strong>, monitoring doesn't start and nothing is changed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Make a call</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>In Trados Studio, translate a segment with your AI provider.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Look at the monitor.  When the provider has answered, the call appears in <strong>Recent API Calls</strong> and the totals go up.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Select the call to see its details.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>You may see more than one call.  Trados Studio can ask for the next segments before you get to them.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>If no call appears, close Trados Studio, make sure that monitoring is running, and open Trados Studio again.  It may still be using the proxy settings from when it started.</p>
+<!-- /wp:paragraph --></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Stop monitoring</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Choose <strong>Stop Monitoring</strong>, or close the application.  Your own Windows proxy settings are put back.  The recorded calls stay, and you see them the next time you start the application.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Monitoring doesn't start by itself.  Calls that Trados Studio makes while it's off aren't recorded.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What to do next</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>If a call shows <strong>No price</strong>, see <a href="/docs/trados-ai-monitor/prices/">Prices and costs</a>.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>To mark calls with a job or a client, see <a href="/docs/trados-ai-monitor/the-window/">A tour of the window</a>.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>If something doesn't work, see <a href="/docs/trados-ai-monitor/troubleshooting-diagnostics/">Common problems</a>.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->

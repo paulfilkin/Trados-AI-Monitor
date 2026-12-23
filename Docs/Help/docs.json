@@ -1,0 +1,115 @@
+{
+    "format": 1,
+    "site": "https://multifarious.filkin.com/",
+    "exported": "2026-12-23 13:15:18",
+    "application": {
+        "slug": "trados-ai-monitor",
+        "name": "Trados AI Monitor",
+        "description": ""
+    },
+    "sections": [],
+    "articles": [
+        {
+            "id": 9624,
+            "slug": "overview",
+            "title": "What Trados AI Monitor is",
+            "excerpt": "What it records, which AI providers it covers, and what it needs.",
+            "section": "",
+            "order": 1,
+            "modified": "2026-12-20 12:57:45",
+            "status": "publish"
+        },
+        {
+            "slug": "installing",
+            "title": "Installing and updating",
+            "excerpt": "Requirements, installing, moving from version 1.3.2, automatic updates, and uninstalling.",
+            "section": "",
+            "order": 2
+        },
+        {
+            "id": 9631,
+            "slug": "quick-start-guidance",
+            "title": "Monitoring your first calls",
+            "excerpt": "Starting to monitor, the certificate that Windows asks about, and checking that calls are recorded.",
+            "section": "",
+            "order": 3,
+            "modified": "2026-12-20 12:53:47",
+            "status": "publish"
+        },
+        {
+            "slug": "the-window",
+            "title": "A tour of the window",
+            "excerpt": "The totals, the list of calls, the call details, references, and the language.",
+            "section": "",
+            "order": 4
+        },
+        {
+            "slug": "prices",
+            "title": "Prices and costs",
+            "excerpt": "How a cost is worked out, calls with no price, fetching prices, and entering your own.",
+            "section": "",
+            "order": 5
+        },
+        {
+            "slug": "explain",
+            "title": "Explaining a call",
+            "excerpt": "Choosing the AI that explains, its key and prompt, what is sent, and what it costs.",
+            "section": "",
+            "order": 6
+        },
+        {
+            "slug": "export-and-clear",
+            "title": "Exporting and clearing calls",
+            "excerpt": "The columns of the Excel file, and deleting every recorded call.",
+            "section": "",
+            "order": 7
+        },
+        {
+            "id": 9626,
+            "slug": "how-it-works",
+            "title": "How it works",
+            "excerpt": "The proxy, the certificate, which calls are recorded, and how your proxy settings are restored.",
+            "section": "",
+            "order": 8,
+            "modified": "2026-12-20 12:53:47",
+            "status": "publish"
+        },
+        {
+            "slug": "data-locations",
+            "title": "Where your data is kept",
+            "excerpt": "The database, keys, certificate and logs, and what leaves your computer.",
+            "section": "",
+            "order": 9
+        },
+        {
+            "id": 9633,
+            "slug": "troubleshooting-diagnostics",
+            "title": "Common problems",
+            "excerpt": "Calls that don't appear, missing prices, refused calls, a port in use, and proxy problems.",
+            "section": "",
+            "order": 10,
+            "modified": "2026-12-20 12:53:47",
+            "status": "publish"
+        }
+    ],
+    "images": [
+        {
+            "file": "tradosAImonitor_main-scaled.png",
+            "id": 8785,
+            "url": "https://multifarious.filkin.com/wp-content/uploads/2025/10/tradosAImonitor_main-scaled.png",
+            "sha1": "ada89f201f4910ea9333cc709713dc777bb77a67"
+        },
+        {
+            "file": "tradosAImonitor_settings-scaled.png",
+            "id": 8786,
+            "url": "https://multifarious.filkin.com/wp-content/uploads/2025/10/tradosAImonitor_settings-scaled.png",
+            "sha1": "4572eae9a82e9898c00957b75d47309b55443114"
+        },
+        {
+            "file": "tradosAImonitor_explain.png",
+            "id": 8787,
+            "url": "https://multifarious.filkin.com/wp-content/uploads/2025/10/tradosAImonitor_explain.png",
+            "sha1": "fff2d39d6e0b62692642e5b2cc32ca7b014c2dad"
+        }
+    ]
+}

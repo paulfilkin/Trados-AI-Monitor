@@ -1,0 +1,111 @@
+<!-- wp:paragraph -->
+<p>Providers charge for tokens, and the price depends on the model.  Trados AI Monitor comes with prices for the current models of OpenAI, Anthropic and Google Gemini.  You can fetch newer ones or enter your own.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How a cost is worked out</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Each kind of token has its own price, in US dollars per million tokens:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>input, for the tokens that are sent;</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>cached input, for the sent tokens that the provider read from its cache;</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>cache write, for the sent tokens that the provider saved in its cache;</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>output, for the tokens that the model produced, including its thinking.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Some models have other rates for a different service tier, or for long prompts.  A call is priced at the rates that apply to it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The cost is worked out when the call is recorded.  A price that changes later doesn't change it.  Your provider's bill is what you pay, so use the costs here to understand and compare calls, not in place of the bill.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The Prices page</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Choose <strong>Settings</strong>, then <strong>Prices</strong>.  The page lists the models that you have called or entered a price for, those with no price first.  To find any other model, type part of its name in the search box.  Select a model to see its price and where it came from.  <strong>Official prices</strong> opens the provider's own page.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="images/trados-ai-monitor-prices-01.png" alt="The Prices page with a model selected.  Below the list are its input, cached input and output prices, and a table of its extra rates."/><figcaption class="wp-element-caption">A selected model with its extra rates.  The prices are examples, and yours may differ.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><strong>Extra Rates</strong> shows the cache write price, the other service tiers and the rates for long prompts, for models that have them.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Fetching prices</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Fetch Prices</strong> downloads the price list of LiteLLM, an open-source project on GitHub.  Nothing about you or your calls is sent.  It happens only when you click the button.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>If prices of models you use have changed, a window shows the current and the new ones.  Choose <strong>Update</strong> to accept all of them, or <strong>Cancel</strong> to change nothing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="images/trados-ai-monitor-prices-02.png" alt="The Price Changes window.  Each row has a model, a rate, its current prices and its new prices."/><figcaption class="wp-element-caption">Each cell has the input, cached input, cache write and output prices.  The models are invented.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Using your own price</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Enter your own price when a model has none, or when you pay something other than the listed price.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>Select the model.  If the search doesn't find it, type its exact name and choose <strong>Enter a Price for</strong> followed by the name.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Enter the <strong>Input</strong> and <strong>Output</strong> prices in US dollars per million tokens.  Leave <strong>Cached Input</strong> empty if cached tokens cost the same as input.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Choose <strong>Use My Own Price</strong>.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Your price wins over the price list, and neither <strong>Fetch Prices</strong> nor an update changes it.  It's used for every call to the model, whatever its tier or length, with no extra rates.  A price of 0 means that the model is free.  <strong>Remove My Price</strong> goes back to the listed price.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Calls with no price</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A call shows <strong>No price</strong> when its cost isn't known.  It's left out of the total cost and the average.  There are two reasons:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>The model isn't in the price list.  A new model or one that you fine-tuned can be missing.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>The price list has no rate for the way the call was processed.  An example is a call that used the provider's web search, which costs extra.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Fetch the prices or enter your own.  Recorded calls that had no price get their cost as soon as there is one.</p>
+<!-- /wp:paragraph -->
