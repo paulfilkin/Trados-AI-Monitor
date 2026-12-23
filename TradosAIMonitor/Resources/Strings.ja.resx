@@ -367,6 +367,19 @@ Trados AI Monitorの起動に失敗:
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>ポート 8888 は別のプログラムで既に使用されています。そのプログラムを終了してから、もう一度お試しください。</value>
   </data>
+  <data name="Certificate_TrustMessage" xml:space="preserve">
+    <value>Trados Studio の AI 呼び出しを読み取るには、このコンピューターに Trados AI Monitor の証明書が必要です。この証明書は、お使いの Windows アカウント専用で、AI プロバイダーに対してのみ有効です。
+
+この後、証明書をインストールするかどうかを Windows が確認します。[はい] を選択してください。</value>
+  </data>
+  <data name="Certificate_RemoveMessage" xml:space="preserve">
+    <value>Trados AI Monitor で不要になった証明書を削除するかどうかを Windows が確認します。[はい] を選択してください。</value>
+  </data>
+  <data name="Certificate_NotTrustedError" xml:space="preserve">
+    <value>Windows が Trados AI Monitor の証明書を信頼していないため、このままでは Trados Studio の AI 呼び出しが失敗します。設定は何も変更されていません。
+
+モニタリングをもう一度開始し、Windows の確認で [はい] を選択してください。Windows の確認が表示されない場合は、組織で許可されていない可能性があります。</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>Windows のプロキシを設定できなかったため、AI の呼び出しは記録されません。</value>
   </data>

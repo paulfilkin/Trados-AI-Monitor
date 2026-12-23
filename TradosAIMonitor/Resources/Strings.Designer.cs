@@ -524,6 +524,33 @@ namespace TradosAIMonitor.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to To read Trados Studio's AI calls, Trados AI Monitor needs a certificate on this computer. It is only for your Windows account, and it works only for the AI providers..
+        /// </summary>
+        public static string Certificate_TrustMessage {
+            get {
+                return ResourceManager.GetString("Certificate_TrustMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Windows will ask whether to delete a certificate that Trados AI Monitor no longer needs. Choose Yes..
+        /// </summary>
+        public static string Certificate_RemoveMessage {
+            get {
+                return ResourceManager.GetString("Certificate_RemoveMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Windows does not trust the certificate of Trados AI Monitor, so Trados Studio's AI calls would fail. Nothing was changed..
+        /// </summary>
+        public static string Certificate_NotTrustedError {
+            get {
+                return ResourceManager.GetString("Certificate_NotTrustedError", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The Windows proxy could not be set, so AI calls would not be recorded..
         /// </summary>
         public static string Main_ProxySetError {

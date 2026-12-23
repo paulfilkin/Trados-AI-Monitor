@@ -367,6 +367,19 @@ Falha ao iniciar a monitorização</value>
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>A porta 8888 já está a ser utilizada por outro programa. Feche-o e tente novamente.</value>
   </data>
+  <data name="Certificate_TrustMessage" xml:space="preserve">
+    <value>Para ler as chamadas de IA do Trados Studio, o Trados AI Monitor precisa de um certificado neste computador. Destina-se apenas à sua conta do Windows e só funciona para os fornecedores de IA.
+
+O Windows vai agora perguntar se pretende instalá-lo. Escolha Sim.</value>
+  </data>
+  <data name="Certificate_RemoveMessage" xml:space="preserve">
+    <value>O Windows vai perguntar se pretende eliminar um certificado de que o Trados AI Monitor já não precisa. Escolha Sim.</value>
+  </data>
+  <data name="Certificate_NotTrustedError" xml:space="preserve">
+    <value>O Windows não confia no certificado do Trados AI Monitor, pelo que as chamadas de IA do Trados Studio falhariam. Nada foi alterado.
+
+Inicie novamente a monitorização e escolha Sim quando o Windows perguntar. Se o Windows não perguntar, a sua organização pode não o permitir.</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>Não foi possível definir o proxy do Windows, pelo que as chamadas de IA não seriam registadas.</value>
   </data>

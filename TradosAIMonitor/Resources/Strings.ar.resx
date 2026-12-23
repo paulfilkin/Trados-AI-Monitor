@@ -365,6 +365,19 @@
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>المنفذ 8888 مستخدم بالفعل من قِبل برنامج آخر. أغلق ذلك البرنامج وحاول مرة أخرى.</value>
   </data>
+  <data name="Certificate_TrustMessage" xml:space="preserve">
+    <value>لقراءة استدعاءات الذكاء الاصطناعي من Trados Studio، يحتاج Trados AI Monitor إلى شهادة على هذا الكمبيوتر. وهي مخصصة لحسابك في Windows فقط، ولا تعمل إلا مع موفري الذكاء الاصطناعي.
+
+سيسألك Windows الآن عما إذا كنت تريد تثبيتها. اختر نعم.</value>
+  </data>
+  <data name="Certificate_RemoveMessage" xml:space="preserve">
+    <value>سيسألك Windows عما إذا كنت تريد حذف شهادة لم يعد Trados AI Monitor بحاجة إليها. اختر نعم.</value>
+  </data>
+  <data name="Certificate_NotTrustedError" xml:space="preserve">
+    <value>لا يثق Windows بشهادة Trados AI Monitor، ولذلك ستفشل استدعاءات الذكاء الاصطناعي من Trados Studio. لم يتم تغيير أي شيء.
+
+ابدأ المراقبة مرة أخرى واختر نعم عندما يسألك Windows. إذا لم يسألك Windows، فقد لا تسمح مؤسستك بذلك.</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>تعذر تعيين وكيل Windows، ولذلك لن يتم تسجيل استدعاءات الذكاء الاصطناعي.</value>
   </data>

@@ -153,6 +153,7 @@ TradosAIMonitor/
 │   ├── Logmanager.cs               # NLog wrapper
 │   ├── LogText.cs                  # Takes the user's own details out of text for the log
 │   ├── MessageText.cs              # Character sets and JSON formatting
+│   ├── MonitorCertificate.cs       # The application's own certificate, one for each user
 │   ├── CallExplainer.cs            # Asks the chosen AI to explain a call
 │   ├── ExplainPrompt.cs            # The prompt of Explain, and filling it in
 │   ├── CallFacts.cs                # Thinking tokens, request parts and caching rule for Explain
@@ -166,6 +167,7 @@ TradosAIMonitor/
 │   ├── Provider.cs                 # The AI services whose calls are recorded
 │   ├── ProxySnapshot.cs            # Proxy state capture/restore
 │   ├── Refusal.cs                  # Reads why a provider refused a call
+│   ├── TrustedCertificates.cs      # Asks Windows to trust it, and removes earlier ones
 │   ├── WindowPlacement.cs          # Main window size and position at startup
 │   └── WinHttpCleanup.cs           # Clears a WinHTTP proxy left by an earlier version
 │
@@ -362,7 +364,7 @@ OnBeforeTunnelConnect():
 - An error that comes partway through a streamed response has the status 200. It is not treated as a refusal
 
 **Proxy Lifecycle:**
-- `Start()` - Takes snapshot → Configures proxy → Sets Windows proxy → Waits 2s for propagation
+- `Start()` - Takes snapshot → Checks that Windows accepts the certificate → Configures proxy → Sets Windows proxy → Waits 2s for propagation
 - `Stop()` - Restores original proxy state → Detaches handlers → Disposes server. Returns false if the state could not be restored, and the window tells the user
 
 ### 3. DatabaseManager.cs - Data Persistence
@@ -715,11 +717,21 @@ If the settings cannot be written, `Start()` restores the user's own, stops the 
 
 ### SSL Certificate Management
 
-**Certificate:** Titanium.Web.Proxy auto-generates self-signed root CA
+**Certificate:** Each user has one root certificate, named "Trados AI Monitor" (`MonitorCertificate`). It signs what the proxy shows Trados Studio. Every copy of the application on the computer uses the same one.
 
-**Installation:** `_proxyServer.CertificateManager.EnsureRootCertificate()`
+**File:** `%APPDATA%\TradosAIMonitor\certificate.dat` holds the certificate and its private key, encrypted with Windows' data protection (DPAPI) for the user's account. The key is loaded into memory only. A file that can't be read, as from another computer, is replaced by a new certificate.
 
-**Scope:** User certificate store (not machine-wide)
+**Limited to the providers:** A name constraint names the hosts in `Provider.cs`, so Windows refuses anything the certificate signs for another site. `DisableWildCardCertificates` is on, because the library would otherwise sign for `*.openai.com`, which is outside the limit. A new provider needs a new certificate, which `LoadOrCreate` makes by itself, and Windows then asks every user again.
+
+**The name is written as UTF-8:** The library writes names that way, and Windows compares them byte by byte. .NET writes this name as a `PrintableString`, and Windows then trusts nothing that the certificate signs.
+
+**Lifetime:** Two years. It is renewed when less than 30 days are left.
+
+**Trust:** Only the public part goes into the user's trusted certificates (`CurrentUser\Root`, not machine-wide). Windows asks the user first, and the application explains the question before that (`MainWindow.AskToTrust`). The library is created with `userTrustRootCertificate: false`, so it adds nothing itself.
+
+**Check before every start:** `IsAccepted` has the library sign for each provider's host and asks Windows whether it accepts the result. If not, `Start()` throws before the proxy settings are changed. Without this, Trados Studio's calls would fail when the user refuses the certificate, or when an organisation doesn't allow users to trust their own.
+
+**Earlier certificates:** Up to version 1.3.2 the library made a certificate for each program folder, in `rootCert.pfx`, and stored it with its key in `CurrentUser\My` as well. `TrustedCertificates.RemoveEarlier` runs once monitoring has started. It deletes the key, the copy in `My`, the file, and then the trusted certificate, for which Windows asks the user. If the user refuses, the certificate stays without a key, and the application doesn't ask again. It removes only the certificate in its own folder's file, because other programs use the same library and the same name. Certificates that `MonitorCertificate` has replaced are removed as well.
 
 **Selective SSL Decryption:**
 ```csharp
@@ -837,7 +849,7 @@ LanguageManager.SetLanguage("de");
 
 WPF does not take the direction from the language, so the application sets it:
 - Every window sets `FlowDirection = LanguageManager.FlowDirection` in its constructor, and everything inside inherits it. A new window has to do the same
-- Message boxes go through `LocalMessageBox.Show`, which adds the right-to-left options
+- Message boxes go through `LocalMessageBox.Show`, which adds the right-to-left options and opens them on the same screen as the application
 - A number with a word after it, such as the token counts, follows the language
 - JSON, model names, dates, numbers, prices and addresses stay left to right. Text uses the `LeftToRightText` and `LeftToRightCell` styles in `App.xaml`, which keep it beside its label, and text boxes set `FlowDirection="LeftToRight"`
 
@@ -1151,6 +1163,7 @@ A button on the Explain page puts the default prompt back.
 | Database | `%APPDATA%\TradosAIMonitor\tradosai.db` |
 | Logs | `%APPDATA%\TradosAIMonitor\logs\` |
 | Language | `%APPDATA%\TradosAIMonitor\language.txt` |
+| Certificate | `%APPDATA%\TradosAIMonitor\certificate.dat` |
 | Snapshot | `%TEMP%\TradosProxy_Snapshot_{session}.json` |
 | Heartbeat | `%TEMP%\TradosProxy_Heartbeat_{session}.txt` |
 
@@ -1180,7 +1193,7 @@ HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce
 ### D. Known Limitations
 
 1. **Proxy Caching:** Requires Trados Studio restart after starting monitor
-2. **Certificate Trust:** Users may see certificate warnings until root CA is trusted
+2. **Certificate Trust:** Monitoring doesn't start until the user lets Windows trust the certificate
 3. **UAC Elevation:** Asked for only when a WinHTTP proxy left by version 1.3.2 or earlier has to be cleared
 4. **Single Instance:** Only one monitor instance can run at a time (port 8888 conflict)
 5. **Three Providers:** Only calls to OpenAI, Anthropic and Google Gemini are recorded
@@ -1188,10 +1201,9 @@ HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce
 ### E. Future Considerations
 
 1. **More Providers:** Azure OpenAI, custom endpoints
-2. **Certificate Auto-Trust:** Silent root CA installation
-3. **Cost Alerts:** Configurable thresholds and notifications
-4. **Batch Export:** PDF reports, CSV exports
-5. **Usage Analytics:** Trends, models comparison, cost forecasting
+2. **Cost Alerts:** Configurable thresholds and notifications
+3. **Batch Export:** PDF reports, CSV exports
+4. **Usage Analytics:** Trends, models comparison, cost forecasting
 
 ---
 

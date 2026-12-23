@@ -366,6 +366,19 @@ Verfolgen Sie den Token-Verbrauch, überwachen Sie die Kosten und optimieren Sie
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>Port 8888 wird bereits von einem anderen Programm verwendet. Schließen Sie es und versuchen Sie es erneut.</value>
   </data>
+  <data name="Certificate_TrustMessage" xml:space="preserve">
+    <value>Um die KI-Aufrufe von Trados Studio zu lesen, benötigt Trados AI Monitor ein Zertifikat auf diesem Computer. Es gilt nur für Ihr Windows-Konto und nur für die KI-Anbieter.
+
+Windows fragt jetzt, ob es installiert werden soll. Wählen Sie „Ja“.</value>
+  </data>
+  <data name="Certificate_RemoveMessage" xml:space="preserve">
+    <value>Windows fragt, ob ein Zertifikat gelöscht werden soll, das Trados AI Monitor nicht mehr benötigt. Wählen Sie „Ja“.</value>
+  </data>
+  <data name="Certificate_NotTrustedError" xml:space="preserve">
+    <value>Windows vertraut dem Zertifikat von Trados AI Monitor nicht. Die KI-Aufrufe von Trados Studio würden daher fehlschlagen. Es wurde nichts geändert.
+
+Starten Sie die Überwachung erneut und wählen Sie „Ja“, wenn Windows fragt. Wenn Windows nicht fragt, lässt Ihre Organisation dies möglicherweise nicht zu.</value>
+  </data>
   <data name="Main_ProxySetError" xml:space="preserve">
     <value>Der Windows-Proxy konnte nicht eingestellt werden. KI-Aufrufe würden daher nicht aufgezeichnet.</value>
   </data>
