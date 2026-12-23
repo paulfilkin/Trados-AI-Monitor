@@ -367,13 +367,25 @@ Error al iniciar la monitorización</value>
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>Otro programa ya está usando el puerto 8888. Ciérrelo e inténtelo de nuevo.</value>
   </data>
+  <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
+    <value>¿Desea eliminar también las llamadas registradas, los precios, la configuración, las claves de API y los registros?
+
+Elija No para conservarlos para una instalación posterior.</value>
+  </data>
+  <data name="Uninstall_CertificateMessage" xml:space="preserve">
+    <value>Después de hacer clic en Aceptar, Windows le preguntará si desea eliminar el certificado de Trados AI Monitor. Ya no es necesario, así que elija Sí en esa pregunta.</value>
+  </data>
+  <data name="Uninstall_DeleteError" xml:space="preserve">
+    <value>No se pudieron eliminar algunos archivos. Están en esta carpeta:
+{0}</value>
+  </data>
   <data name="Certificate_TrustMessage" xml:space="preserve">
     <value>Para leer las llamadas de IA de Trados Studio, Trados AI Monitor necesita un certificado en este equipo. Es solo para su cuenta de Windows y solo sirve para los proveedores de IA.
 
-Windows le preguntará ahora si desea instalarlo. Elija Sí.</value>
+Después de hacer clic en Aceptar, Windows le preguntará si desea instalarlo. Elija Sí en esa pregunta.</value>
   </data>
   <data name="Certificate_RemoveMessage" xml:space="preserve">
-    <value>Windows le preguntará si desea eliminar un certificado que Trados AI Monitor ya no necesita. Elija Sí.</value>
+    <value>Después de hacer clic en Aceptar, Windows le preguntará si desea eliminar un certificado que Trados AI Monitor ya no necesita. Elija Sí en esa pregunta.</value>
   </data>
   <data name="Certificate_NotTrustedError" xml:space="preserve">
     <value>Windows no confía en el certificado de Trados AI Monitor, por lo que las llamadas de IA de Trados Studio fallarían. No se ha cambiado nada.

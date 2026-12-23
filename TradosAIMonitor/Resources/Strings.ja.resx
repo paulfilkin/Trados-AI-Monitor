@@ -367,13 +367,25 @@ Trados AI Monitorの起動に失敗:
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>ポート 8888 は別のプログラムで既に使用されています。そのプログラムを終了してから、もう一度お試しください。</value>
   </data>
+  <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
+    <value>記録された呼び出し、価格、設定、API キー、ログも削除しますか?
+
+後で再インストールするときのために残しておくには、[いいえ] を選択してください。</value>
+  </data>
+  <data name="Uninstall_CertificateMessage" xml:space="preserve">
+    <value>[OK] をクリックすると、Trados AI Monitor の証明書を削除するかどうかを Windows が確認します。この証明書はもう必要ありません。その画面で [はい] を選択してください。</value>
+  </data>
+  <data name="Uninstall_DeleteError" xml:space="preserve">
+    <value>一部のファイルを削除できませんでした。次のフォルダーにあります:
+{0}</value>
+  </data>
   <data name="Certificate_TrustMessage" xml:space="preserve">
     <value>Trados Studio の AI 呼び出しを読み取るには、このコンピューターに Trados AI Monitor の証明書が必要です。この証明書は、お使いの Windows アカウント専用で、AI プロバイダーに対してのみ有効です。
 
-この後、証明書をインストールするかどうかを Windows が確認します。[はい] を選択してください。</value>
+[OK] をクリックすると、証明書をインストールするかどうかを Windows が確認します。その画面で [はい] を選択してください。</value>
   </data>
   <data name="Certificate_RemoveMessage" xml:space="preserve">
-    <value>Trados AI Monitor で不要になった証明書を削除するかどうかを Windows が確認します。[はい] を選択してください。</value>
+    <value>[OK] をクリックすると、Trados AI Monitor で不要になった証明書を削除するかどうかを Windows が確認します。その画面で [はい] を選択してください。</value>
   </data>
   <data name="Certificate_NotTrustedError" xml:space="preserve">
     <value>Windows が Trados AI Monitor の証明書を信頼していないため、このままでは Trados Studio の AI 呼び出しが失敗します。設定は何も変更されていません。

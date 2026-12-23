@@ -163,6 +163,8 @@ namespace TradosAIMonitor.Tests
 
             using var current = Load();
             Assert.False(MonitorCertificate.IsReplacedBy(earlier, current));
+            Assert.False(MonitorCertificate.IsOurs(earlier));
+            Assert.True(MonitorCertificate.IsOurs(current));
         }
 
         [Fact]

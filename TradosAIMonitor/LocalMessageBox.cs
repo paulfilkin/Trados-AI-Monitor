@@ -8,12 +8,12 @@ namespace TradosAIMonitor
     /// </summary>
     public static class LocalMessageBox
     {
-        public static MessageBoxResult Show(string text, string title, MessageBoxButton buttons, MessageBoxImage image)
+        public static MessageBoxResult Show(string text, string title, MessageBoxButton buttons, MessageBoxImage image, MessageBoxResult defaultResult = MessageBoxResult.None)
         {
             var options = OptionsFor(LanguageManager.FlowDirection);
             return FindOwner() is { } owner
-                ? MessageBox.Show(owner, text, title, buttons, image, MessageBoxResult.None, options)
-                : MessageBox.Show(text, title, buttons, image, MessageBoxResult.None, options);
+                ? MessageBox.Show(owner, text, title, buttons, image, defaultResult, options)
+                : MessageBox.Show(text, title, buttons, image, defaultResult, options);
         }
 
         // After a question from Windows itself none of the application's windows is active,

@@ -367,13 +367,25 @@ Utilisez Trados Studio normalement – tous ses appels aux fournisseurs d'IA pri
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>Le port 8888 est déjà utilisé par un autre programme. Fermez ce programme et réessayez.</value>
   </data>
+  <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
+    <value>Voulez-vous aussi supprimer vos appels enregistrés, vos prix, vos paramètres, vos clés API et les journaux ?
+
+Choisissez Non pour les conserver en vue d'une installation ultérieure.</value>
+  </data>
+  <data name="Uninstall_CertificateMessage" xml:space="preserve">
+    <value>Une fois que vous aurez cliqué sur OK, Windows vous demandera s'il faut supprimer le certificat de Trados AI Monitor. Il n'est plus nécessaire : choisissez alors Oui.</value>
+  </data>
+  <data name="Uninstall_DeleteError" xml:space="preserve">
+    <value>Certains fichiers n'ont pas pu être supprimés. Ils se trouvent dans ce dossier :
+{0}</value>
+  </data>
   <data name="Certificate_TrustMessage" xml:space="preserve">
     <value>Pour lire les appels d'IA de Trados Studio, Trados AI Monitor a besoin d'un certificat sur cet ordinateur. Il est réservé à votre compte Windows et ne fonctionne que pour les fournisseurs d'IA.
 
-Windows va maintenant vous demander s'il faut l'installer. Choisissez Oui.</value>
+Une fois que vous aurez cliqué sur OK, Windows vous demandera s'il faut l'installer. Choisissez alors Oui.</value>
   </data>
   <data name="Certificate_RemoveMessage" xml:space="preserve">
-    <value>Windows vous demandera s'il faut supprimer un certificat dont Trados AI Monitor n'a plus besoin. Choisissez Oui.</value>
+    <value>Une fois que vous aurez cliqué sur OK, Windows vous demandera s'il faut supprimer un certificat dont Trados AI Monitor n'a plus besoin. Choisissez alors Oui.</value>
   </data>
   <data name="Certificate_NotTrustedError" xml:space="preserve">
     <value>Windows ne fait pas confiance au certificat de Trados AI Monitor ; les appels d'IA de Trados Studio échoueraient donc. Rien n'a été modifié.

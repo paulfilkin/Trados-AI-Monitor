@@ -365,13 +365,25 @@
   <data name="Main_PortInUseError" xml:space="preserve">
     <value>المنفذ 8888 مستخدم بالفعل من قِبل برنامج آخر. أغلق ذلك البرنامج وحاول مرة أخرى.</value>
   </data>
+  <data name="Uninstall_DeleteDataQuestion" xml:space="preserve">
+    <value>هل تريد أيضًا حذف الاستدعاءات المسجلة والأسعار والإعدادات ومفاتيح API والسجلات؟
+
+اختر لا للاحتفاظ بها لتثبيت لاحق.</value>
+  </data>
+  <data name="Uninstall_CertificateMessage" xml:space="preserve">
+    <value>بعد النقر فوق موافق، سيسألك Windows عما إذا كنت تريد حذف شهادة Trados AI Monitor. لم تعد هناك حاجة إليها، لذا اختر نعم في تلك النافذة.</value>
+  </data>
+  <data name="Uninstall_DeleteError" xml:space="preserve">
+    <value>تعذر حذف بعض الملفات. وهي موجودة في هذا المجلد:
+{0}</value>
+  </data>
   <data name="Certificate_TrustMessage" xml:space="preserve">
     <value>لقراءة استدعاءات الذكاء الاصطناعي من Trados Studio، يحتاج Trados AI Monitor إلى شهادة على هذا الكمبيوتر. وهي مخصصة لحسابك في Windows فقط، ولا تعمل إلا مع موفري الذكاء الاصطناعي.
 
-سيسألك Windows الآن عما إذا كنت تريد تثبيتها. اختر نعم.</value>
+بعد النقر فوق موافق، سيسألك Windows عما إذا كنت تريد تثبيتها. اختر نعم في تلك النافذة.</value>
   </data>
   <data name="Certificate_RemoveMessage" xml:space="preserve">
-    <value>سيسألك Windows عما إذا كنت تريد حذف شهادة لم يعد Trados AI Monitor بحاجة إليها. اختر نعم.</value>
+    <value>بعد النقر فوق موافق، سيسألك Windows عما إذا كنت تريد حذف شهادة لم يعد Trados AI Monitor بحاجة إليها. اختر نعم في تلك النافذة.</value>
   </data>
   <data name="Certificate_NotTrustedError" xml:space="preserve">
     <value>لا يثق Windows بشهادة Trados AI Monitor، ولذلك ستفشل استدعاءات الذكاء الاصطناعي من Trados Studio. لم يتم تغيير أي شيء.
