@@ -29,7 +29,7 @@
 		<PackageReference Include="NLog" Version="6.2.2" />
 
 		<!-- HTTP Proxy -->
-		<PackageReference Include="Titanium.Web.Proxy" Version="3.2.3" />
+		<PackageReference Include="Titanium.Web.Proxy" Version="8.0.12" />
 
 		<!-- Database -->
 		<PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
